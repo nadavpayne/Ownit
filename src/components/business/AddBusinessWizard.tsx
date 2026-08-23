@@ -304,6 +304,9 @@ export function AddBusinessWizard({
                   onChange={(e) => update("mainImage", e.target.files?.[0] ?? null)}
                   className="block w-full text-sm text-slate-600"
                 />
+                {state.mainImage && (
+                  <p className="mt-1.5 text-sm text-emerald-600">נבחרה: {state.mainImage.name}</p>
+                )}
               </div>
               <div>
                 <Label>גלריית תמונות נוספות</Label>
@@ -314,6 +317,11 @@ export function AddBusinessWizard({
                   onChange={(e) => update("galleryImages", Array.from(e.target.files ?? []))}
                   className="block w-full text-sm text-slate-600"
                 />
+                {state.galleryImages.length > 0 && (
+                  <p className="mt-1.5 text-sm text-emerald-600">
+                    נבחרו {state.galleryImages.length} תמונות
+                  </p>
+                )}
               </div>
             </div>
           </StepShell>
