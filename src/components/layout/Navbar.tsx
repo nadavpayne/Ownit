@@ -1,0 +1,111 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useSession, signOut } from "next-auth/react";
+
+const NAV_LINKS = [
+  { href: "/", label: "דף הבית" },
+  { href: "/add-business", label: "פרסום עסק למכירה" },
+];
+
+export function Navbar() {
+  const { data: session, status } = useSession();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+        <Link href="/" className="text-xl font-extrabold text-brand-700">
+          Ownit
+        </Link>
+
+        <div className="hidden items-center gap-6 md:flex">
+          {NAV_LINKS.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="text-sm font-medium text-slate-700 hover:text-brand-600"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="hidden items-center gap-3 md:flex">
+          {status === "authenticated" ? (
+            <>
+              <span className="text-sm text-slate-600">שלום, {session.user?.name}</span>
+              <button
+                onClick={() => signOut()}
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                התנתקות
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              >
+                התחברות
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+              >
+                הרשמה
+              </Link>
+            </>
+          )}
+        </div>
+
+        <button
+          className="rounded-lg p-2 text-slate-700 md:hidden"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label="תפריט"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path strokeLinecap="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </nav>
+
+      {menuOpen && (
+        <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+          <div className="flex flex-col gap-3">
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-sm font-medium text-slate-700"
+                onClick={() => setMenuOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <hr className="border-slate-200" />
+            {status === "authenticated" ? (
+              <button
+                onClick={() => signOut()}
+                className="text-right text-sm font-medium text-slate-700"
+              >
+                התנתקות ({session.user?.name})
+              </button>
+            ) : (
+              <>
+                <Link href="/login" className="text-sm font-medium text-slate-700" onClick={() => setMenuOpen(false)}>
+                  התחברות
+                </Link>
+                <Link href="/register" className="text-sm font-medium text-brand-600" onClick={() => setMenuOpen(false)}>
+                  הרשמה
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
