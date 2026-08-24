@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
 import { formatPrice } from "@/lib/format";
+import { BUSINESS_TYPE_LABELS } from "@/lib/validations/business";
 
 export type BusinessCardData = {
   id: string;
@@ -9,6 +10,7 @@ export type BusinessCardData = {
   price: { toString(): string };
   mainImageUrl: string | null;
   status: string;
+  type: string;
   category: { name: string };
   city: { name: string };
 };
@@ -41,7 +43,10 @@ export function BusinessCard({ business }: { business: BusinessCardData }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <Badge color="brand">{business.category.name}</Badge>
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge color="brand">{business.category.name}</Badge>
+          <Badge color="brand">{BUSINESS_TYPE_LABELS[business.type] ?? business.type}</Badge>
+        </div>
         <h3 className="line-clamp-2 text-base font-bold text-slate-900">{business.title}</h3>
         <p className="text-sm text-slate-500">{business.city.name}</p>
         <p className="mt-auto text-lg font-extrabold text-brand-700">

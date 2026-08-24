@@ -32,13 +32,13 @@ export default async function HomePage() {
           className="object-cover"
           sizes="100vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-navy-900/90 via-navy-900/80 to-navy-900/70" />
+        <div className="absolute inset-0 bg-gradient-to-b from-navy-900/55 via-navy-900/40 to-navy-900/35" />
 
         <div className="relative">
-          <h1 className="mx-auto max-w-3xl text-3xl font-extrabold leading-tight md:text-4xl">
+          <h1 className="mx-auto max-w-3xl text-3xl font-extrabold leading-tight text-shadow-[0_2px_10px_rgb(0_0_0_/_45%)] md:text-4xl">
             המקום למכור ולקנות עסקים בישראל
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-white/80">
+          <p className="mx-auto mt-4 max-w-xl text-white/90 text-shadow-[0_1px_6px_rgb(0_0_0_/_45%)]">
             אלפי קונים ומוכרים כבר מצאו כאן את העסק הבא שלהם
           </p>
 
