@@ -19,7 +19,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link href="/">
-          <Logo className="text-xl" />
+          <Logo height={30} />
         </Link>
 
         <div className="hidden items-center gap-6 md:flex">
