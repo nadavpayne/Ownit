@@ -1,5 +1,6 @@
-import { Select, Input, Label } from "@/components/ui/Field";
+import { Select, Label } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { PRICE_RANGES } from "@/lib/priceRanges";
 
 type CategoryGroupWithCategories = {
   id: string;
@@ -18,7 +19,7 @@ export function SearchBar({
     <form
       action="/businesses"
       method="get"
-      className="grid grid-cols-1 gap-3 rounded-2xl bg-white p-4 shadow-xl md:grid-cols-5 md:gap-2 md:p-3"
+      className="grid grid-cols-1 gap-3 rounded-2xl bg-white p-4 shadow-xl md:grid-cols-4 md:gap-2 md:p-3"
     >
       <div>
         <Label htmlFor="cityId">עיר</Label>
@@ -49,13 +50,15 @@ export function SearchBar({
       </div>
 
       <div>
-        <Label htmlFor="minPrice">ממחיר</Label>
-        <Input id="minPrice" name="minPrice" type="number" min={0} placeholder="0" />
-      </div>
-
-      <div>
-        <Label htmlFor="maxPrice">עד מחיר</Label>
-        <Input id="maxPrice" name="maxPrice" type="number" min={0} placeholder="ללא הגבלה" />
+        <Label htmlFor="priceRange">טווח מחירים</Label>
+        <Select id="priceRange" name="priceRange" defaultValue="">
+          <option value="">כל הטווחים</option>
+          {PRICE_RANGES.map((range) => (
+            <option key={range.value} value={range.value}>
+              {range.label}
+            </option>
+          ))}
+        </Select>
       </div>
 
       <div className="flex items-end">

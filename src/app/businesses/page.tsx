@@ -1,6 +1,7 @@
 import { SearchBar } from "@/components/home/SearchBar";
 import { BusinessCard } from "@/components/business/BusinessCard";
 import { getCategoryGroups, getCities, searchBusinesses } from "@/lib/queries";
+import { parsePriceRange } from "@/lib/priceRanges";
 
 function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -12,6 +13,7 @@ export default async function BusinessesPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
+  const { minPrice, maxPrice } = parsePriceRange(firstValue(params.priceRange));
 
   const [categoryGroups, cities, businesses] = await Promise.all([
     getCategoryGroups(),
@@ -21,8 +23,8 @@ export default async function BusinessesPage({
       categoryId: firstValue(params.categoryId) || undefined,
       groupId: firstValue(params.groupId) || undefined,
       type: (firstValue(params.type) as "SALE" | "PARTNERSHIP" | "FRANCHISE") || undefined,
-      minPrice: params.minPrice ? Number(firstValue(params.minPrice)) : undefined,
-      maxPrice: params.maxPrice ? Number(firstValue(params.maxPrice)) : undefined,
+      minPrice,
+      maxPrice,
       sort: (firstValue(params.sort) as "newest" | "price_asc" | "price_desc") || "newest",
     }),
   ]);
