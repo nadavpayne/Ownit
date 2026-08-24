@@ -40,6 +40,9 @@ export default async function AddBusinessPage() {
           המקום הטוב ביותר למכור את העסק שלך
         </h1>
         <p className="mt-2 text-slate-500">תגיע לעשרות קונים רלוונטיים בכל שבוע</p>
+        <p className="mx-auto mt-3 max-w-md px-4 text-sm text-brand-700">
+          ✓ כל עסק עובר בדיקת עומק לביצוע אימות לפני שהוא מתפרסם באתר
+        </p>
       </div>
 
       <AddBusinessWizard
