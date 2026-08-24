@@ -8,6 +8,7 @@ import { Logo } from "@/components/layout/Logo";
 const NAV_LINKS = [
   { href: "/", label: "דף הבית" },
   { href: "/add-business", label: "פרסום עסק למכירה" },
+  { href: "/dream-business", label: "עסק החלומות" },
   { href: "/faq", label: "שאלות ותשובות" },
 ];
 
@@ -38,12 +39,6 @@ export function Navbar() {
           {status === "authenticated" ? (
             <>
               <span className="text-sm text-slate-600">שלום, {session.user?.name}</span>
-              <Link
-                href="/saved-searches"
-                className="text-sm font-medium text-slate-700 hover:text-brand-600"
-              >
-                חיפושים שמורים
-              </Link>
               <button
                 onClick={() => signOut()}
                 className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
@@ -95,21 +90,12 @@ export function Navbar() {
             ))}
             <hr className="border-slate-200" />
             {status === "authenticated" ? (
-              <>
-                <Link
-                  href="/saved-searches"
-                  className="text-sm font-medium text-slate-700"
-                  onClick={() => setMenuOpen(false)}
-                >
-                  חיפושים שמורים
-                </Link>
-                <button
-                  onClick={() => signOut()}
-                  className="text-right text-sm font-medium text-slate-700"
-                >
-                  התנתקות ({session.user?.name})
-                </button>
-              </>
+              <button
+                onClick={() => signOut()}
+                className="text-right text-sm font-medium text-slate-700"
+              >
+                התנתקות ({session.user?.name})
+              </button>
             ) : (
               <>
                 <Link href="/login" className="text-sm font-medium text-slate-700" onClick={() => setMenuOpen(false)}>

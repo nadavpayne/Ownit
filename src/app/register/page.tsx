@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 
 export default function RegisterPage() {
@@ -8,7 +9,9 @@ export default function RegisterPage() {
       <p className="mt-2 text-sm text-slate-500">ההרשמה חינמית ולוקחת פחות מדקה</p>
 
       <div className="mt-8">
-        <RegisterForm />
+        <Suspense>
+          <RegisterForm />
+        </Suspense>
       </div>
 
       <p className="mt-6 text-center text-sm text-slate-500">

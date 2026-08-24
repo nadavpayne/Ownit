@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { registerUser } from "@/actions/auth";
 import { Input, Label, ErrorText } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
@@ -14,6 +14,7 @@ const ROLE_OPTIONS = [
 
 export function RegisterForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [role, setRole] = useState<"BUYER" | "SELLER">("BUYER");
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -38,12 +39,14 @@ export function RegisterForm() {
             redirect: false,
           });
 
+          const callbackUrl = searchParams.get("callbackUrl") || "/";
+
           if (signInResult?.error) {
-            router.push("/login");
+            router.push(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
             return;
           }
 
-          router.push("/");
+          router.push(callbackUrl);
           router.refresh();
         });
       }}
