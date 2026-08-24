@@ -25,7 +25,7 @@ export default async function HomePage() {
     <>
       <section className="relative overflow-hidden px-4 pb-24 pt-16 text-center text-white">
         <Image
-          src="/images/hero-mall.jpg"
+          src="/images/hero-mall.png"
           alt=""
           fill
           priority
