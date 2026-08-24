@@ -241,6 +241,7 @@ async function main() {
     description: string;
     status: "PENDING" | "PUBLISHED" | "SOLD";
     isFeatured?: boolean;
+    mainImageUrl?: string;
     seller: number; // index into sellers
     partnerType?: "INVESTOR" | "ACTIVE" | "SILENT";
     financials?: {
@@ -264,6 +265,7 @@ async function main() {
       description: "פיצריה עם קהל לקוחות קבוע, פועלת כבר 6 שנים, כולל ציוד מלא ומטבח מאובזר.",
       status: "PUBLISHED",
       isFeatured: true,
+      mainImageUrl: "/images/pizzeria.jpg",
       seller: 0,
       financials: { annualRevenue: 1400000, avgMonthlyIncome: 45000, monthlyOperatingCosts: 28000, hasProfitLossReport: true, businessAgeYears: 6, employeeCount: 5 },
     },
@@ -277,6 +279,7 @@ async function main() {
       description: "מספרה מוכרת עם 4 עמדות עבודה, מיקום מעולה במרכז המסחרי.",
       status: "PUBLISHED",
       isFeatured: true,
+      mainImageUrl: "/images/hair-salon.jpg",
       seller: 1,
       financials: { annualRevenue: 480000, avgMonthlyIncome: 20000, monthlyOperatingCosts: 9000, hasProfitLossReport: false, businessAgeYears: 4, employeeCount: 3 },
     },
@@ -288,6 +291,7 @@ async function main() {
       price: 280000,
       description: "חנות בגדי נשים עם קהל לקוחות נאמן ומיקום עם תנועת רגל גבוהה.",
       status: "PUBLISHED",
+      mainImageUrl: "/images/clothing-store.jpg",
       seller: 2,
     },
     {
@@ -300,6 +304,7 @@ async function main() {
       description: "חדר כושר בוטיק עם ציוד חדיש, מנויים פעילים ומאמנים קבועים.",
       status: "PUBLISHED",
       isFeatured: true,
+      mainImageUrl: "/images/gym.jpg",
       seller: 0,
       financials: { annualRevenue: 1100000, avgMonthlyIncome: 38000, monthlyOperatingCosts: 22000, hasProfitLossReport: true, businessAgeYears: 3, employeeCount: 8 },
     },
@@ -311,6 +316,7 @@ async function main() {
       price: 950000,
       description: "סוכנות שיווק דיגיטלי עם תיק לקוחות קבוע וצוות מקצועי, עובדת מהבית.",
       status: "PUBLISHED",
+      mainImageUrl: "/images/digital-agency.jpg",
       seller: 1,
       financials: { annualRevenue: 1800000, avgMonthlyIncome: 60000, monthlyOperatingCosts: 35000, hasProfitLossReport: true, businessAgeYears: 5, employeeCount: 6 },
     },
@@ -322,6 +328,7 @@ async function main() {
       price: 410000,
       status: "PENDING",
       description: "בית קפה עם ישיבה פנימית וחיצונית, פועל 8 שנים.",
+      mainImageUrl: "/images/cafe.jpg",
       seller: 2,
     },
     {
@@ -332,6 +339,7 @@ async function main() {
       price: 200000,
       description: "מחפשים משקיע להרחבת קליניקת הסרת שיער בלייזר לסניף נוסף.",
       status: "PUBLISHED",
+      mainImageUrl: "/images/laser-clinic.jpg",
       seller: 0,
       partnerType: "INVESTOR",
     },
@@ -343,6 +351,7 @@ async function main() {
       price: 150000,
       description: "מוסך פעיל עם ביקוש גבוה מחפש שותף פעיל עם ידע מקצועי ברכב.",
       status: "PUBLISHED",
+      mainImageUrl: "/images/garage.jpg",
       seller: 1,
       partnerType: "ACTIVE",
     },
@@ -355,6 +364,7 @@ async function main() {
       description: "הזדמנות לזכיינות של רשת מסעדות מוכרת עם ליווי מלא ותמיכה שיווקית.",
       status: "PUBLISHED",
       isFeatured: true,
+      mainImageUrl: "/images/restaurant-franchise.jpg",
       seller: 2,
     },
     {
@@ -365,6 +375,7 @@ async function main() {
       price: 550000,
       description: "זכיינות לרשת בגדי ילדים ידועה, כולל התאמת חנות ותמיכה שוטפת.",
       status: "PUBLISHED",
+      mainImageUrl: "/images/kids-clothing-franchise.jpg",
       seller: 0,
     },
     {
@@ -375,6 +386,7 @@ async function main() {
       price: 380000,
       description: "מכולת שכונתית ותיקה עם קהל לקוחות קבוע.",
       status: "SOLD",
+      mainImageUrl: "/images/grocery-store.jpg",
       seller: 1,
     },
     {
@@ -385,13 +397,23 @@ async function main() {
       price: 220000,
       description: "סטודיו יוגה מעוצב עם קהל מנויים נאמן.",
       status: "SOLD",
+      mainImageUrl: "/images/yoga-studio.jpg",
       seller: 2,
     },
   ];
 
   for (const b of demoBusinesses) {
     const existing = await prisma.business.findFirst({ where: { title: b.title } });
-    if (existing) continue;
+    if (existing) {
+      if (b.mainImageUrl && existing.mainImageUrl !== b.mainImageUrl) {
+        await prisma.business.update({
+          where: { id: existing.id },
+          data: { mainImageUrl: b.mainImageUrl },
+        });
+        console.log(`  updated image: ${b.title}`);
+      }
+      continue;
+    }
 
     const business = await prisma.business.create({
       data: {
@@ -404,6 +426,7 @@ async function main() {
         description: b.description,
         status: b.status,
         isFeatured: b.isFeatured ?? false,
+        mainImageUrl: b.mainImageUrl,
         soldAt: b.status === "SOLD" ? new Date() : null,
         viewCount: Math.floor(Math.random() * 200),
         sellerId: sellers[b.seller].id,
