@@ -22,11 +22,11 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="bg-gradient-to-b from-brand-900 to-brand-700 px-4 pb-24 pt-16 text-center text-white">
+      <section className="bg-gradient-to-b from-navy-900 to-navy-700 px-4 pb-24 pt-16 text-center text-white">
         <h1 className="mx-auto max-w-3xl text-3xl font-extrabold leading-tight md:text-4xl">
           המקום למכור ולקנות עסקים בישראל
         </h1>
-        <p className="mx-auto mt-4 max-w-xl text-brand-100">
+        <p className="mx-auto mt-4 max-w-xl text-white/80">
           אלפי קונים ומוכרים כבר מצאו כאן את העסק הבא שלהם
         </p>
 
@@ -61,14 +61,14 @@ export default async function HomePage() {
       />
 
       <section className="mx-auto max-w-4xl px-4 py-16 text-center">
-        <div className="rounded-3xl bg-slate-900 px-6 py-12 text-white">
+        <div className="rounded-3xl bg-navy-900 px-6 py-12 text-white">
           <h2 className="text-2xl font-extrabold">רוצה לקנות או למכור עסק?</h2>
-          <p className="mx-auto mt-3 max-w-md text-slate-300">
+          <p className="mx-auto mt-3 max-w-md text-white/70">
             הצטרפו אלינו והגיעו לעשרות קונים ומוכרים רלוונטיים בכל שבוע
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link href="/add-business">
-              <Button variant="secondary">פרסום עסק למכירה</Button>
+              <Button variant="primary">פרסום עסק למכירה</Button>
             </Link>
             <Link href="/register">
               <Button variant="outline" className="border-white text-white hover:bg-white/10">

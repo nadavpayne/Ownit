@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { Logo } from "@/components/layout/Logo";
 
 export function Footer() {
   return (
     <footer className="mt-16 border-t border-slate-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-500">
         <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-          <span className="text-lg font-extrabold text-brand-700">Ownit</span>
+          <Logo className="text-lg" />
           <p>המרקטפלייס לקנייה ומכירה של עסקים בישראל</p>
           <div className="flex gap-4">
             <Link href="/" className="hover:text-brand-600">דף הבית</Link>
