@@ -23,7 +23,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="relative overflow-hidden px-4 pb-24 pt-16 text-center text-white">
+      <section className="relative overflow-hidden px-4 pb-32 pt-16 text-center text-white">
         <Image
           src="/images/hero-mall.png"
           alt=""
@@ -52,9 +52,11 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 py-8">
-        <h2 className="mb-4 text-lg font-bold text-slate-800">חיפוש לפי תחום</h2>
-        <CategoryCarousel groups={categoryGroups} />
+      <section className="px-4 py-8">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="mb-4 text-lg font-bold text-slate-800">חיפוש לפי תחום</h2>
+          <CategoryCarousel groups={categoryGroups} />
+        </div>
       </section>
 
       <BusinessSection
