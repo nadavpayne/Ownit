@@ -47,6 +47,9 @@ export default async function DreamBusinessPage() {
               >
                 <div className="flex flex-wrap gap-2 text-sm">
                   {search.city && <span className="rounded-full bg-slate-100 px-3 py-1">{search.city.name}</span>}
+                  {search.group && (
+                    <span className="rounded-full bg-slate-100 px-3 py-1">{search.group.name}</span>
+                  )}
                   {search.category && (
                     <span className="rounded-full bg-slate-100 px-3 py-1">{search.category.name}</span>
                   )}
@@ -60,7 +63,7 @@ export default async function DreamBusinessPage() {
                       {search.maxPrice != null ? formatPrice(Number(search.maxPrice)) : "ומעלה"}
                     </span>
                   )}
-                  {!search.city && !search.category && !search.type && search.minPrice == null && (
+                  {!search.city && !search.group && !search.category && !search.type && search.minPrice == null && (
                     <span className="text-slate-400">כל העסקים</span>
                   )}
                 </div>

@@ -11,15 +11,14 @@ import { PRICE_RANGES } from "@/lib/priceRanges";
 
 const DRAFT_KEY = "dreamBusinessDraft";
 
-type CategoryGroupWithCategories = {
+type CategoryGroup = {
   id: string;
   name: string;
-  categories: { id: string; name: string }[];
 };
 
 type DreamBusinessValues = {
   cityId: string;
-  categoryId: string;
+  groupId: string;
   type: string;
   priceRange: string;
 };
@@ -27,7 +26,7 @@ type DreamBusinessValues = {
 function valuesToFormData(values: DreamBusinessValues) {
   const formData = new FormData();
   if (values.cityId) formData.set("cityId", values.cityId);
-  if (values.categoryId) formData.set("categoryId", values.categoryId);
+  if (values.groupId) formData.set("groupId", values.groupId);
   if (values.type) formData.set("type", values.type);
   if (values.priceRange) formData.set("priceRange", values.priceRange);
   return formData;
@@ -38,7 +37,7 @@ export function DreamBusinessForm({
   categoryGroups,
 }: {
   cities: { id: string; name: string }[];
-  categoryGroups: CategoryGroupWithCategories[];
+  categoryGroups: CategoryGroup[];
 }) {
   const { status } = useSession();
   const router = useRouter();
@@ -46,7 +45,7 @@ export function DreamBusinessForm({
   const [saved, setSaved] = useState(false);
   const [values, setValues] = useState<DreamBusinessValues>({
     cityId: "",
-    categoryId: "",
+    groupId: "",
     type: "",
     priceRange: "",
   });
@@ -88,7 +87,7 @@ export function DreamBusinessForm({
         <button
           onClick={() => {
             setSaved(false);
-            setValues({ cityId: "", categoryId: "", type: "", priceRange: "" });
+            setValues({ cityId: "", groupId: "", type: "", priceRange: "" });
           }}
           className="mt-4 text-sm font-medium text-brand-600 hover:underline"
         >
@@ -120,21 +119,17 @@ export function DreamBusinessForm({
       </div>
 
       <div>
-        <Label htmlFor="categoryId">תחום</Label>
+        <Label htmlFor="groupId">תחום</Label>
         <Select
-          id="categoryId"
-          value={values.categoryId}
-          onChange={(e) => setValues((v) => ({ ...v, categoryId: e.target.value }))}
+          id="groupId"
+          value={values.groupId}
+          onChange={(e) => setValues((v) => ({ ...v, groupId: e.target.value }))}
         >
           <option value="">כל התחומים</option>
           {categoryGroups.map((group) => (
-            <optgroup key={group.id} label={group.name}>
-              {group.categories.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </optgroup>
+            <option key={group.id} value={group.id}>
+              {group.name}
+            </option>
           ))}
         </Select>
       </div>
