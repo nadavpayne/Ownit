@@ -45,14 +45,16 @@ model User {
   businesses      Business[]       @relation("SellerBusinesses")
   favorites       Favorite[]
   contactMessages ContactMessage[]
+  savedSearches   SavedSearch[]
 }
 
 model CategoryGroup {
-  id         String     @id @default(cuid())
-  name       String     @unique
-  slug       String     @unique
-  order      Int        @default(0)
-  categories Category[]
+  id            String        @id @default(cuid())
+  name          String        @unique
+  slug          String        @unique
+  order         Int           @default(0)
+  categories    Category[]
+  savedSearches SavedSearch[]
 }
 
 model Category {
@@ -62,14 +64,16 @@ model Category {
   groupId String
   group   CategoryGroup @relation(fields: [groupId], references: [id])
 
-  businesses Business[]
+  businesses    Business[]
+  savedSearches SavedSearch[]
 }
 
 model City {
   id   String @id @default(cuid())
   name String @unique
 
-  businesses Business[]
+  businesses    Business[]
+  savedSearches SavedSearch[]
 }
 
 model Business {
@@ -143,6 +147,25 @@ model Favorite {
   createdAt  DateTime @default(now())
 
   @@unique([userId, businessId])
+}
+
+model SavedSearch {
+  id             String         @id @default(cuid())
+  userId         String
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cityId         String?
+  city           City?          @relation(fields: [cityId], references: [id])
+  categoryId     String?
+  category       Category?      @relation(fields: [categoryId], references: [id])
+  groupId        String?
+  group          CategoryGroup? @relation(fields: [groupId], references: [id])
+  type           BusinessType?
+  minPrice       Decimal?       @db.Decimal(12, 2)
+  maxPrice       Decimal?       @db.Decimal(12, 2)
+  createdAt      DateTime       @default(now())
+  lastNotifiedAt DateTime?
+
+  @@index([userId])
 }
 
 model ContactMessage {

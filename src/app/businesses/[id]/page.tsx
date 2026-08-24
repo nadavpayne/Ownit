@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { BusinessGallery } from "@/components/business/BusinessGallery";
 import { FavoriteButton } from "@/components/business/FavoriteButton";
 import { ContactSellerForm } from "@/components/business/ContactSellerForm";
+import { ModerationActions } from "@/components/business/ModerationActions";
 import {
   BUSINESS_TYPE_LABELS,
   PARTNER_TYPE_LABELS,
@@ -45,9 +46,14 @@ export default async function BusinessDetailPage({
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       {business.status === "PENDING" && isOwnerOrAdmin && (
-        <p className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-700">
-          העסק ממתין לאישור אדמין ואינו מוצג עדיין באתר לציבור.
-        </p>
+        <div className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-700">
+          <p>העסק ממתין לאישור אדמין ואינו מוצג עדיין באתר לציבור.</p>
+          {session?.user?.role === "ADMIN" && (
+            <div className="mt-3">
+              <ModerationActions businessId={business.id} />
+            </div>
+          )}
+        </div>
       )}
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
@@ -69,8 +75,13 @@ export default async function BusinessDetailPage({
           </h1>
           <p className="mt-1 text-slate-500">
             {business.city.name}
-            {business.address ? ` · ${business.address}` : ""}
+            {business.address && isOwnerOrAdmin ? ` · ${business.address}` : ""}
           </p>
+          {business.address && !isOwnerOrAdmin && (
+            <p className="mt-1 text-xs text-slate-400">
+              הכתובת המדויקת חסויה — תוצג לאחר יצירת קשר עם המוכר
+            </p>
+          )}
 
           <div className="mt-8 border-t border-slate-200 pt-6">
             <h2 className="mb-3 text-lg font-bold text-slate-900">תיאור העסק</h2>

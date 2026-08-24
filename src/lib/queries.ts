@@ -92,6 +92,14 @@ export async function getBusinessById(id: string) {
   });
 }
 
+export async function getUserSavedSearches(userId: string) {
+  return prisma.savedSearch.findMany({
+    where: { userId },
+    include: { city: true, category: true, group: true },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
 export async function incrementBusinessViewCount(id: string) {
   await prisma.business.update({
     where: { id },
