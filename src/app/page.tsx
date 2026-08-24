@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { SearchBar } from "@/components/home/SearchBar";
 import { CategoryCarousel } from "@/components/home/CategoryCarousel";
 import { BusinessSection } from "@/components/business/BusinessSection";
@@ -22,16 +23,32 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="bg-gradient-to-b from-navy-900 to-navy-700 px-4 pb-24 pt-16 text-center text-white">
-        <h1 className="mx-auto max-w-3xl text-3xl font-extrabold leading-tight md:text-4xl">
-          המקום למכור ולקנות עסקים בישראל
-        </h1>
-        <p className="mx-auto mt-4 max-w-xl text-white/80">
-          אלפי קונים ומוכרים כבר מצאו כאן את העסק הבא שלהם
-        </p>
+      <section className="relative overflow-hidden px-4 pb-24 pt-16 text-center text-white">
+        <Image
+          src="/images/hero-mall.jpg"
+          alt=""
+          fill
+          priority
+          className="object-cover"
+          sizes="100vw"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-navy-900/90 via-navy-900/80 to-navy-900/70" />
 
-        <div className="mx-auto mt-8 max-w-4xl">
-          <SearchBar cities={cities} categoryGroups={categoryGroups} />
+        <div className="relative">
+          <h1 className="mx-auto max-w-3xl text-3xl font-extrabold leading-tight md:text-4xl">
+            המקום למכור ולקנות עסקים בישראל
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-white/80">
+            אלפי קונים ומוכרים כבר מצאו כאן את העסק הבא שלהם
+          </p>
+
+          <div className="mx-auto mt-8 max-w-4xl">
+            <SearchBar cities={cities} categoryGroups={categoryGroups} />
+          </div>
+
+          <p className="mx-auto mt-5 max-w-xl text-sm text-white/70">
+            ✓ כל העסקים המוצעים למכירה עוברים בדיקת עומק לביצוע אימות, ורק אז נכנסים למערכת
+          </p>
         </div>
       </section>
 

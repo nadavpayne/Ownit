@@ -8,6 +8,7 @@ import { Logo } from "@/components/layout/Logo";
 const NAV_LINKS = [
   { href: "/", label: "דף הבית" },
   { href: "/add-business", label: "פרסום עסק למכירה" },
+  { href: "/faq", label: "שאלות ותשובות" },
 ];
 
 export function Navbar() {
@@ -39,7 +40,7 @@ export function Navbar() {
               <span className="text-sm text-slate-600">שלום, {session.user?.name}</span>
               <button
                 onClick={() => signOut()}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
               >
                 התנתקות
               </button>
@@ -48,7 +49,7 @@ export function Navbar() {
             <>
               <Link
                 href="/login"
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-brand-600 px-4 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50"
               >
                 התחברות
               </Link>

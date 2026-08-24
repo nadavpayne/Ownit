@@ -11,6 +11,7 @@ export function Footer() {
           <div className="flex gap-4">
             <Link href="/" className="hover:text-brand-600">דף הבית</Link>
             <Link href="/add-business" className="hover:text-brand-600">פרסום עסק</Link>
+            <Link href="/faq" className="hover:text-brand-600">שאלות ותשובות</Link>
           </div>
         </div>
         <p className="mt-6 text-center text-xs text-slate-400">
