@@ -38,6 +38,14 @@ export function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {status === "authenticated" ? (
             <>
+              {session.user?.role === "ADMIN" && (
+                <Link
+                  href="/admin"
+                  className="text-sm font-medium text-slate-700 hover:text-brand-600"
+                >
+                  ניהול
+                </Link>
+              )}
               <span className="text-sm text-slate-600">שלום, {session.user?.name}</span>
               <button
                 onClick={() => signOut()}
@@ -90,12 +98,23 @@ export function Navbar() {
             ))}
             <hr className="border-slate-200" />
             {status === "authenticated" ? (
-              <button
-                onClick={() => signOut()}
-                className="text-right text-sm font-medium text-slate-700"
-              >
-                התנתקות ({session.user?.name})
-              </button>
+              <>
+                {session.user?.role === "ADMIN" && (
+                  <Link
+                    href="/admin"
+                    className="text-sm font-medium text-slate-700"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    ניהול
+                  </Link>
+                )}
+                <button
+                  onClick={() => signOut()}
+                  className="text-right text-sm font-medium text-slate-700"
+                >
+                  התנתקות ({session.user?.name})
+                </button>
+              </>
             ) : (
               <>
                 <Link href="/login" className="text-sm font-medium text-slate-700" onClick={() => setMenuOpen(false)}>

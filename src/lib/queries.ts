@@ -78,6 +78,14 @@ export async function searchBusinesses(filters: BusinessSearchFilters) {
   });
 }
 
+export async function getPendingBusinesses() {
+  return prisma.business.findMany({
+    where: { status: "PENDING" },
+    include: { ...CARD_INCLUDE, seller: { select: { fullName: true, email: true } } },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
 export async function getBusinessById(id: string) {
   return prisma.business.findUnique({
     where: { id },
