@@ -5,7 +5,7 @@ import type {
   ReactNode,
 } from "react";
 
-const fieldBaseClass =
+export const fieldBaseClass =
   "w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
 export function Label({

@@ -46,3 +46,9 @@ next-env.d.ts
 # locally-uploaded dev images
 /public/uploads/*
 !/public/uploads/.gitkeep
+
+# private verification documents (served only via /api/verification-documents)
+/private-uploads/
+
+# Playwright CLI scratch output
+/.playwright-cli/

@@ -1,11 +1,33 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useCallback, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { upload } from "@vercel/blob/client";
 import { createBusiness } from "@/actions/business";
 import { Button } from "@/components/ui/Button";
 import { Input, Label, Select, Textarea, ErrorText } from "@/components/ui/Field";
 import { StepIndicator } from "@/components/business/StepIndicator";
+import { formatNumber } from "@/lib/format";
+import { digitsWithCommasKeepingCaret } from "@/lib/numberInput";
+import {
+  MAX_AMOUNT_DIGITS,
+  MAX_VERIFICATION_FILES,
+  REVENUE_RANGE_OPTIONS,
+  TREND_OPTIONS,
+  VERIFICATION_ACCEPT,
+  VISIBILITY_OPTIONS,
+  verificationExtension,
+  verificationFileError,
+  type RevenueRangeValue,
+  type TrendValue,
+  type VisibilityValue,
+} from "@/lib/financials";
+import {
+  CONTACT_ERRORS,
+  isValidEmail,
+  isValidIsraeliPhone,
+  normalizeIsraeliPhone,
+} from "@/lib/validations/business";
 
 type CategoryGroup = { id: string; name: string; categories: { id: string; name: string }[] };
 type City = { id: string; name: string };
@@ -16,19 +38,42 @@ type WizardState = {
   title: string;
   cityId: string;
   address: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  useCustomContact: boolean;
   reasonForSale: string;
   price: string;
   description: string;
   mainImage: File | null;
   galleryImages: File[];
-  annualRevenue: string;
-  avgMonthlyIncome: string;
-  monthlyOperatingCosts: string;
-  hasProfitLossReport: "" | "true" | "false";
   businessAgeYears: string;
   employeeCount: string;
+  revenueRange: RevenueRangeValue | "";
+  annualRevenue: string;
+  ownerMonthlyProfit: string;
+  monthlyRent: string;
+  otherMonthlyCosts: string;
+  trend: TrendValue | "";
+  financialsVisibility: VisibilityValue;
+  verificationDocuments: File[];
   partnerType: "INVESTOR" | "ACTIVE" | "SILENT" | "";
 };
+
+type ContactField = "contactName" | "contactEmail" | "contactPhone";
+
+const IMAGE_EXTENSIONS: Record<string, string> = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "image/gif": ".gif",
+  "image/avif": ".avif",
+};
+
+/** Upload path extension from the photo's type; the upload route only accepts these. */
+function imageExtension(file: File): string {
+  return IMAGE_EXTENSIONS[file.type] ?? ".jpg";
+}
 
 const INITIAL_STATE: WizardState = {
   type: "",
@@ -36,17 +81,25 @@ const INITIAL_STATE: WizardState = {
   title: "",
   cityId: "",
   address: "",
+  contactName: "",
+  contactEmail: "",
+  contactPhone: "",
+  useCustomContact: false,
   reasonForSale: "",
   price: "",
   description: "",
   mainImage: null,
   galleryImages: [],
-  annualRevenue: "",
-  avgMonthlyIncome: "",
-  monthlyOperatingCosts: "",
-  hasProfitLossReport: "",
   businessAgeYears: "",
   employeeCount: "",
+  revenueRange: "",
+  annualRevenue: "",
+  ownerMonthlyProfit: "",
+  monthlyRent: "",
+  otherMonthlyCosts: "",
+  trend: "",
+  financialsVisibility: "RANGE",
+  verificationDocuments: [],
   partnerType: "",
 };
 
@@ -65,22 +118,74 @@ const PARTNER_TYPE_OPTIONS = [
 export function AddBusinessWizard({
   categoryGroups,
   cities,
+  userFullName,
   userEmail,
   userPhone,
+  directUpload,
 }: {
   categoryGroups: CategoryGroup[];
   cities: City[];
+  userFullName: string;
   userEmail: string;
   userPhone: string | null;
+  /** Upload files from the browser straight to Blob storage (production). */
+  directUpload: boolean;
 }) {
   const router = useRouter();
-  const [state, setState] = useState<WizardState>(INITIAL_STATE);
+
+  const accountContact = {
+    contactName: userFullName.trim(),
+    contactEmail: userEmail.trim(),
+    contactPhone: normalizeIsraeliPhone(userPhone ?? ""),
+  };
+
+  const [state, setState] = useState<WizardState>(() => ({ ...INITIAL_STATE, ...accountContact }));
+  const [contactTouched, setContactTouched] = useState<Partial<Record<ContactField, boolean>>>({});
   const [stepIndex, setStepIndex] = useState(0);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [isUploading, setIsUploading] = useState(false);
 
   const update = <K extends keyof WizardState>(key: K, value: WizardState[K]) =>
     setState((s) => ({ ...s, [key]: value }));
+
+  const contactErrors: Record<ContactField, string | null> = {
+    contactName: state.contactName.trim().length >= 2 ? null : CONTACT_ERRORS.contactName,
+    contactEmail: isValidEmail(state.contactEmail) ? null : CONTACT_ERRORS.contactEmail,
+    contactPhone: isValidIsraeliPhone(state.contactPhone) ? null : CONTACT_ERRORS.contactPhone,
+  };
+
+  // Account details stay locked unless the user opts into custom contact details —
+  // except when the account value itself is missing/invalid, so the user isn't stuck.
+  const isContactLocked = (field: ContactField) =>
+    !state.useCustomContact &&
+    (field === "contactName"
+      ? accountContact.contactName.length >= 2
+      : field === "contactEmail"
+        ? isValidEmail(accountContact.contactEmail)
+        : isValidIsraeliPhone(accountContact.contactPhone));
+
+  function setUseCustomContact(useCustomContact: boolean) {
+    setState((s) => ({
+      ...s,
+      useCustomContact,
+      ...(useCustomContact
+        ? { contactName: "", contactEmail: "", contactPhone: "" }
+        : accountContact),
+    }));
+    setContactTouched({});
+  }
+
+  function contactFieldProps(field: ContactField) {
+    return {
+      id: field,
+      value: state[field],
+      locked: isContactLocked(field),
+      error: contactTouched[field] ? contactErrors[field] : null,
+      onChange: (value: string) => update(field, value),
+      onBlur: () => setContactTouched((t) => ({ ...t, [field]: true })),
+    };
+  }
 
   const steps = useMemo(() => {
     const base = [
@@ -111,10 +216,14 @@ export function AddBusinessWizard({
         return state.title.trim().length >= 3;
       case "location":
         return state.cityId !== "";
+      case "contact":
+        return Object.values(contactErrors).every((error) => error === null);
       case "price":
         return Number(state.price) > 0;
       case "description":
         return state.description.trim().length >= 10;
+      case "financials":
+        return state.revenueRange !== "";
       case "partner":
         return state.partnerType !== "";
       default:
@@ -143,22 +252,63 @@ export function AddBusinessWizard({
     formData.set("title", state.title);
     formData.set("cityId", state.cityId);
     formData.set("address", state.address);
+    formData.set("contactName", state.contactName);
+    formData.set("contactEmail", state.contactEmail);
+    formData.set("contactPhone", state.contactPhone);
+    formData.set("useCustomContact", String(state.useCustomContact));
     formData.set("reasonForSale", state.reasonForSale);
     formData.set("price", state.price);
     formData.set("description", state.description);
     if (state.partnerType) formData.set("partnerType", state.partnerType);
 
-    if (state.annualRevenue) formData.set("annualRevenue", state.annualRevenue);
-    if (state.avgMonthlyIncome) formData.set("avgMonthlyIncome", state.avgMonthlyIncome);
-    if (state.monthlyOperatingCosts) formData.set("monthlyOperatingCosts", state.monthlyOperatingCosts);
-    if (state.hasProfitLossReport) formData.set("hasProfitLossReport", state.hasProfitLossReport);
     if (state.businessAgeYears) formData.set("businessAgeYears", state.businessAgeYears);
     if (state.employeeCount) formData.set("employeeCount", state.employeeCount);
-
-    if (state.mainImage) formData.set("mainImage", state.mainImage);
-    state.galleryImages.forEach((file) => formData.append("galleryImages", file));
+    formData.set("revenueRange", state.revenueRange);
+    if (state.annualRevenue) formData.set("annualRevenue", state.annualRevenue);
+    if (state.ownerMonthlyProfit) formData.set("ownerMonthlyProfit", state.ownerMonthlyProfit);
+    if (state.monthlyRent) formData.set("monthlyRent", state.monthlyRent);
+    if (state.otherMonthlyCosts) formData.set("otherMonthlyCosts", state.otherMonthlyCosts);
+    if (state.trend) formData.set("trend", state.trend);
+    formData.set("financialsVisibility", state.financialsVisibility);
 
     startTransition(async () => {
+      if (directUpload) {
+        // Production: send the files straight to storage first (the server
+        // only accepts small requests), then send the listing with their addresses.
+        setIsUploading(true);
+        try {
+          const uploadImage = (file: File) =>
+            upload(`listings/${crypto.randomUUID()}${imageExtension(file)}`, file, {
+              access: "public",
+              handleUploadUrl: "/api/uploads/images",
+            }).then((blob) => blob.url);
+          const [mainImageUrl, galleryImageUrls, documents] = await Promise.all([
+            state.mainImage ? uploadImage(state.mainImage) : Promise.resolve(null),
+            Promise.all(state.galleryImages.map(uploadImage)),
+            Promise.all(
+              state.verificationDocuments.map(async (file) => {
+                const key = `verification/${crypto.randomUUID()}.${verificationExtension(file.name)}`;
+                await upload(key, file, { access: "private", handleUploadUrl: "/api/uploads/documents" });
+                return { key, name: file.name };
+              })
+            ),
+          ]);
+          formData.set("directUpload", "true");
+          if (mainImageUrl) formData.set("mainImageUrl", mainImageUrl);
+          galleryImageUrls.forEach((url) => formData.append("galleryImageUrls", url));
+          formData.set("uploadedDocuments", JSON.stringify(documents));
+        } catch {
+          setSubmitError("העלאת הקבצים נכשלה. בדקו את החיבור ונסו שוב.");
+          return;
+        } finally {
+          setIsUploading(false);
+        }
+      } else {
+        state.verificationDocuments.forEach((file) => formData.append("verificationDocuments", file));
+        if (state.mainImage) formData.set("mainImage", state.mainImage);
+        state.galleryImages.forEach((file) => formData.append("galleryImages", file));
+      }
+
       const result = await createBusiness(formData);
       if (!result.success) {
         setSubmitError(result.error);
@@ -217,6 +367,28 @@ export function AddBusinessWizard({
               placeholder='לדוגמה: "פיצריה פעילה במרכז העיר"'
               autoFocus
             />
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="businessAgeYears">ותק העסק (שנים)</Label>
+                <Input
+                  id="businessAgeYears"
+                  type="text"
+                  inputMode="numeric"
+                  value={state.businessAgeYears}
+                  onChange={(e) => update("businessAgeYears", digitsWithCommasKeepingCaret(e.target, 3))}
+                />
+              </div>
+              <div>
+                <Label htmlFor="employeeCount">מספר עובדים</Label>
+                <Input
+                  id="employeeCount"
+                  type="text"
+                  inputMode="numeric"
+                  value={state.employeeCount}
+                  onChange={(e) => update("employeeCount", digitsWithCommasKeepingCaret(e.target, 3))}
+                />
+              </div>
+            </div>
           </StepShell>
         )}
 
@@ -248,16 +420,50 @@ export function AddBusinessWizard({
         )}
 
         {stepId === "contact" && (
-          <StepShell title="פרטי יצירת קשר" hint="אלו הפרטים שקונים יראו כדי ליצור איתך קשר">
+          <StepShell
+            title="פרטי יצירת קשר"
+            hint="הפרטים לא יוצגו במודעה. קונים יפנו אליך דרך האתר, ואתה תחליט עם מי לשתף אותם."
+            note={
+              <p className="flex items-center gap-1.5 text-sm text-emerald-700">
+                <LockIcon />
+                הפרטים שלך מוגנים ולא נחשפים לציבור
+              </p>
+            }
+          >
             <div className="flex flex-col gap-3">
-              <ReadOnlyField label="אימייל" value={userEmail} />
-              <ReadOnlyField label="טלפון" value={userPhone || "לא הוגדר בפרופיל"} />
+              <ContactInput label="שם מלא" autoComplete="name" {...contactFieldProps("contactName")} />
+              <ContactInput
+                label="אימייל"
+                type="email"
+                autoComplete="email"
+                dir="ltr"
+                {...contactFieldProps("contactEmail")}
+              />
+              <ContactInput
+                label="טלפון"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                dir="ltr"
+                placeholder="05X-XXXXXXX"
+                {...contactFieldProps("contactPhone")}
+              />
             </div>
+
+            <label className="mt-4 flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={state.useCustomContact}
+                onChange={(e) => setUseCustomContact(e.target.checked)}
+                className="h-4 w-4 accent-brand-600"
+              />
+              להשתמש בפרטי קשר אחרים למודעה הזו
+            </label>
           </StepShell>
         )}
 
         {stepId === "reason" && (
-          <StepShell title="מה סיבת המכירה?" hint="לא חובה, אך שקיפות בונה אמון עם קונים">
+          <StepShell title="מה סיבת המכירה?" hint="שקיפות בונה אמון עם הקונים">
             <Textarea
               value={state.reasonForSale}
               onChange={(e) => update("reasonForSale", e.target.value)}
@@ -271,14 +477,22 @@ export function AddBusinessWizard({
           <StepShell title="מה מחיר המכירה?">
             <div className="relative">
               <Input
-                type="number"
-                min={0}
-                value={state.price}
-                onChange={(e) => update("price", e.target.value)}
+                type="text"
+                inputMode="numeric"
+                value={state.price ? formatNumber(state.price) : ""}
+                onChange={(e) => update("price", digitsWithCommasKeepingCaret(e.target))}
                 placeholder="0"
+                className="ps-10"
               />
               <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400">₪</span>
             </div>
+            <p className="mt-3 text-sm text-slate-500">
+              לא בטוחים כמה לבקש?{" "}
+              <a href="/calculator" target="_blank" rel="noopener" className="font-semibold text-brand-700 hover:underline">
+                נסו את מחשבון שווי העסק
+              </a>{" "}
+              (נפתח בלשונית חדשה)
+            </p>
           </StepShell>
         )}
 
@@ -287,82 +501,172 @@ export function AddBusinessWizard({
             <Textarea
               value={state.description}
               onChange={(e) => update("description", e.target.value)}
-              rows={6}
-              placeholder="תארו את העסק, מה מיוחד בו, מה כלול בעסקה..."
+              rows={9}
+              placeholder={[
+                "תארו את העסק, מה מיוחד בו, מה כלול בעסקה...",
+                "",
+                "למשל:",
+                "• קהל קונים נאמן ורחב מאוד",
+                "• העסק מגיע גם עם מחסן צמוד בגודל 25 מ\"ר",
+                "• העסק מגיע גם עם אתר מובנה",
+                "• חוזה שכירות ארוך בתנאים טובים",
+                "• כל הציוד כלול במחיר",
+              ].join("\n")}
             />
           </StepShell>
         )}
 
         {stepId === "images" && (
-          <StepShell title="הוסיפו תמונות" hint="עסקים עם תמונות איכותיות מקבלים הרבה יותר פניות">
-            <div className="flex flex-col gap-5">
+          <StepShell
+            title="הוסיפו תמונות"
+            hint="עסקים עם תמונות איכותיות מקבלים הרבה יותר פניות"
+            note={<p className="text-sm font-medium text-brand-700">רצוי מינימום 3 תמונות</p>}
+          >
+            <div className="flex flex-col gap-6">
               <div>
                 <Label>תמונה ראשית</Label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => update("mainImage", e.target.files?.[0] ?? null)}
-                  className="block w-full text-sm text-slate-600"
-                />
-                {state.mainImage && (
-                  <p className="mt-1.5 text-sm text-emerald-600">נבחרה: {state.mainImage.name}</p>
+                {state.mainImage ? (
+                  <ImagePreviewTile
+                    file={state.mainImage}
+                    onRemove={() => update("mainImage", null)}
+                    className="aspect-[4/3] w-full sm:w-72"
+                  />
+                ) : (
+                  <AddImageTile
+                    label="הוספת תמונה ראשית"
+                    onFiles={(files) => update("mainImage", files[0])}
+                    className="aspect-[4/3] w-full sm:w-72"
+                  />
                 )}
               </div>
               <div>
                 <Label>גלריית תמונות נוספות</Label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={(e) => update("galleryImages", Array.from(e.target.files ?? []))}
-                  className="block w-full text-sm text-slate-600"
-                />
-                {state.galleryImages.length > 0 && (
-                  <p className="mt-1.5 text-sm text-emerald-600">
-                    נבחרו {state.galleryImages.length} תמונות
-                  </p>
-                )}
+                <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                  {state.galleryImages.map((file, index) => (
+                    <ImagePreviewTile
+                      key={`${index}-${file.name}`}
+                      file={file}
+                      onRemove={() =>
+                        update("galleryImages", state.galleryImages.filter((_, i) => i !== index))
+                      }
+                      className="aspect-square"
+                    />
+                  ))}
+                  <AddImageTile
+                    label="הוספת תמונות"
+                    multiple
+                    onFiles={(files) => update("galleryImages", [...state.galleryImages, ...files])}
+                    className="aspect-square"
+                  />
+                </div>
               </div>
             </div>
           </StepShell>
         )}
 
         {stepId === "financials" && (
-          <StepShell title="נתונים פיננסיים" hint="לא חובה — אפשר לדלג ולהשלים מאוחר יותר">
+          <StepShell
+            title="נתונים פיננסיים"
+            hint="קונים רציניים בודקים קודם כל את המספרים. מודעות עם נתונים פיננסיים מלאים מעוררות יותר אמון ומקבלות יותר פניות"
+            note={<p className="text-sm font-medium text-brand-700">רק טווח המחזור חובה. כל השאר לא חובה</p>}
+          >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="annualRevenue">מחזור שנתי (₪)</Label>
-                <Input id="annualRevenue" type="number" min={0} value={state.annualRevenue} onChange={(e) => update("annualRevenue", e.target.value)} />
-              </div>
-              <div>
-                <Label htmlFor="avgMonthlyIncome">הכנסה חודשית ממוצעת (₪)</Label>
-                <Input id="avgMonthlyIncome" type="number" min={0} value={state.avgMonthlyIncome} onChange={(e) => update("avgMonthlyIncome", e.target.value)} />
-              </div>
-              <div>
-                <Label htmlFor="monthlyOperatingCosts">עלויות תפעול חודשיות (₪)</Label>
-                <Input id="monthlyOperatingCosts" type="number" min={0} value={state.monthlyOperatingCosts} onChange={(e) => update("monthlyOperatingCosts", e.target.value)} />
-              </div>
-              <div>
-                <Label htmlFor="businessAgeYears">ותק העסק (שנים)</Label>
-                <Input id="businessAgeYears" type="number" min={0} value={state.businessAgeYears} onChange={(e) => update("businessAgeYears", e.target.value)} />
-              </div>
-              <div>
-                <Label htmlFor="employeeCount">מספר עובדים</Label>
-                <Input id="employeeCount" type="number" min={0} value={state.employeeCount} onChange={(e) => update("employeeCount", e.target.value)} />
-              </div>
-              <div>
-                <Label htmlFor="hasProfitLossReport">יש דוח רווח והפסד?</Label>
+                <Label htmlFor="revenueRange" required>טווח מחזור שנתי</Label>
                 <Select
-                  id="hasProfitLossReport"
-                  value={state.hasProfitLossReport}
-                  onChange={(e) => update("hasProfitLossReport", e.target.value as WizardState["hasProfitLossReport"])}
+                  id="revenueRange"
+                  value={state.revenueRange}
+                  onChange={(e) => update("revenueRange", e.target.value as WizardState["revenueRange"])}
+                >
+                  <option value="">בחרו טווח</option>
+                  {REVENUE_RANGE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <AmountField
+                id="annualRevenue"
+                label="מחזור שנתי מדויק (₪)"
+                value={state.annualRevenue}
+                onChange={(value) => update("annualRevenue", value)}
+              />
+              <AmountField
+                id="ownerMonthlyProfit"
+                label="רווח נקי חודשי לבעלים (₪)"
+                help="כמה נשאר לבעלים בחודש אחרי כל ההוצאות"
+                value={state.ownerMonthlyProfit}
+                onChange={(value) => update("ownerMonthlyProfit", value)}
+              />
+              <AmountField
+                id="monthlyRent"
+                label="שכירות חודשית (₪)"
+                value={state.monthlyRent}
+                onChange={(value) => update("monthlyRent", value)}
+              />
+              <AmountField
+                id="otherMonthlyCosts"
+                label="שאר עלויות התפעול החודשיות (₪)"
+                help="ללא שכירות"
+                value={state.otherMonthlyCosts}
+                onChange={(value) => update("otherMonthlyCosts", value)}
+              />
+              <div>
+                <Label htmlFor="trend">מגמת העסק בשנתיים האחרונות</Label>
+                <Select
+                  id="trend"
+                  value={state.trend}
+                  onChange={(e) => update("trend", e.target.value as WizardState["trend"])}
                 >
                   <option value="">לא צוין</option>
-                  <option value="true">יש</option>
-                  <option value="false">אין</option>
+                  {TREND_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
                 </Select>
               </div>
             </div>
+
+            <fieldset className="mt-6">
+              <legend className="mb-1.5 text-sm font-semibold text-slate-800">איך להציג את הנתונים במודעה?</legend>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {VISIBILITY_OPTIONS.map((option) => {
+                  const selected = state.financialsVisibility === option.value;
+                  return (
+                    <label
+                      key={option.value}
+                      className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition-colors focus-within:ring-2 focus-within:ring-brand-100 ${
+                        selected ? "border-brand-600 bg-brand-50" : "border-slate-200 hover:border-slate-300"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="financialsVisibility"
+                        value={option.value}
+                        checked={selected}
+                        onChange={() => update("financialsVisibility", option.value)}
+                        className="mt-1 h-4 w-4 accent-brand-600"
+                      />
+                      <span>
+                        <span className="block font-semibold text-slate-900">{option.label}</span>
+                        <span className="mt-0.5 block text-sm text-slate-500">
+                          {option.value === "RANGE"
+                            ? "במודעה יופיע רק טווח המחזור"
+                            : "במודעה יופיעו כל המספרים שמילאתם"}
+                        </span>
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+
+            <VerificationUpload
+              files={state.verificationDocuments}
+              onChange={(files) => update("verificationDocuments", files)}
+            />
           </StepShell>
         )}
 
@@ -390,7 +694,7 @@ export function AddBusinessWizard({
           חזרה
         </Button>
         <Button onClick={goNext} disabled={!canGoNext() || isPending}>
-          {isPending ? "שולח..." : isLastStep ? "פרסום העסק" : "הבא"}
+          {isUploading ? "מעלה קבצים..." : isPending ? "שולח..." : isLastStep ? "פרסום העסק" : "הבא"}
         </Button>
       </div>
     </div>
@@ -400,16 +704,19 @@ export function AddBusinessWizard({
 function StepShell({
   title,
   hint,
+  note,
   children,
 }: {
   title: string;
   hint?: string;
+  note?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div>
       <h2 className="text-xl font-bold text-slate-900">{title}</h2>
       {hint && <p className="mt-1 text-sm text-slate-500">{hint}</p>}
+      {note && <div className="mt-2">{note}</div>}
       <div className="mt-5">{children}</div>
     </div>
   );
@@ -440,11 +747,298 @@ function ChoiceCard({
   );
 }
 
-function ReadOnlyField({ label, value }: { label: string; value: string }) {
+function ContactInput({
+  id,
+  label,
+  value,
+  locked,
+  error,
+  onChange,
+  onBlur,
+  ...inputProps
+}: {
+  id: string;
+  label: string;
+  value: string;
+  locked: boolean;
+  error: string | null;
+  onChange: (value: string) => void;
+  onBlur: () => void;
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, "id" | "value" | "onChange" | "onBlur">) {
   return (
-    <div className="rounded-xl bg-slate-50 px-4 py-3">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="font-medium text-slate-900">{value}</p>
+    <div>
+      <div
+        className={`rounded-xl border bg-slate-50 px-4 py-3 transition-colors ${
+          locked
+            ? "border-transparent"
+            : error
+              ? "border-red-300"
+              : "border-slate-200 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100"
+        }`}
+      >
+        <label htmlFor={id} className="block text-xs text-slate-500">
+          {label}
+          <span className="text-red-500"> *</span>
+        </label>
+        <input
+          {...inputProps}
+          id={id}
+          value={value}
+          readOnly={locked}
+          aria-invalid={!!error}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={onBlur}
+          className="w-full bg-transparent text-right font-medium text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none read-only:cursor-default"
+        />
+      </div>
+      <ErrorText>{error}</ErrorText>
     </div>
+  );
+}
+
+function AddImageTile({
+  label,
+  multiple,
+  onFiles,
+  className,
+}: {
+  label: string;
+  multiple?: boolean;
+  onFiles: (files: File[]) => void;
+  className?: string;
+}) {
+  return (
+    <label
+      className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 p-2 text-center text-slate-500 transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100 ${className ?? ""}`}
+    >
+      <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-white">
+        <PlusIcon />
+      </span>
+      <span className="text-sm font-medium">{label}</span>
+      <input
+        type="file"
+        accept="image/*"
+        multiple={multiple}
+        className="sr-only"
+        onChange={(e) => {
+          const files = Array.from(e.target.files ?? []);
+          // Reset so picking the same file again (e.g. after removing it) still fires onChange
+          e.target.value = "";
+          if (files.length > 0) onFiles(files);
+        }}
+      />
+    </label>
+  );
+}
+
+function ImagePreviewTile({
+  file,
+  onRemove,
+  className,
+}: {
+  file: File;
+  onRemove: () => void;
+  className?: string;
+}) {
+  // Object URL lives exactly as long as the <img> is mounted (React 19 ref cleanup)
+  const previewRef = useCallback(
+    (img: HTMLImageElement | null) => {
+      if (!img) return;
+      const url = URL.createObjectURL(file);
+      img.src = url;
+      return () => URL.revokeObjectURL(url);
+    },
+    [file]
+  );
+
+  return (
+    <div className={`relative overflow-hidden rounded-xl bg-slate-100 ${className ?? ""}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview, nothing for next/image to optimize */}
+      <img ref={previewRef} alt={file.name} className="h-full w-full object-cover" />
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label="הסרת התמונה"
+        className="absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-slate-700 shadow transition-colors hover:bg-white hover:text-red-600"
+      >
+        <XIcon />
+      </button>
+    </div>
+  );
+}
+
+/** Whole-shekel amount: digits only, shown with thousands separators while typing. */
+function AmountField({
+  id,
+  label,
+  help,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  help?: string;
+  value: string;
+  onChange: (digits: string) => void;
+}) {
+  return (
+    <div>
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
+        type="text"
+        inputMode="numeric"
+        dir="ltr"
+        className="text-right"
+        value={value ? formatNumber(value) : ""}
+        onChange={(e) => onChange(digitsWithCommasKeepingCaret(e.target, MAX_AMOUNT_DIGITS))}
+        aria-describedby={help ? `${id}-help` : undefined}
+      />
+      {help && (
+        <p id={`${id}-help`} className="mt-1 text-xs text-slate-500">
+          {help}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function formatFileSize(bytes: number): string {
+  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))}KB` : `${(bytes / (1024 * 1024)).toFixed(1)}MB`;
+}
+
+function VerificationUpload({ files, onChange }: { files: File[]; onChange: (files: File[]) => void }) {
+  const [errors, setErrors] = useState<string[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const isFull = files.length >= MAX_VERIFICATION_FILES;
+
+  function addFiles(incoming: File[]) {
+    const problems: string[] = [];
+    const accepted: File[] = [];
+    for (const file of incoming) {
+      const error = verificationFileError(file);
+      if (error) problems.push(error);
+      else if (![...files, ...accepted].some((f) => f.name === file.name && f.size === file.size)) accepted.push(file);
+    }
+    const room = MAX_VERIFICATION_FILES - files.length;
+    if (accepted.length > room) {
+      problems.push(`ניתן לצרף עד ${MAX_VERIFICATION_FILES} קבצים`);
+      accepted.splice(room);
+    }
+    setErrors(problems);
+    if (accepted.length) onChange([...files, ...accepted]);
+  }
+
+  return (
+    <div className="mt-8 rounded-2xl border-2 border-slate-200 p-5">
+      <h3 className="text-base font-bold text-slate-900">קבלו תג &apos;מחזור מאומת&apos;</h3>
+      <p className="mt-1 text-sm leading-relaxed text-slate-600">
+        צרפו דוחות מע״מ, דוח רווח והפסד חתום על ידי רו״ח או דוח שנתי. נבדוק את המסמכים ונוסיף למודעה תג אימות.
+      </p>
+
+      <label
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!isFull) setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          if (!isFull) addFiles(Array.from(e.dataTransfer.files));
+        }}
+        className={`mt-4 flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed p-6 text-center transition-colors focus-within:border-brand-500 focus-within:ring-2 focus-within:ring-brand-100 ${
+          isFull
+            ? "cursor-not-allowed border-slate-200 bg-slate-50 text-slate-400"
+            : dragging
+              ? "cursor-pointer border-brand-500 bg-brand-50 text-brand-700"
+              : "cursor-pointer border-slate-300 bg-slate-50 text-slate-500 hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700"
+        }`}
+      >
+        <span className="text-sm font-medium">
+          {isFull ? `צירפתם ${MAX_VERIFICATION_FILES} קבצים — המקסימום` : "גררו קבצים לכאן או לחצו לבחירה"}
+        </span>
+        <span className="text-xs">PDF, JPG או PNG · עד 10MB לקובץ · עד {MAX_VERIFICATION_FILES} קבצים</span>
+        <input
+          type="file"
+          accept={VERIFICATION_ACCEPT}
+          multiple
+          disabled={isFull}
+          className="sr-only"
+          onChange={(e) => {
+            const picked = Array.from(e.target.files ?? []);
+            // Reset so picking the same file again (e.g. after removing it) still fires onChange
+            e.target.value = "";
+            if (picked.length) addFiles(picked);
+          }}
+        />
+      </label>
+
+      {errors.map((error) => (
+        <ErrorText key={error}>{error}</ErrorText>
+      ))}
+
+      {files.length > 0 && (
+        <ul className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200">
+          {files.map((file, index) => (
+            <li key={`${index}-${file.name}`} className="flex items-center justify-between gap-3 px-4 py-2.5">
+              <span className="min-w-0 truncate text-sm text-slate-800" dir="auto">
+                {file.name}
+              </span>
+              <span className="flex shrink-0 items-center gap-3">
+                <span className="text-xs text-slate-400" dir="ltr">
+                  {formatFileSize(file.size)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setErrors([]);
+                    onChange(files.filter((_, i) => i !== index));
+                  }}
+                  aria-label={`הסרת ${file.name}`}
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-red-50 hover:text-red-600"
+                >
+                  <XIcon />
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function PlusIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" className="h-5 w-5">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function XIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" className="h-4 w-4">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
+
+function LockIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-4 w-4 shrink-0"
+    >
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
   );
 }

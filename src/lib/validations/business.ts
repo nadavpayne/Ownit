@@ -1,5 +1,40 @@
 import { z } from "zod";
 
+/** Strips spaces and dashes so "053-532 2209" and "0535322209" are treated the same. */
+export function normalizeIsraeliPhone(value: string): string {
+  return value.replace(/[\s-]/g, "");
+}
+
+/** Israeli mobile number: 05X followed by 7 digits (10 digits total). */
+export function isValidIsraeliPhone(value: string): boolean {
+  return /^05\d{8}$/.test(normalizeIsraeliPhone(value));
+}
+
+export function isValidEmail(value: string): boolean {
+  return z.email().safeParse(value.trim()).success;
+}
+
+export const CONTACT_ERRORS = {
+  contactName: "יש להזין שם מלא",
+  contactEmail: "כתובת אימייל לא תקינה",
+  contactPhone: "מספר טלפון לא תקין (05X ו-10 ספרות)",
+} as const;
+
+// Amount fields arrive as digit strings (the wizard strips the thousands separators).
+// Commas/spaces are tolerated here too, then anything but digits is rejected.
+const optionalAmount = z
+  .string()
+  .transform((s) => s.replace(/[,\s]/g, ""))
+  .pipe(z.string().regex(/^\d{1,9}$/, "יש להזין מספר שלם וחיובי"))
+  .transform(Number)
+  .optional();
+
+const optionalCount = z
+  .string()
+  .regex(/^\d{1,3}$/, "יש להזין מספר שלם")
+  .transform(Number)
+  .optional();
+
 export const businessSchema = z
   .object({
     type: z.enum(["SALE", "PARTNERSHIP", "FRANCHISE"]),
@@ -12,13 +47,29 @@ export const businessSchema = z
     description: z.string().min(10, "יש להזין תיאור של לפחות 10 תווים"),
     partnerType: z.enum(["INVESTOR", "ACTIVE", "SILENT"]).optional(),
 
-    // Financials — all optional per spec ("לא חובה")
-    annualRevenue: z.coerce.number().positive().optional().or(z.literal("")),
-    avgMonthlyIncome: z.coerce.number().positive().optional().or(z.literal("")),
-    monthlyOperatingCosts: z.coerce.number().positive().optional().or(z.literal("")),
-    hasProfitLossReport: z.boolean().optional(),
-    businessAgeYears: z.coerce.number().int().nonnegative().optional().or(z.literal("")),
-    employeeCount: z.coerce.number().int().nonnegative().optional().or(z.literal("")),
+    // Private contact details — shown only to the listing owner and admins
+    contactName: z.string().trim().min(2, CONTACT_ERRORS.contactName),
+    contactEmail: z.string().trim().refine(isValidEmail, CONTACT_ERRORS.contactEmail),
+    contactPhone: z
+      .string()
+      .transform(normalizeIsraeliPhone)
+      .refine(isValidIsraeliPhone, CONTACT_ERRORS.contactPhone),
+    useCustomContact: z.boolean(),
+
+    // Business details (entered on the title step)
+    businessAgeYears: optionalCount,
+    employeeCount: optionalCount,
+
+    // Financials step — only the revenue range is required
+    revenueRange: z.enum(["UP_TO_500K", "FROM_500K_TO_1M", "FROM_1M_TO_2M", "FROM_2M_TO_4M", "ABOVE_4M"], {
+      error: "יש לבחור טווח מחזור שנתי",
+    }),
+    annualRevenue: optionalAmount,
+    ownerMonthlyProfit: optionalAmount,
+    monthlyRent: optionalAmount,
+    otherMonthlyCosts: optionalAmount,
+    trend: z.enum(["GROWING", "STABLE", "DECLINING"]).optional(),
+    financialsVisibility: z.enum(["EXACT", "RANGE"]).default("RANGE"),
   })
   .refine((data) => data.type !== "PARTNERSHIP" || !!data.partnerType, {
     message: "יש לבחור סוג שותף מבוקש",

@@ -19,7 +19,15 @@ export async function moderateBusiness(
   const business = await prisma.business.update({
     where: { id: businessId },
     data: { status: decision === "approve" ? "PUBLISHED" : "REJECTED" },
-    include: { category: { select: { groupId: true } } },
+    select: {
+      id: true,
+      title: true,
+      price: true,
+      cityId: true,
+      categoryId: true,
+      type: true,
+      category: { select: { groupId: true } },
+    },
   });
 
   if (decision === "approve") {

@@ -129,7 +129,7 @@ const CITIES: string[] = [
   "נהריה", "נוף הגליל", "נס ציונה", "נצרת", "נשר", "נתיבות", "נתניה", "עכו", "עמק חפר",
   "עפולה", "ערד", "פרדס חנה", "פתח תקווה", "צפת", "קריית אונו", "קריית אתא",
   "קריית ביאליק", "קריית גת", "קריית ים", "קריית מוצקין", "קריית מלאכי", "קריית שמונה",
-  "ראש העין", "ראשון לציון", "רהט", "רחובות", "רמלה", "רמת גן", "רמת השרון", "רעננה",
+  "ראש העין", "ראש פינה", "ראשון לציון", "רהט", "רחובות", "רמלה", "רמת גן", "רמת השרון", "רעננה",
   "שדרות", "תל אביב-יפו",
 ];
 
@@ -245,10 +245,11 @@ async function main() {
     seller: number; // index into sellers
     partnerType?: "INVESTOR" | "ACTIVE" | "SILENT";
     financials?: {
+      revenueRange: "UP_TO_500K" | "FROM_500K_TO_1M" | "FROM_1M_TO_2M" | "FROM_2M_TO_4M" | "ABOVE_4M";
       annualRevenue?: number;
-      avgMonthlyIncome?: number;
-      monthlyOperatingCosts?: number;
-      hasProfitLossReport?: boolean;
+      ownerMonthlyProfit?: number;
+      otherMonthlyCosts?: number;
+      financialsVisibility?: "EXACT" | "RANGE";
       businessAgeYears?: number;
       employeeCount?: number;
     };
@@ -267,7 +268,7 @@ async function main() {
       isFeatured: true,
       mainImageUrl: "/images/pizzeria.jpg",
       seller: 0,
-      financials: { annualRevenue: 1400000, avgMonthlyIncome: 45000, monthlyOperatingCosts: 28000, hasProfitLossReport: true, businessAgeYears: 6, employeeCount: 5 },
+      financials: { revenueRange: "FROM_1M_TO_2M", annualRevenue: 1400000, ownerMonthlyProfit: 17000, otherMonthlyCosts: 28000, financialsVisibility: "EXACT", businessAgeYears: 6, employeeCount: 5 },
     },
     {
       title: "מספרת יוקרה בכפר סבא",
@@ -281,7 +282,7 @@ async function main() {
       isFeatured: true,
       mainImageUrl: "/images/hair-salon.jpg",
       seller: 1,
-      financials: { annualRevenue: 480000, avgMonthlyIncome: 20000, monthlyOperatingCosts: 9000, hasProfitLossReport: false, businessAgeYears: 4, employeeCount: 3 },
+      financials: { revenueRange: "UP_TO_500K", annualRevenue: 480000, otherMonthlyCosts: 9000, businessAgeYears: 4, employeeCount: 3 },
     },
     {
       title: "חנות בגדים ברמת גן - מיקום מעולה",
@@ -306,7 +307,7 @@ async function main() {
       isFeatured: true,
       mainImageUrl: "/images/gym.jpg",
       seller: 0,
-      financials: { annualRevenue: 1100000, avgMonthlyIncome: 38000, monthlyOperatingCosts: 22000, hasProfitLossReport: true, businessAgeYears: 3, employeeCount: 8 },
+      financials: { revenueRange: "FROM_1M_TO_2M", annualRevenue: 1100000, ownerMonthlyProfit: 16000, otherMonthlyCosts: 22000, businessAgeYears: 3, employeeCount: 8 },
     },
     {
       title: "סוכנות דיגיטל עם לקוחות קבועים",
@@ -318,7 +319,7 @@ async function main() {
       status: "PUBLISHED",
       mainImageUrl: "/images/digital-agency.jpg",
       seller: 1,
-      financials: { annualRevenue: 1800000, avgMonthlyIncome: 60000, monthlyOperatingCosts: 35000, hasProfitLossReport: true, businessAgeYears: 5, employeeCount: 6 },
+      financials: { revenueRange: "FROM_1M_TO_2M", annualRevenue: 1800000, ownerMonthlyProfit: 25000, otherMonthlyCosts: 35000, financialsVisibility: "EXACT", businessAgeYears: 5, employeeCount: 6 },
     },
     {
       title: "בית קפה שכונתי בהרצליה",

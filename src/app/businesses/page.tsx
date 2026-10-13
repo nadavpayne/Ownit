@@ -3,6 +3,7 @@ import { BusinessCard } from "@/components/business/BusinessCard";
 import { SaveSearchButton } from "@/components/business/SaveSearchButton";
 import { getCategoryGroups, getCities, searchBusinesses } from "@/lib/queries";
 import { parsePriceRange } from "@/lib/priceRanges";
+import { isRegionValue } from "@/lib/regions";
 
 function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -15,6 +16,8 @@ export default async function BusinessesPage({
 }) {
   const params = await searchParams;
   const { minPrice, maxPrice } = parsePriceRange(firstValue(params.priceRange));
+  const regionParam = firstValue(params.region);
+  const region = isRegionValue(regionParam) ? regionParam : undefined;
 
   const filters = {
     cityId: firstValue(params.cityId),
@@ -23,12 +26,16 @@ export default async function BusinessesPage({
     type: firstValue(params.type),
     priceRange: firstValue(params.priceRange),
   };
-  const hasActiveFilters = Object.values(filters).some(Boolean);
+  const hasActiveFilters = !!region || Object.values(filters).some(Boolean);
+  // Saved searches have no region field yet, so saving a region-only search would
+  // silently widen it to the whole country — offer saving only when a city is set.
+  const canSaveSearch = hasActiveFilters && !(region && !filters.cityId);
 
   const [categoryGroups, cities, businesses] = await Promise.all([
     getCategoryGroups(),
     getCities(),
     searchBusinesses({
+      region,
       cityId: firstValue(params.cityId) || undefined,
       categoryId: firstValue(params.categoryId) || undefined,
       groupId: firstValue(params.groupId) || undefined,
@@ -44,12 +51,19 @@ export default async function BusinessesPage({
       <h1 className="mb-6 text-2xl font-extrabold text-slate-900">עסקים למכירה</h1>
 
       <div className="mb-8">
-        <SearchBar cities={cities} categoryGroups={categoryGroups} />
+        <SearchBar
+          cities={cities}
+          categoryGroups={categoryGroups}
+          initialRegion={region}
+          initialCityId={filters.cityId}
+          initialGroupId={filters.groupId}
+          initialPriceRange={filters.priceRange}
+        />
       </div>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-slate-500">{businesses.length} עסקים נמצאו</p>
-        {hasActiveFilters && <SaveSearchButton filters={filters} />}
+        {canSaveSearch && <SaveSearchButton filters={filters} />}
       </div>
 
       {businesses.length === 0 ? (

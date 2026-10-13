@@ -26,30 +26,3 @@ export async function toggleFavorite(businessId: string): Promise<ActionResult &
   revalidatePath(`/businesses/${businessId}`);
   return { success: true, favorited: true };
 }
-
-export async function sendContactMessage(
-  businessId: string,
-  formData: FormData
-): Promise<ActionResult> {
-  const session = await auth();
-  if (!session?.user) {
-    return { success: false, error: "יש להתחבר כדי ליצור קשר עם המוכר" };
-  }
-
-  const message = String(formData.get("message") || "").trim();
-  if (message.length < 5) {
-    return { success: false, error: "יש לכתוב הודעה" };
-  }
-
-  await prisma.contactMessage.create({
-    data: {
-      name: session.user.name ?? "",
-      email: session.user.email ?? "",
-      message,
-      businessId,
-      userId: session.user.id,
-    },
-  });
-
-  return { success: true };
-}

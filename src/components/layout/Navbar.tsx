@@ -6,9 +6,10 @@ import { useSession, signOut } from "next-auth/react";
 import { Logo } from "@/components/layout/Logo";
 
 const NAV_LINKS = [
-  { href: "/", label: "דף הבית" },
+  { href: "/businesses", label: "עסקים למכירה" },
   { href: "/add-business", label: "פרסום עסק למכירה" },
   { href: "/dream-business", label: "עסק החלומות" },
+  { href: "/calculator", label: "מחשבון שווי" },
   { href: "/faq", label: "שאלות ותשובות" },
 ];
 
@@ -23,7 +24,7 @@ export function Navbar() {
           <Logo height={30} />
         </Link>
 
-        <div className="hidden items-center gap-6 md:flex">
+        <div className="hidden items-center gap-6 lg:flex">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
@@ -35,7 +36,7 @@ export function Navbar() {
           ))}
         </div>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-3 lg:flex">
           {status === "authenticated" ? (
             <>
               {session.user?.role === "ADMIN" && (
@@ -73,7 +74,7 @@ export function Navbar() {
         </div>
 
         <button
-          className="rounded-lg p-2 text-slate-700 md:hidden"
+          className="rounded-lg p-2 text-slate-700 lg:hidden"
           onClick={() => setMenuOpen((v) => !v)}
           aria-label="תפריט"
         >
@@ -84,7 +85,7 @@ export function Navbar() {
       </nav>
 
       {menuOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden">
+        <div className="border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
           <div className="flex flex-col gap-3">
             {NAV_LINKS.map((link) => (
               <Link

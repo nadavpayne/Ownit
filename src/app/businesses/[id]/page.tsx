@@ -1,12 +1,17 @@
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getBusinessById, incrementBusinessViewCount } from "@/lib/queries";
+import { getBusinessById, getSimilarBusinesses } from "@/lib/queries";
+import { getBusinessViewCounts } from "@/lib/views";
+import { getBusinessHealthSummary } from "@/lib/healthCheck";
 import { formatPrice } from "@/lib/format";
+import { REVENUE_RANGE_LABELS, TREND_LABELS } from "@/lib/financials";
 import { Badge } from "@/components/ui/Badge";
 import { BusinessGallery } from "@/components/business/BusinessGallery";
+import { BusinessViewCounter } from "@/components/business/BusinessViewCounter";
+import { BusinessHealthLine } from "@/components/admin/BusinessHealthLine";
 import { FavoriteButton } from "@/components/business/FavoriteButton";
-import { ContactSellerForm } from "@/components/business/ContactSellerForm";
+import { InquiryForm } from "@/components/business/InquiryForm";
 import { ModerationActions } from "@/components/business/ModerationActions";
 import {
   BUSINESS_TYPE_LABELS,
@@ -31,9 +36,9 @@ export default async function BusinessDetailPage({
     notFound();
   }
 
-  if (business.status === "PUBLISHED" || business.status === "SOLD") {
-    await incrementBusinessViewCount(id);
-  }
+  // The visit itself is recorded by BusinessViewCounter once the page loads in a browser
+  const viewCounts = await getBusinessViewCounts(id);
+  const health = session?.user?.role === "ADMIN" ? await getBusinessHealthSummary(id) : null;
 
   const favorite = session?.user
     ? await prisma.favorite.findUnique({
@@ -41,7 +46,36 @@ export default async function BusinessDetailPage({
       })
     : null;
 
+  // Shown in the inquiry form's thank-you state; only published listings take inquiries
+  const similar = business.status === "PUBLISHED" ? await getSimilarBusinesses(business) : [];
+
+  // Exact amounts are already null here when the seller chose "range only"
+  // (getBusinessById strips them), so this just shows whatever came back.
   const financials = business.financials;
+  const financialItems: { label: string; value: string }[] = [];
+  if (financials) {
+    if (financials.revenueRange) {
+      financialItems.push({ label: "טווח מחזור שנתי", value: REVENUE_RANGE_LABELS[financials.revenueRange] });
+    }
+    if (financials.ownerMonthlyProfit != null) {
+      financialItems.push({ label: "רווח נקי חודשי לבעלים", value: formatPrice(financials.ownerMonthlyProfit) });
+    }
+    if (financials.monthlyRent != null) {
+      financialItems.push({ label: "שכירות חודשית", value: formatPrice(financials.monthlyRent) });
+    }
+    if (financials.otherMonthlyCosts != null) {
+      financialItems.push({ label: "עלויות תפעול חודשיות (ללא שכירות)", value: formatPrice(financials.otherMonthlyCosts) });
+    }
+    if (financials.trend) {
+      financialItems.push({ label: "מגמה בשנתיים האחרונות", value: TREND_LABELS[financials.trend] });
+    }
+    if (financials.businessAgeYears != null) {
+      financialItems.push({ label: "ותק העסק", value: `${financials.businessAgeYears} שנים` });
+    }
+    if (financials.employeeCount != null) {
+      financialItems.push({ label: "מספר עובדים", value: String(financials.employeeCount) });
+    }
+  }
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -82,6 +116,8 @@ export default async function BusinessDetailPage({
               הכתובת המדויקת חסויה — תוצג לאחר יצירת קשר עם המוכר
             </p>
           )}
+          <BusinessViewCounter businessId={business.id} initial={viewCounts} />
+          {health && <BusinessHealthLine summary={health} />}
 
           <div className="mt-8 border-t border-slate-200 pt-6">
             <h2 className="mb-3 text-lg font-bold text-slate-900">תיאור העסק</h2>
@@ -106,45 +142,50 @@ export default async function BusinessDetailPage({
             </div>
           )}
 
-          {financials && (
+          {financialItems.length > 0 && (
             <div className="mt-8 border-t border-slate-200 pt-6">
               <h2 className="mb-4 text-lg font-bold text-slate-900">נתונים פיננסיים</h2>
               <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {financials.annualRevenue != null && (
-                  <FinancialItem label="מחזור שנתי" value={formatPrice(Number(financials.annualRevenue))} />
-                )}
-                {financials.avgMonthlyIncome != null && (
-                  <FinancialItem label="הכנסה חודשית ממוצעת" value={formatPrice(Number(financials.avgMonthlyIncome))} />
-                )}
-                {financials.monthlyOperatingCosts != null && (
-                  <FinancialItem label="עלויות תפעול חודשיות" value={formatPrice(Number(financials.monthlyOperatingCosts))} />
-                )}
-                {financials.businessAgeYears != null && (
-                  <FinancialItem label="ותק העסק" value={`${financials.businessAgeYears} שנים`} />
-                )}
-                {financials.employeeCount != null && (
-                  <FinancialItem label="מספר עובדים" value={String(financials.employeeCount)} />
-                )}
-                {financials.hasProfitLossReport != null && (
-                  <FinancialItem
-                    label="דוח רווח והפסד"
-                    value={financials.hasProfitLossReport ? "קיים" : "לא קיים"}
-                  />
-                )}
+                {financialItems.map((item) => (
+                  <FinancialItem key={item.label} label={item.label} value={item.value} />
+                ))}
               </dl>
             </div>
           )}
         </div>
 
-        <aside className="h-fit rounded-2xl border border-slate-200 p-6 lg:sticky lg:top-24">
+        {/* Not sticky: with the inquiry form it's taller than the screen */}
+        <aside className="h-fit rounded-2xl border border-slate-200 p-6">
           <p className="text-sm text-slate-500">מחיר</p>
           <p className="mt-1 text-3xl font-extrabold text-brand-700">
             {formatPrice(Number(business.price))}
           </p>
 
-          <div className="mt-6 flex flex-col gap-3">
-            <ContactSellerForm businessId={business.id} />
+          <div className="mt-4">
             <FavoriteButton businessId={business.id} initiallyFavorited={!!favorite} />
+          </div>
+
+          <div className="mt-6 border-t border-slate-200 pt-6">
+            {business.status === "PUBLISHED" ? (
+              <InquiryForm
+                listingId={business.id}
+                defaultName={session?.user?.name ?? ""}
+                defaultEmail={session?.user?.email ?? ""}
+                similar={similar.map((b) => ({
+                  id: b.id,
+                  title: b.title,
+                  price: b.price.toString(),
+                  mainImageUrl: b.mainImageUrl,
+                  city: { name: b.city.name },
+                }))}
+              />
+            ) : (
+              <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">
+                {business.status === "SOLD"
+                  ? "העסק נמכר ואינו מקבל פניות."
+                  : "טופס הפנייה יופיע אחרי שהעסק יאושר ויפורסם."}
+              </p>
+            )}
           </div>
         </aside>
       </div>

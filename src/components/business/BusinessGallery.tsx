@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { getImageCredit, isIllustrativeImage, type ImageCredit } from "@/lib/images";
+import { IllustrativeNote, ImageCredits } from "@/components/business/IllustrativeLabel";
 
 export function BusinessGallery({
   mainImageUrl,
@@ -17,6 +19,7 @@ export function BusinessGallery({
     ...images,
   ];
   const [activeIndex, setActiveIndex] = useState(0);
+  const credits = allImages.map((image) => getImageCredit(image.url)).filter((c): c is ImageCredit => c !== null);
 
   if (allImages.length === 0) {
     return (
@@ -38,6 +41,8 @@ export function BusinessGallery({
           priority
         />
       </div>
+      {allImages.some((image) => isIllustrativeImage(image.url)) && <IllustrativeNote />}
+      <ImageCredits credits={credits} />
 
       {allImages.length > 1 && (
         <div className="mt-3 flex gap-2 overflow-x-auto">

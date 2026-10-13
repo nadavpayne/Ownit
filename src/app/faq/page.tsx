@@ -1,3 +1,6 @@
+import { auth } from "@/lib/auth";
+import { AskQuestionForm } from "@/components/faq/AskQuestionForm";
+
 const FAQ_ITEMS: { question: string; answer: string }[] = [
   {
     question: "למה הקמנו את Ownit?",
@@ -31,7 +34,9 @@ const FAQ_ITEMS: { question: string; answer: string }[] = [
   },
 ];
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const session = await auth();
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="text-2xl font-extrabold text-slate-900 md:text-3xl">שאלות ותשובות</h1>
@@ -53,6 +58,8 @@ export default function FaqPage() {
           </details>
         ))}
       </div>
+
+      <AskQuestionForm defaultName={session?.user?.name ?? ""} defaultEmail={session?.user?.email ?? ""} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
-import { getPendingBusinesses } from "@/lib/queries";
+import { getPendingBusinesses, resolveContact } from "@/lib/queries";
 import { BusinessCard } from "@/components/business/BusinessCard";
 
 export default async function AdminPage() {
@@ -19,14 +19,49 @@ export default async function AdminPage() {
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {pending.map((business) => (
-            <div key={business.id} className="flex flex-col gap-2">
-              <BusinessCard business={business} />
-              <p className="px-1 text-xs text-slate-500">
-                פורסם ע&quot;י {business.seller.fullName} ({business.seller.email})
-              </p>
-            </div>
-          ))}
+          {pending.map((business) => {
+            const contact = resolveContact(business);
+            return (
+              <div key={business.id} className="flex flex-col gap-2">
+                <BusinessCard business={business} />
+                <div className="px-1 text-xs text-slate-500">
+                  <p>
+                    פורסם ע&quot;י {business.seller.fullName} ({business.seller.email})
+                  </p>
+                  <p>
+                    איש קשר{contact.isCustom ? " (פרטים ייעודיים למודעה)" : ""}: {contact.name} ·{" "}
+                    <span dir="ltr">{contact.email}</span>
+                    {contact.phone && (
+                      <>
+                        {" · "}
+                        <span dir="ltr">{contact.phone}</span>
+                      </>
+                    )}
+                  </p>
+                  {business.verificationDocuments.length > 0 && (
+                    <div className="mt-1">
+                      <p>מסמכים לאימות מחזור ({business.verificationDocuments.length}):</p>
+                      <ul className="mt-0.5 flex flex-col gap-0.5">
+                        {business.verificationDocuments.map((doc) => (
+                          <li key={doc.id}>
+                            <a
+                              href={`/api/verification-documents/${doc.id}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-brand-700 underline hover:text-brand-800"
+                              dir="auto"
+                            >
+                              {doc.fileName}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
       )}
     </div>

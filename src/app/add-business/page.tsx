@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getCategoryGroups, getCities } from "@/lib/queries";
 import { AddBusinessWizard } from "@/components/business/AddBusinessWizard";
+import { isDirectUploadEnabled } from "@/lib/blobConfig";
 import { Button } from "@/components/ui/Button";
 
 export default async function AddBusinessPage() {
@@ -30,7 +31,10 @@ export default async function AddBusinessPage() {
   const [categoryGroups, cities, currentUser] = await Promise.all([
     getCategoryGroups(),
     getCities(),
-    prisma.user.findUnique({ where: { id: session.user.id }, select: { phone: true } }),
+    prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { fullName: true, email: true, phone: true },
+    }),
   ]);
 
   return (
@@ -40,16 +44,18 @@ export default async function AddBusinessPage() {
           המקום הטוב ביותר למכור את העסק שלך
         </h1>
         <p className="mt-2 text-slate-500">תגיע לעשרות קונים רלוונטיים בכל שבוע</p>
-        <p className="mx-auto mt-3 max-w-md px-4 text-sm text-brand-700">
-          ✓ כל עסק עובר בדיקת עומק לביצוע אימות לפני שהוא מתפרסם באתר
+        <p className="mx-auto mt-3 max-w-xl px-4 text-sm text-brand-700">
+          ✓ עסקים שמצרפים מסמכים כספיים מקבלים תג &apos;מחזור מאומת&apos;, יותר חשיפה וסיכוי גבוה יותר להימכר.
         </p>
       </div>
 
       <AddBusinessWizard
         categoryGroups={categoryGroups}
         cities={cities}
-        userEmail={session.user.email ?? ""}
+        userFullName={currentUser?.fullName ?? session.user.name ?? ""}
+        userEmail={currentUser?.email ?? session.user.email ?? ""}
         userPhone={currentUser?.phone ?? null}
+        directUpload={isDirectUploadEnabled()}
       />
     </div>
   );

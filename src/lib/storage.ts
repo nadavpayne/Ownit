@@ -1,23 +1,29 @@
 import { writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { put } from "@vercel/blob";
+import { publicBlobToken } from "@/lib/blobConfig";
 
 const UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
 
 /**
- * Local-disk image storage for development. Swap the body of this function
- * for an S3/Cloudinary upload call later — callers only depend on getting
- * back a public URL, not on where the bytes actually live.
+ * Saves a listing photo and returns its public URL: the public Vercel Blob
+ * store in production, local disk in development. In production the browser
+ * normally uploads photos itself (see /api/uploads/images); this is the path
+ * for files that reach the server.
  */
 export async function saveImage(file: File): Promise<string> {
-  await mkdir(UPLOADS_DIR, { recursive: true });
-
-  const ext = path.extname(file.name) || ".jpg";
+  const ext = path.extname(file.name).toLowerCase() || ".jpg";
   const filename = `${randomUUID()}${ext}`;
-  const buffer = Buffer.from(await file.arrayBuffer());
 
-  await writeFile(path.join(UPLOADS_DIR, filename), buffer);
+  const token = publicBlobToken();
+  if (token) {
+    const blob = await put(`listings/${filename}`, file, { access: "public", token, contentType: file.type || undefined });
+    return blob.url;
+  }
 
+  await mkdir(UPLOADS_DIR, { recursive: true });
+  await writeFile(path.join(UPLOADS_DIR, filename), Buffer.from(await file.arrayBuffer()));
   return `/uploads/${filename}`;
 }
 
