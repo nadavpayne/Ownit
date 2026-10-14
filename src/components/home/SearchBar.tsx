@@ -41,6 +41,7 @@ export function SearchBar({
   initialCityId,
   initialGroupId,
   initialPriceRange,
+  onWhite = false,
 }: {
   cities: { id: string; name: string }[];
   categoryGroups: CategoryGroupWithCategories[];
@@ -48,12 +49,16 @@ export function SearchBar({
   initialCityId?: string;
   initialGroupId?: string;
   initialPriceRange?: string;
+  /** On a white page (not the home hero photo) the shadow alone loses the top edge, so add a frame. */
+  onWhite?: boolean;
 }) {
   return (
     <form
       action="/businesses"
       method="get"
-      className="grid grid-cols-1 rounded-2xl bg-white p-2 text-start shadow-xl md:grid-cols-[1.4fr_1fr_1fr_auto] md:gap-2 md:p-3"
+      className={`grid grid-cols-1 rounded-2xl bg-white p-2 text-start md:grid-cols-[1.4fr_1fr_1fr_auto] md:gap-2 md:p-3 ${
+        onWhite ? "border border-slate-300 shadow-[0_2px_14px_rgb(15_23_42_/_0.10)]" : "shadow-xl"
+      }`}
     >
       <div className={DIVIDER}>
         <LocationFields

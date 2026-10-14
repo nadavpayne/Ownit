@@ -58,6 +58,7 @@ export default async function BusinessesPage({
           initialCityId={filters.cityId}
           initialGroupId={filters.groupId}
           initialPriceRange={filters.priceRange}
+          onWhite
         />
       </div>
 
