@@ -21,7 +21,7 @@ export function PasswordInput(props: Omit<InputHTMLAttributes<HTMLInputElement>,
         aria-label={visible ? "הסתרת הסיסמה" : "הצגת הסיסמה"}
         aria-pressed={visible}
         aria-controls={props.id}
-        className="absolute inset-y-0 left-0 flex w-12 items-center justify-center rounded-l-xl text-slate-400 transition-colors hover:text-slate-700 focus-visible:text-brand-600 focus-visible:outline-none"
+        className="absolute inset-y-0 left-0 flex w-12 items-center justify-center rounded-l-xl text-slate-500 transition-colors hover:text-slate-700 focus-visible:text-brand-600 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600"
       >
         {visible ? <EyeOpenIcon /> : <EyeClosedIcon />}
       </button>

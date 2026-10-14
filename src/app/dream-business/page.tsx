@@ -30,7 +30,7 @@ export default async function DreamBusinessPage() {
       </div>
 
       {!session?.user && (
-        <p className="mt-4 text-sm text-slate-400">
+        <p className="mt-4 text-sm text-slate-500">
           שימו לב: כדי שנדע לאיזה מייל לשלוח לכם עדכון, תתבקשו לפתוח משתמש (חינם, פחות מדקה) לאחר
           מילוי הפרטים.
         </p>
@@ -64,7 +64,7 @@ export default async function DreamBusinessPage() {
                     </span>
                   )}
                   {!search.city && !search.group && !search.category && !search.type && search.minPrice == null && (
-                    <span className="text-slate-400">כל העסקים</span>
+                    <span className="text-slate-500">כל העסקים</span>
                   )}
                 </div>
                 <DeleteSavedSearchButton id={search.id} />
@@ -74,7 +74,7 @@ export default async function DreamBusinessPage() {
         </div>
       )}
 
-      <p className="mt-10 text-center text-sm text-slate-400">
+      <p className="mt-10 text-center text-sm text-slate-500">
         רוצים לדפדף בעסקים הקיימים במקום?{" "}
         <Link href="/businesses" className="text-brand-600 hover:underline">
           לצפייה בכל העסקים

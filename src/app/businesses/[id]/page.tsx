@@ -112,7 +112,7 @@ export default async function BusinessDetailPage({
             {business.address && isOwnerOrAdmin ? ` · ${business.address}` : ""}
           </p>
           {business.address && !isOwnerOrAdmin && (
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               הכתובת המדויקת חסויה — תוצג לאחר יצירת קשר עם המוכר
             </p>
           )}

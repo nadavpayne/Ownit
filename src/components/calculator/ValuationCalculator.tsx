@@ -213,7 +213,7 @@ export function ValuationCalculator({
               </p>
             )}
 
-            <p className="mt-5 text-xs leading-relaxed text-slate-400">
+            <p className="mt-5 text-xs leading-relaxed text-slate-500">
               הערכה ראשונית בלבד, המבוססת על מכפילים מקובלים לעסקים קטנים בכל ענף. אינה מהווה שומה או ייעוץ מקצועי.
             </p>
           </section>
@@ -434,7 +434,7 @@ function MoneyField({
           aria-describedby={help || error ? `${id}-help` : undefined}
           className={`ps-10 disabled:bg-slate-100 disabled:text-slate-400 ${error ? "border-red-300" : ""}`}
         />
-        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400">₪</span>
+        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-500">₪</span>
       </div>
       {error ? (
         <p id={`${id}-help`} className="mt-1 text-xs text-red-600">

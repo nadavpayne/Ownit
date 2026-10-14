@@ -522,7 +522,7 @@ export function AddBusinessWizard({
                 placeholder="0"
                 className="ps-10"
               />
-              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-400">₪</span>
+              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-500">₪</span>
             </div>
             <p className="mt-3 text-sm text-slate-500">
               לא בטוחים כמה לבקש?{" "}
@@ -1027,7 +1027,7 @@ function VerificationUpload({ files, onChange }: { files: File[]; onChange: (fil
                 {file.name}
               </span>
               <span className="flex shrink-0 items-center gap-3">
-                <span className="text-xs text-slate-400" dir="ltr">
+                <span className="text-xs text-slate-500" dir="ltr">
                   {formatFileSize(file.size)}
                 </span>
                 <button

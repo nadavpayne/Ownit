@@ -5,7 +5,10 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DevStylesheetRefresh } from "@/components/layout/DevStylesheetRefresh";
 import { TrafficSourceTracker } from "@/components/layout/TrafficSourceTracker";
+import { AccessibilityWidget } from "@/components/accessibility/AccessibilityWidget";
+import { A11Y_BOOT_SCRIPT } from "@/components/accessibility/a11ySettings";
 import "./globals.css";
+import "./accessibility.css";
 
 const heebo = Heebo({
   variable: "--font-heebo",
@@ -18,8 +21,12 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // suppressHydrationWarning: the boot script adds saved accessibility classes to <html> before hydration
   return (
-    <html lang="he" dir="rtl" className={`${heebo.variable} h-full antialiased`}>
+    <html lang="he" dir="rtl" className={`${heebo.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: A11Y_BOOT_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <DevStylesheetRefresh />
         <TrafficSourceTracker />
@@ -34,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
           <Footer />
         </AuthSessionProvider>
+        <AccessibilityWidget />
       </body>
     </html>
   );

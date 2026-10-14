@@ -95,7 +95,7 @@ export function CategoryPicker({
         onClick={() => (open ? setOpen(false) : openPanel())}
         className={`${fieldClassName} flex items-center justify-between gap-2 text-start`}
       >
-        <span className={`truncate ${current ? "" : "text-slate-400"}`}>
+        <span className={`truncate ${current ? "" : "text-slate-500"}`}>
           {current ? `${currentGroup!.name} · ${current.name}` : placeholder}
         </span>
         <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 shrink-0 text-slate-500">

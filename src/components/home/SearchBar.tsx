@@ -15,7 +15,7 @@ const FIELD =
   "h-14 w-full bg-transparent px-4 text-[17px] text-slate-900 focus:outline-none focus-visible:bg-slate-50 md:h-12 md:rounded-xl md:border md:border-slate-300 md:bg-white md:px-3 md:text-base md:focus:border-brand-500 md:focus:ring-2 md:focus:ring-brand-100 md:focus-visible:bg-white";
 // Native arrow hidden so all three fields share the same caret; gray while the
 // "בחר …" option is selected
-const SELECT = `${FIELD} appearance-none pe-10 has-[option[value='']:checked]:text-slate-400 [&_option]:text-slate-900`;
+const SELECT = `${FIELD} appearance-none pe-10 has-[option[value='']:checked]:text-slate-500 [&_option]:text-slate-900`;
 // Hairline between the stacked fields on phones only
 const DIVIDER = "border-b border-slate-100 md:border-0";
 

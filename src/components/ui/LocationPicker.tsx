@@ -25,7 +25,7 @@ export function LocationPicker({
   clearLabel,
   fieldName,
   fieldClassName,
-  placeholderClassName = "text-slate-400",
+  placeholderClassName = "text-slate-500",
   caret,
   id,
 }: {

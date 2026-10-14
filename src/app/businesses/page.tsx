@@ -68,7 +68,7 @@ export default async function BusinessesPage({
       </div>
 
       {businesses.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-400">
+        <p className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
           לא נמצאו עסקים התואמים את החיפוש. נסו להרחיב את הפילטרים.
         </p>
       ) : (

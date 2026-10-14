@@ -35,7 +35,7 @@ export function BusinessSection({
       </div>
 
       {businesses.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-400">
+        <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
           {emptyText}
         </p>
       ) : layout === "carousel" ? (

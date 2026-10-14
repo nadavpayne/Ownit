@@ -17,7 +17,7 @@ export function DeleteSavedSearchButton({ id }: { id: string }) {
           router.refresh();
         })
       }
-      className="text-sm font-medium text-slate-400 hover:text-red-600"
+      className="text-sm font-medium text-slate-500 hover:text-red-600"
     >
       מחיקה
     </button>

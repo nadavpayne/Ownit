@@ -29,7 +29,7 @@ export function ImageCredits({ credits }: { credits: ImageCredit[] }) {
   if (credits.length === 0) return null;
   const link = "underline decoration-slate-300 hover:text-slate-600";
   return (
-    <p className="mt-1 text-xs text-slate-400">
+    <p className="mt-1 text-xs text-slate-500">
       צילום:{" "}
       {credits.map((credit, index) => (
         <span key={credit.sourceUrl}>

@@ -35,7 +35,7 @@ export default async function HomePage() {
           className="object-cover"
           sizes="100vw"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-navy-900/55 via-navy-900/40 to-navy-900/35" />
+        <div className="a11y-image-overlay absolute inset-0 bg-gradient-to-b from-navy-900/55 via-navy-900/40 to-navy-900/35" />
 
         <div className="relative">
           <h1 className="mx-auto max-w-3xl text-[26px] font-extrabold leading-tight text-shadow-[0_2px_10px_rgb(0_0_0_/_45%)] md:text-4xl">

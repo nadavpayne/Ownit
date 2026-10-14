@@ -9,7 +9,7 @@ export function Logo({ className = "", height = 28 }: { className?: string; heig
       alt="Ownit"
       width={Math.round(height * LOGO_ASPECT_RATIO)}
       height={height}
-      className={`h-auto ${className}`}
+      className={`site-logo h-auto ${className}`}
       priority
     />
   );
