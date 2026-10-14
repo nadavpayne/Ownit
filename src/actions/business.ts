@@ -1,7 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { auth } from "@/lib/auth";
+import { adminEmail, sendEmail } from "@/lib/email";
+import { adminNewListingEmail } from "@/lib/adminEmails";
 import { prisma } from "@/lib/prisma";
 import { saveImage, saveImages } from "@/lib/storage";
 import { deleteVerificationDocuments, saveVerificationDocument, verifyUploadedDocument } from "@/lib/privateStorage";
@@ -159,11 +162,27 @@ export async function createBusiness(
       verificationStatus: savedDocuments.length > 0 ? "PENDING" : "NONE",
       verificationDocuments: savedDocuments.length ? { create: savedDocuments } : undefined,
     },
-    select: { id: true },
+    select: {
+      id: true,
+      title: true,
+      type: true,
+      price: true,
+      category: { select: { name: true } },
+      city: { select: { name: true } },
+      seller: { select: { fullName: true, email: true, phone: true } },
+    },
   }).catch(async (error: unknown) => {
     // Don't leave orphaned private files behind if the listing wasn't created
     await deleteVerificationDocuments(savedDocuments.map((d) => d.fileUrl));
     throw error;
+  });
+
+  // Tell the admin there's a listing to approve, after the response so the seller doesn't wait
+  after(async () => {
+    const admin = adminEmail();
+    if (!admin) return;
+    const { subject, html } = adminNewListingEmail({ ...business, documentCount: savedDocuments.length });
+    await sendEmail(admin, subject, html, { replyTo: business.seller.email });
   });
 
   return { success: true, businessId: business.id };

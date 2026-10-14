@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/admin", label: "אישור עסקים" },
   { href: "/admin/leads", label: "פניות מקונים" },
+  { href: "/admin/users", label: "משתמשים" },
   { href: "/admin/health", label: "בדיקת תקינות" },
 ];
 

@@ -23,11 +23,11 @@ export function layout(title: string, body: string): string {
 </html>`;
 }
 
-function row(label: string, value: string): string {
+export function row(label: string, value: string): string {
   return `<tr><td style="padding:6px 0 6px 16px;color:#64748b;white-space:nowrap;vertical-align:top">${label}</td><td style="padding:6px 0;font-weight:bold">${value}</td></tr>`;
 }
 
-function table(rows: string[]): string {
+export function table(rows: string[]): string {
   return `<table style="border-collapse:collapse;font-size:14px">${rows.join("")}</table>`;
 }
 
