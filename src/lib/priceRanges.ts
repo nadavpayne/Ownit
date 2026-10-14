@@ -8,10 +8,13 @@ export const PRICE_RANGES: { label: string; value: string }[] = [
   { label: "2,500,000 ₪ ומעלה", value: "2500000-" },
 ];
 
+/** Explicit "no price filter" choice in the search bar */
+export const ANY_PRICE_RANGE = { label: "כל טווח מחירים", value: "any" };
+
 export function parsePriceRange(
   value: string | undefined
 ): { minPrice?: number; maxPrice?: number } {
-  if (!value) return {};
+  if (!value || value === ANY_PRICE_RANGE.value) return {};
   const [min, max] = value.split("-");
   return {
     minPrice: min ? Number(min) : undefined,

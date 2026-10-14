@@ -52,3 +52,6 @@ next-env.d.ts
 
 # Playwright CLI scratch output
 /.playwright-cli/
+
+.vercel
+.env*

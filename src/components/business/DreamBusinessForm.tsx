@@ -157,7 +157,7 @@ export function DreamBusinessForm({
           value={values.priceRange}
           onChange={(e) => setValues((v) => ({ ...v, priceRange: e.target.value }))}
         >
-          <option value="">כל הטווחים</option>
+          <option value="">כל טווח מחירים</option>
           {PRICE_RANGES.map((range) => (
             <option key={range.value} value={range.value}>
               {range.label}

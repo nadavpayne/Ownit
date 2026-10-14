@@ -19,7 +19,35 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+      {/* Phones and tablets: menu on the right, logo centred, one action button on the left */}
+      <nav className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-4 lg:hidden">
+        <button
+          className="justify-self-start rounded-lg p-2 text-slate-700"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label="תפריט"
+          aria-expanded={menuOpen}
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path strokeLinecap="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <Link href="/" aria-label="Ownit — דף הבית">
+          <Logo height={28} />
+        </Link>
+        <div className="justify-self-end">
+          {status === "authenticated" ? (
+            <Link href="/add-business" className="rounded-lg bg-brand-600 px-2.5 py-2 text-xs font-semibold text-white hover:bg-brand-700">
+              פרסום עסק
+            </Link>
+          ) : status === "unauthenticated" ? (
+            <Link href="/join" className="whitespace-nowrap rounded-md bg-brand-600 px-2 py-1.5 text-[10px] font-semibold text-white hover:bg-brand-700">
+              התחברות / הרשמה
+            </Link>
+          ) : null}
+        </div>
+      </nav>
+
+      <nav className="mx-auto hidden h-16 max-w-6xl items-center justify-between px-4 lg:flex">
         <Link href="/">
           <Logo height={30} />
         </Link>
@@ -74,16 +102,6 @@ export function Navbar() {
             </>
           )}
         </div>
-
-        <button
-          className="rounded-lg p-2 text-slate-700 lg:hidden"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-label="תפריט"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path strokeLinecap="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-        </button>
       </nav>
 
       {menuOpen && (

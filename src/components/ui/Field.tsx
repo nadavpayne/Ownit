@@ -33,8 +33,19 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <textarea {...props} className={`${fieldBaseClass} ${props.className ?? ""}`} />;
 }
 
+/**
+ * Native select with the browser's arrow replaced by the same chevron, in the same
+ * spot, as LocationPicker — so a dropdown and a city picker side by side line up.
+ */
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select {...props} className={`${fieldBaseClass} ${props.className ?? ""}`} />;
+  return (
+    <div className="relative">
+      <select {...props} className={`${fieldBaseClass} appearance-none pe-11 ${props.className ?? ""}`} />
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="currentColor" className="pointer-events-none absolute end-[17px] top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500">
+        <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clipRule="evenodd" />
+      </svg>
+    </div>
+  );
 }
 
 export function ErrorText({ children }: { children?: string | null }) {

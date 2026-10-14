@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/Button";
-import { PRICE_RANGES } from "@/lib/priceRanges";
+import { ANY_PRICE_RANGE, PRICE_RANGES } from "@/lib/priceRanges";
 import { LocationFields } from "@/components/home/LocationFields";
 
 type CategoryGroupWithCategories = {
@@ -80,7 +80,11 @@ export function SearchBar({
 
       <div className="relative">
         <select name="priceRange" aria-label="טווח מחירים" defaultValue={initialPriceRange ?? ""} className={SELECT}>
-          <option value="">בחר טווח מחירים</option>
+          {/* Placeholder only — the list itself starts with "any range" */}
+          <option value="" hidden>
+            בחר טווח מחירים
+          </option>
+          <option value={ANY_PRICE_RANGE.value}>{ANY_PRICE_RANGE.label}</option>
           {PRICE_RANGES.map((range) => (
             <option key={range.value} value={range.value}>
               {range.label}
