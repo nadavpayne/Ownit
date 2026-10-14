@@ -132,13 +132,6 @@ export function RegisterForm() {
         <p id="password-hint" className="mt-1.5 text-xs text-slate-500">לפחות 8 תווים</p>
       </div>
 
-      <label className="flex items-start gap-3 text-sm text-slate-700">
-        <input type="checkbox" name="adultConfirmed" required className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600" />
-        <span>
-          אני מאשר/ת שמלאו לי 18 שנים<span className="text-red-500"> *</span>
-        </span>
-      </label>
-
       {/* Honeypot — hidden from people and screen readers; bots fill it in */}
       <div aria-hidden="true" className="absolute h-px w-px overflow-hidden opacity-0 [clip:rect(0,0,0,0)]">
         <label>

@@ -27,7 +27,6 @@ export async function registerUser(
     phone: formData.get("phone"),
     password: formData.get("password"),
     role: formData.get("role"),
-    adultConfirmed: formData.get("adultConfirmed") === "on",
   });
 
   if (!parsed.success) {
@@ -57,7 +56,6 @@ export async function registerUser(
       phone,
       passwordHash,
       role,
-      adultConfirmedAt: new Date(),
       emailVerifiedAt: needsVerification ? null : new Date(),
     },
   });

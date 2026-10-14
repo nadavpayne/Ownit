@@ -7,7 +7,6 @@ export const registerSchema = z.object({
   // bcrypt only uses the first 72 bytes, so longer passwords would be silently cut
   password: z.string().min(8, "הסיסמה חייבת להכיל לפחות 8 תווים").max(72, "הסיסמה ארוכה מדי"),
   role: z.enum(["BUYER", "SELLER"]),
-  adultConfirmed: z.literal(true, { error: "ההרשמה מותרת מגיל 18 בלבד — יש לאשר את ההצהרה" }),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;
