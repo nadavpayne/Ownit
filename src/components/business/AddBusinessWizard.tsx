@@ -6,6 +6,7 @@ import { upload } from "@vercel/blob/client";
 import { createBusiness } from "@/actions/business";
 import { Button } from "@/components/ui/Button";
 import { Input, Label, Select, Textarea, ErrorText, fieldBaseClass } from "@/components/ui/Field";
+import { CategoryPicker } from "@/components/ui/CategoryPicker";
 import { LocationPicker } from "@/components/ui/LocationPicker";
 import { StepIndicator } from "@/components/business/StepIndicator";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
@@ -380,21 +381,15 @@ export function AddBusinessWizard({
 
         {stepId === "category" && (
           <StepShell title="לאיזו קטגוריה שייך העסק?">
-            <Select
+            {/* Main field first, then a category in it — same flow as the city */}
+            <CategoryPicker
+              groups={categoryGroups}
               value={state.categoryId}
-              onChange={(e) => update("categoryId", e.target.value)}
-            >
-              <option value="">בחרו קטגוריה</option>
-              {categoryGroups.map((group) => (
-                <optgroup key={group.id} label={group.name}>
-                  {group.categories.map((category) => (
-                    <option key={category.id} value={category.id}>
-                      {category.name}
-                    </option>
-                  ))}
-                </optgroup>
-              ))}
-            </Select>
+              onChange={(categoryId) => update("categoryId", categoryId)}
+              placeholder="בחרו תחום ואז קטגוריה"
+              fieldName="קטגוריה"
+              fieldClassName={fieldBaseClass}
+            />
           </StepShell>
         )}
 
