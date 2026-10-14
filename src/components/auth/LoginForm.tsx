@@ -1,18 +1,19 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { resendVerificationEmail } from "@/actions/auth";
 import { Input, Label, ErrorText } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
+import { EmailCodeForm } from "@/components/auth/EmailCodeForm";
 import { safeCallbackUrl } from "@/lib/safeRedirect";
 
 // Error codes thrown in authorize() (lib/auth)
 const ERROR_MESSAGES: Record<string, string> = {
   rate_limited: "יותר מדי ניסיונות התחברות. אפשר לנסות שוב בעוד 15 דקות.",
-  email_not_verified: "החשבון עוד לא אושר. לחצו על הקישור שנשלח אליכם במייל ההרשמה.",
+  email_not_verified: "החשבון עוד לא אושר. צריך להקליד את קוד האימות שנשלח במייל.",
 };
 
 /** Embedded (end of the add-business wizard), onSuccess replaces the redirect to ?callbackUrl=. */
@@ -21,8 +22,40 @@ export function LoginForm({ onSuccess, defaultEmail }: { onSuccess?: () => void;
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
-  const [resent, setResent] = useState(false);
+  const [codeSent, setCodeSent] = useState(false);
+  // Kept in memory only until the code is confirmed, to sign in without retyping it
+  const password = useRef("");
   const [isPending, startTransition] = useTransition();
+
+  async function signInAndContinue(email: string) {
+    const result = await signIn("credentials", { email, password: password.current, redirect: false });
+    if (result?.error) {
+      setError(ERROR_MESSAGES[result.code ?? ""] ?? "אימייל או סיסמה שגויים");
+      if (result.code === "email_not_verified") setUnverifiedEmail(email);
+      return;
+    }
+    password.current = "";
+    if (onSuccess) {
+      onSuccess();
+      return;
+    }
+    router.push(safeCallbackUrl(searchParams.get("callbackUrl")));
+    router.refresh();
+  }
+
+  if (unverifiedEmail && codeSent) {
+    return (
+      <EmailCodeForm
+        email={unverifiedEmail}
+        onVerified={async () => {
+          setError(null);
+          setCodeSent(false);
+          setUnverifiedEmail(null);
+          await signInAndContinue(unverifiedEmail);
+        }}
+      />
+    );
+  }
 
   return (
     <form
@@ -31,24 +64,9 @@ export function LoginForm({ onSuccess, defaultEmail }: { onSuccess?: () => void;
         const formData = new FormData(e.currentTarget);
         setError(null);
         setUnverifiedEmail(null);
-        setResent(false);
+        password.current = String(formData.get("password") ?? "");
         startTransition(async () => {
-          const result = await signIn("credentials", {
-            email: formData.get("email"),
-            password: formData.get("password"),
-            redirect: false,
-          });
-          if (result?.error) {
-            setError(ERROR_MESSAGES[result.code ?? ""] ?? "אימייל או סיסמה שגויים");
-            if (result.code === "email_not_verified") setUnverifiedEmail(String(formData.get("email") ?? ""));
-            return;
-          }
-          if (onSuccess) {
-            onSuccess();
-            return;
-          }
-          router.push(safeCallbackUrl(searchParams.get("callbackUrl")));
-          router.refresh();
+          await signInAndContinue(String(formData.get("email") ?? ""));
         });
       }}
       className="flex flex-col gap-4"
@@ -71,22 +89,20 @@ export function LoginForm({ onSuccess, defaultEmail }: { onSuccess?: () => void;
       <ErrorText>{error}</ErrorText>
 
       {unverifiedEmail && (
-        <p className="text-sm text-slate-600">
-          {resent ? (
-            "שלחנו קישור חדש. הוא בתוקף ל-24 שעות."
-          ) : (
-            <button
-              type="button"
-              className="font-semibold text-brand-600 hover:underline"
-              onClick={() => startTransition(async () => {
-                await resendVerificationEmail(unverifiedEmail);
-                setResent(true);
-              })}
-            >
-              שלחו לי את קישור האישור שוב
-            </button>
-          )}
-        </p>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isPending}
+          onClick={() =>
+            startTransition(async () => {
+              await resendVerificationEmail(unverifiedEmail);
+              setError(null);
+              setCodeSent(true);
+            })
+          }
+        >
+          שלחו לי קוד אימות למייל
+        </Button>
       )}
 
       <Button type="submit" disabled={isPending} className="mt-2">

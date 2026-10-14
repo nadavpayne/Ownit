@@ -8,7 +8,7 @@ import type { ConfirmResult } from "@/lib/emailVerification";
 
 const FAILURE_MESSAGES: Record<Exclude<ConfirmResult, "confirmed">, string> = {
   invalid: "הקישור לא תקין או שכבר השתמשו בו. אם החשבון כבר אושר — אפשר פשוט להתחבר.",
-  expired: "פג תוקף הקישור. נסו להתחבר, ובעמוד ההתחברות תוכלו לבקש קישור חדש.",
+  expired: "פג תוקף הקישור. נסו להתחבר, ובעמוד ההתחברות תוכלו לבקש קוד אימות במקומו.",
 };
 
 export function ConfirmEmailButton({ token }: { token: string }) {

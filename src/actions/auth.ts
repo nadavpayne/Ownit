@@ -6,7 +6,13 @@ import { prisma } from "@/lib/prisma";
 import { registerSchema, resetPasswordSchema } from "@/lib/validations/auth";
 import { BOT_CHECK_ERROR, passesBotCheck } from "@/lib/botCheck";
 import { clientIp, hashIp, HOUR, isRateLimited } from "@/lib/rateLimit";
-import { confirmEmailToken, isEmailVerificationRequired, sendVerificationEmail, type ConfirmResult } from "@/lib/emailVerification";
+import {
+  confirmEmailCode,
+  confirmEmailToken,
+  isEmailVerificationRequired,
+  sendVerificationEmail,
+  type ConfirmResult,
+} from "@/lib/emailVerification";
 import { resetPasswordWithToken, sendPasswordResetEmail, type ResetResult } from "@/lib/passwordReset";
 
 export type RegisterResult =
@@ -15,6 +21,9 @@ export type RegisterResult =
 
 const REGISTRATIONS_PER_HOUR = 5;
 const VERIFICATION_RESENDS_PER_HOUR = 3;
+// 5 digits = 100,000 codes, so a handful of guesses an hour gets nowhere
+const CODE_ATTEMPTS_PER_HOUR_PER_ACCOUNT = 8;
+const CODE_ATTEMPTS_PER_HOUR_PER_IP = 30;
 const RESET_REQUESTS_PER_HOUR_PER_IP = 5;
 const RESET_REQUESTS_PER_HOUR_PER_EMAIL = 3;
 const RESET_ATTEMPTS_PER_HOUR = 10;
@@ -70,8 +79,8 @@ export async function registerUser(
 }
 
 /**
- * "Send the confirmation link again" on the login page. Always reports success,
- * so the form can't be used to find out which addresses have accounts.
+ * "Send me a new code". Always reports success, so it can't be used to find out
+ * which addresses have accounts.
  */
 export async function resendVerificationEmail(rawEmail: string): Promise<{ success: true }> {
   const email = String(rawEmail ?? "").trim().slice(0, 200);
@@ -85,7 +94,32 @@ export async function resendVerificationEmail(rawEmail: string): Promise<{ succe
   return { success: true };
 }
 
-/** The "confirm my account" button on /verify-email (a click, not the GET, so mail scanners can't confirm). */
+export type VerifyCodeResult = { success: true } | { success: false; error: string };
+
+/** The 5-digit code from the sign-up email, typed on the site (sign-up and login forms). */
+export async function verifyEmailCode(rawEmail: string, rawCode: string): Promise<VerifyCodeResult> {
+  const email = String(rawEmail ?? "").trim().slice(0, 200);
+  const code = String(rawCode ?? "").replace(/\D/g, "");
+  if (!email || code.length !== 5) return { success: false, error: "יש להקליד את 5 הספרות מהמייל" };
+
+  const ipHash = hashIp(clientIp(await headers()));
+  const user = await prisma.user.findUnique({ where: { email }, select: { id: true, emailVerifiedAt: true } });
+  const tooMany =
+    (await isRateLimited(`verify-code:${ipHash}`, CODE_ATTEMPTS_PER_HOUR_PER_IP, HOUR)) ||
+    (user && (await isRateLimited(`verify-code-user:${user.id}`, CODE_ATTEMPTS_PER_HOUR_PER_ACCOUNT, HOUR)));
+  if (tooMany) return { success: false, error: "יותר מדי ניסיונות. אפשר לנסות שוב בעוד שעה." };
+
+  const wrong = { success: false as const, error: "הקוד שגוי. בדקו את המייל ונסו שוב." };
+  if (!user) return wrong;
+  if (user.emailVerifiedAt) return { success: true };
+
+  const result = await confirmEmailCode(user.id, code);
+  if (result === "confirmed") return { success: true };
+  if (result === "expired") return { success: false, error: "פג תוקף הקוד. אפשר לבקש קוד חדש." };
+  return wrong;
+}
+
+/** Links from emails sent before the switch to codes (/verify-email). */
 export async function confirmEmail(token: string): Promise<ConfirmResult> {
   return confirmEmailToken(String(token ?? ""));
 }
