@@ -14,9 +14,11 @@ export function Footer() {
             <Link href="/faq" className="hover:text-brand-600">שאלות ותשובות</Link>
           </div>
         </div>
-        <p className="mt-6 text-center text-xs text-slate-400">
-          © {new Date().getFullYear()} Ownit. כל הזכויות שמורות.
-        </p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-500">
+          <p>© {new Date().getFullYear()} Ownit. כל הזכויות שמורות.</p>
+          <Link href="/accessibility" className="hover:text-brand-600">הצהרת נגישות</Link>
+          <Link href="/licenses" className="hover:text-brand-600">רישיונות וקרדיטים</Link>
+        </div>
       </div>
     </footer>
   );

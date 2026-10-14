@@ -1,6 +1,13 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
+import { HOUR, isRateLimited } from "@/lib/rateLimit";
+
+// Thrown on purpose below; anything else is an internal error and isn't shown to the browser
+class UploadRejected extends Error {}
+
+// A listing has at most a few dozen files, so this only stops scripted abuse
+const UPLOAD_TOKENS_PER_HOUR = 100;
 
 /**
  * Shared handler for the browser-to-Blob upload routes. Vercel caps request
@@ -27,13 +34,18 @@ export async function handleBlobUpload(
       body,
       onBeforeGenerateToken: async (pathname) => {
         const session = await auth();
-        if (!session?.user) throw new Error("יש להתחבר כדי להעלות קבצים");
-        if (!pathPattern.test(pathname)) throw new Error("Invalid upload path");
+        if (!session?.user) throw new UploadRejected("יש להתחבר כדי להעלות קבצים");
+        if (!pathPattern.test(pathname)) throw new UploadRejected("Invalid upload path");
+        if (await isRateLimited(`upload:${session.user.id}`, UPLOAD_TOKENS_PER_HOUR, HOUR)) {
+          throw new UploadRejected("הועלו יותר מדי קבצים בזמן קצר. נסו שוב בעוד שעה.");
+        }
         return { allowedContentTypes, maximumSizeInBytes, addRandomSuffix: false, allowOverwrite: false };
       },
     });
     return NextResponse.json(result);
   } catch (error) {
-    return NextResponse.json({ error: (error as Error).message }, { status: 400 });
+    if (error instanceof UploadRejected) return NextResponse.json({ error: error.message }, { status: 400 });
+    console.error("[upload] failed", error);
+    return NextResponse.json({ error: "ההעלאה נכשלה, נסו שוב" }, { status: 400 });
   }
 }

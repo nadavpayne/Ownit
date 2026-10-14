@@ -1,8 +1,8 @@
-import { writeFile, mkdir } from "node:fs/promises";
+import { writeFile, mkdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { put } from "@vercel/blob";
-import { publicBlobToken } from "@/lib/blobConfig";
+import { del, put } from "@vercel/blob";
+import { isOwnBlobImageUrl, publicBlobToken } from "@/lib/blobConfig";
 
 const UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
 
@@ -29,4 +29,23 @@ export async function saveImage(file: File): Promise<string> {
 
 export async function saveImages(files: File[]): Promise<string[]> {
   return Promise.all(files.map(saveImage));
+}
+
+/**
+ * Deletes uploaded listing photos (account deletion). Only touches files this
+ * site uploaded — our Blob store or /uploads on disk — never the bundled
+ * /images used by the demo listings. Best effort: a failure here is logged and
+ * doesn't stop the deletion of the database rows.
+ */
+export async function deleteImages(urls: string[]): Promise<void> {
+  const blobUrls = urls.filter(isOwnBlobImageUrl);
+  const token = publicBlobToken();
+  if (token && blobUrls.length > 0) {
+    await del(blobUrls, { token }).catch((error) => console.error("[storage] deleting listing photos failed", error));
+  }
+
+  const localFiles = urls
+    .map((url) => /^\/uploads\/([0-9a-f-]{36}\.[a-z]+)$/.exec(url)?.[1])
+    .filter((name): name is string => !!name);
+  await Promise.all(localFiles.map((name) => unlink(path.join(UPLOADS_DIR, name)).catch(() => {})));
 }

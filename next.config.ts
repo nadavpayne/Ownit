@@ -1,6 +1,40 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV === "development";
+
+// Static CSP, sent on every response. Scripts keep 'unsafe-inline' because a nonce
+// would force every page into dynamic rendering; what this blocks is loading code
+// from anywhere else, framing the site, plugins and form posts to other origins.
+// - *.blob.vercel-storage.com / vercel.com: listing photos and browser uploads (Vercel Blob)
+// - challenges.cloudflare.com: the Turnstile bot check on public forms
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com",
+  "font-src 'self'",
+  "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://challenges.cloudflare.com",
+  "frame-src https://challenges.cloudflare.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+].join("; ");
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: contentSecurityPolicy },
+  // Browsers remember to use HTTPS only (Vercel already redirects http → https)
+  ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000" }]),
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
+];
+
 const nextConfig: NextConfig = {
+  // Don't advertise the framework in an X-Powered-By header
+  poweredByHeader: false,
   // Lets the dev server be opened from a phone on the same Wi-Fi (the computer's
   // LAN address). Without it Next.js blocks the page's JS, nothing hydrates, and
   // forms like login submit as plain GETs. Wildcards cover the private ranges, since
@@ -15,6 +49,9 @@ const nextConfig: NextConfig = {
       // Room for the listing photos plus up to 5 verification documents of 10MB each
       bodySizeLimit: "80mb",
     },
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
   },
 };
 

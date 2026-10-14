@@ -1,6 +1,5 @@
 "use server";
 
-import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { after } from "next/server";
 import { auth } from "@/lib/auth";
@@ -9,20 +8,13 @@ import { adminEmail, sendEmail } from "@/lib/email";
 import { adminNewLeadEmail, buyerConfirmationEmail } from "@/lib/leadEmails";
 import { computeLeadScore } from "@/lib/leadScoring";
 import { leadSchema } from "@/lib/validations/lead";
+import { BOT_CHECK_ERROR, passesBotCheck } from "@/lib/botCheck";
+import { clientIp, hashIp } from "@/lib/rateLimit";
 
 export type CreateLeadResult = { success: true } | { success: false; error: string };
 
 const RATE_LIMIT_PER_HOUR = 5;
 const DUPLICATE_WINDOW_MS = 24 * 60 * 60 * 1000;
-
-function clientIp(h: Headers): string {
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-}
-
-/** Salted so the stored value can't be turned back into an IP with a lookup table. */
-function hashIp(ip: string): string {
-  return createHash("sha256").update(`${process.env.AUTH_SECRET ?? ""}:${ip}`).digest("hex");
-}
 
 /**
  * Traffic source the form read from sessionStorage (captured on the visitor's
@@ -73,7 +65,9 @@ export async function createLead(listingId: string, formData: FormData): Promise
   }
 
   const h = await headers();
-  const ipHash = hashIp(clientIp(h));
+  const ip = clientIp(h);
+  if (!(await passesBotCheck(formData, ip))) return { success: false, error: BOT_CHECK_ERROR };
+  const ipHash = hashIp(ip);
   const recentSubmissions = await prisma.leadActivity.count({
     where: {
       ipHash,

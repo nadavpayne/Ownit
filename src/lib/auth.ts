@@ -1,16 +1,37 @@
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
+import { clientIp, hashIp, isRateLimited, MINUTE } from "@/lib/rateLimit";
+import { isEmailVerificationRequired } from "@/lib/emailVerification";
 
 const credentialsSchema = z.object({
   email: z.email(),
   password: z.string().min(1),
 });
 
+/**
+ * Signed-in sessions end after this long without activity. Every session check
+ * (SessionActivity pings one on clicks and key presses) pushes the expiry forward.
+ */
+export const SESSION_IDLE_SECONDS = 2 * 60 * 60;
+
+// Brute-force protection: attempts per 15 minutes, counted per email+IP and per IP
+const LOGIN_WINDOW_MS = 15 * MINUTE;
+const LOGIN_ATTEMPTS_PER_ACCOUNT = 8;
+const LOGIN_ATTEMPTS_PER_IP = 30;
+
+// The code reaches the login form (signIn(...).code), which shows a matching message
+class TooManyAttempts extends CredentialsSignin {
+  code = "rate_limited";
+}
+class EmailNotVerified extends CredentialsSignin {
+  code = "email_not_verified";
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  session: { strategy: "jwt" },
+  session: { strategy: "jwt", maxAge: SESSION_IDLE_SECONDS },
   pages: { signIn: "/login" },
   providers: [
     Credentials({
@@ -18,16 +39,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "אימייל", type: "email" },
         password: { label: "סיסמה", type: "password" },
       },
-      authorize: async (rawCredentials) => {
+      authorize: async (rawCredentials, request) => {
         const parsed = credentialsSchema.safeParse(rawCredentials);
         if (!parsed.success) return null;
         const { email, password } = parsed.data;
+
+        const ipHash = hashIp(clientIp(request.headers));
+        const [accountLimited, ipLimited] = await Promise.all([
+          isRateLimited(`login:${ipHash}:${email.toLowerCase()}`, LOGIN_ATTEMPTS_PER_ACCOUNT, LOGIN_WINDOW_MS),
+          isRateLimited(`login:${ipHash}`, LOGIN_ATTEMPTS_PER_IP, LOGIN_WINDOW_MS),
+        ]);
+        if (accountLimited || ipLimited) throw new TooManyAttempts();
 
         const user = await prisma.user.findUnique({ where: { email } });
         if (!user) return null;
 
         const passwordMatches = await bcrypt.compare(password, user.passwordHash);
         if (!passwordMatches) return null;
+
+        // Checked after the password, so this never reveals whether an address is registered
+        if (!user.emailVerifiedAt && isEmailVerificationRequired()) throw new EmailNotVerified();
 
         return {
           id: user.id,

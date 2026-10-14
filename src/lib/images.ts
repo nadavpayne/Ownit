@@ -43,3 +43,8 @@ const IMAGE_CREDITS: Record<string, ImageCredit> = {
 export function getImageCredit(url: string | null | undefined): ImageCredit | null {
   return (url && IMAGE_CREDITS[url]) || null;
 }
+
+/** Every credited photo, for the licenses page. */
+export function allImageCredits(): (ImageCredit & { file: string })[] {
+  return Object.entries(IMAGE_CREDITS).map(([url, credit]) => ({ file: url.slice(ILLUSTRATIVE_IMAGE_PREFIX.length), ...credit }));
+}

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { sendFaqQuestion } from "@/actions/faq";
+import { BotCheck } from "@/components/ui/BotCheck";
 import { Button } from "@/components/ui/Button";
 import { ErrorText, Input, Label, Textarea } from "@/components/ui/Field";
 
@@ -77,6 +78,8 @@ export function AskQuestionForm({ defaultName, defaultEmail }: { defaultName: st
               <input type="text" name="website" tabIndex={-1} autoComplete="off" />
             </label>
           </div>
+
+          <BotCheck />
 
           <ErrorText>{error}</ErrorText>
 

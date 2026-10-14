@@ -10,7 +10,7 @@ export function siteUrl(): string {
   return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
 }
 
-function layout(title: string, body: string): string {
+export function layout(title: string, body: string): string {
   return `<!doctype html>
 <html lang="he" dir="rtl">
   <body style="margin:0;padding:24px;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;color:#0f172a;direction:rtl;text-align:right">
@@ -37,7 +37,7 @@ function messageBlock(label: string, message: string | null): string {
     <p style="margin:0;padding:12px;background:#f1f5f9;border-radius:8px;white-space:pre-line">${escapeHtml(message)}</p>`;
 }
 
-function button(href: string, text: string): string {
+export function button(href: string, text: string): string {
   return `<p style="margin:24px 0 0"><a href="${href}" style="display:inline-block;background:#ea580c;color:#ffffff;text-decoration:none;padding:14px 26px;border-radius:10px;font-weight:bold;font-size:16px">${text}</a></p>`;
 }
 

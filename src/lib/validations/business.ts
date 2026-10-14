@@ -1,4 +1,13 @@
 import { z } from "zod";
+import { containsOffensiveText, OFFENSIVE_TEXT_ERROR } from "@/lib/contentFilter";
+
+/** Public listing text: length-capped and run through the offensive-words filter. */
+function publicText(min: number, max: number, minMessage: string, maxMessage: string) {
+  return z.string().trim().min(min, minMessage).max(max, maxMessage).refine((v) => !containsOffensiveText(v), OFFENSIVE_TEXT_ERROR);
+}
+
+const optionalPublicText = (max: number, maxMessage: string) =>
+  z.string().trim().max(max, maxMessage).refine((v) => !containsOffensiveText(v), OFFENSIVE_TEXT_ERROR).optional();
 
 /** Strips spaces and dashes so "053-532 2209" and "0535322209" are treated the same. */
 export function normalizeIsraeliPhone(value: string): string {
@@ -39,12 +48,12 @@ export const businessSchema = z
   .object({
     type: z.enum(["SALE", "PARTNERSHIP", "FRANCHISE"]),
     categoryId: z.string().min(1, "יש לבחור קטגוריה"),
-    title: z.string().min(3, "יש להזין כותרת לעסק"),
+    title: publicText(3, 120, "יש להזין כותרת לעסק", "הכותרת ארוכה מדי (עד 120 תווים)"),
     cityId: z.string().min(1, "יש לבחור עיר"),
-    address: z.string().optional(),
-    reasonForSale: z.string().optional(),
+    address: optionalPublicText(200, "הכתובת ארוכה מדי"),
+    reasonForSale: optionalPublicText(1000, "סיבת המכירה ארוכה מדי (עד 1,000 תווים)"),
     price: z.coerce.number().positive("יש להזין מחיר תקין"),
-    description: z.string().min(10, "יש להזין תיאור של לפחות 10 תווים"),
+    description: publicText(10, 10000, "יש להזין תיאור של לפחות 10 תווים", "התיאור ארוך מדי (עד 10,000 תווים)"),
     partnerType: z.enum(["INVESTOR", "ACTIVE", "SILENT"]).optional(),
 
     // Private contact details — shown only to the listing owner and admins

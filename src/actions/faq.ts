@@ -4,6 +4,8 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { escapeHtml, sendEmail } from "@/lib/email";
 import { isValidEmail } from "@/lib/validations/business";
+import { BOT_CHECK_ERROR, passesBotCheck } from "@/lib/botCheck";
+import { clientIp, hashIp, HOUR, isRateLimited } from "@/lib/rateLimit";
 
 export type FaqQuestionResult = { success: true } | { success: false; error: string };
 
@@ -13,21 +15,8 @@ const questionSchema = z.object({
   question: z.string().trim().min(5, "יש לכתוב את השאלה").max(2000, "השאלה ארוכה מדי"),
 });
 
-// Per-server-instance limit; enough to stop a single script from flooding the inbox.
-const RATE_LIMIT = 5;
-const RATE_WINDOW_MS = 60 * 60 * 1000;
-const recentByIp = new Map<string, number[]>();
-
-function overLimit(ip: string): boolean {
-  const now = Date.now();
-  const recent = (recentByIp.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-  if (recent.length >= RATE_LIMIT) {
-    recentByIp.set(ip, recent);
-    return true;
-  }
-  recentByIp.set(ip, [...recent, now]);
-  return false;
-}
+// Enough to stop a single script from flooding the inbox
+const RATE_LIMIT_PER_HOUR = 5;
 
 /** "Ask us" form at the bottom of the FAQ page. Goes to FAQ_QUESTIONS_EMAIL; replies go to the asker. */
 export async function sendFaqQuestion(formData: FormData): Promise<FaqQuestionResult> {
@@ -44,9 +33,9 @@ export async function sendFaqQuestion(formData: FormData): Promise<FaqQuestionRe
   }
   const { fullName, email, question } = parsed.data;
 
-  const h = await headers();
-  const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-  if (overLimit(ip)) {
+  const ip = clientIp(await headers());
+  if (!(await passesBotCheck(formData, ip))) return { success: false, error: BOT_CHECK_ERROR };
+  if (await isRateLimited(`faq:${hashIp(ip)}`, RATE_LIMIT_PER_HOUR, HOUR)) {
     return { success: false, error: "נשלחו יותר מדי שאלות בזמן קצר. אפשר לנסות שוב בעוד שעה." };
   }
 

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { createLead } from "@/actions/leads";
+import { BotCheck } from "@/components/ui/BotCheck";
 import { Button } from "@/components/ui/Button";
 import { ErrorText, Input, Label, Textarea } from "@/components/ui/Field";
 import { formatPrice } from "@/lib/format";
@@ -173,6 +174,8 @@ export function InquiryForm({
           <input type="text" name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
+
+      <BotCheck />
 
       <ErrorText>{error}</ErrorText>
 

@@ -47,7 +47,9 @@ export function Navbar() {
                   ניהול
                 </Link>
               )}
-              <span className="text-sm text-slate-600">שלום, {session.user?.name}</span>
+              <Link href="/account" className="text-sm text-slate-600 hover:text-brand-600" title="החשבון שלי">
+                שלום, {session.user?.name}
+              </Link>
               <button
                 onClick={() => signOut()}
                 className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
@@ -109,6 +111,9 @@ export function Navbar() {
                     ניהול
                   </Link>
                 )}
+                <Link href="/account" className="text-sm font-medium text-slate-700" onClick={() => setMenuOpen(false)}>
+                  החשבון שלי
+                </Link>
                 <button
                   onClick={() => signOut()}
                   className="text-right text-sm font-medium text-slate-700"
