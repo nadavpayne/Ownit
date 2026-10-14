@@ -15,10 +15,28 @@ const ROLE_OPTIONS = [
   { value: "SELLER", title: "אני רוצה למכור עסק", desc: "אוכל לפרסם עסק למכירה ולעקוב אחרי הצפיות" },
 ] as const;
 
-export function RegisterForm() {
+// Must match the error registerUser returns for an existing address (actions/auth)
+const ALREADY_REGISTERED = "כתובת האימייל כבר רשומה במערכת";
+
+/**
+ * On its own page the form navigates to ?callbackUrl= when done. Embedded (the
+ * end of the add-business wizard) it calls onSuccess instead and stays put, and
+ * defaults prefill what the user already typed there.
+ */
+export function RegisterForm({
+  onSuccess,
+  onNeedsVerification,
+  defaults,
+  defaultRole = "BUYER",
+}: {
+  onSuccess?: () => void;
+  onNeedsVerification?: (email: string) => void;
+  defaults?: { fullName?: string; email?: string; phone?: string };
+  defaultRole?: "BUYER" | "SELLER";
+} = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [role, setRole] = useState<"BUYER" | "SELLER">("BUYER");
+  const [role, setRole] = useState<"BUYER" | "SELLER">(defaultRole);
   const [error, setError] = useState<string | null>(null);
   const [pendingEmail, setPendingEmail] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -57,7 +75,9 @@ export function RegisterForm() {
             return;
           }
           if (result.needsVerification) {
-            setPendingEmail(String(formData.get("email") ?? ""));
+            const email = String(formData.get("email") ?? "");
+            if (onNeedsVerification) onNeedsVerification(email);
+            else setPendingEmail(email);
             return;
           }
 
@@ -69,6 +89,10 @@ export function RegisterForm() {
 
           const callbackUrl = safeCallbackUrl(searchParams.get("callbackUrl"));
 
+          if (onSuccess && !signInResult?.error) {
+            onSuccess();
+            return;
+          }
           if (signInResult?.error) {
             router.push(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
             return;
@@ -104,17 +128,17 @@ export function RegisterForm() {
 
       <div>
         <Label htmlFor="fullName" required>שם מלא</Label>
-        <Input id="fullName" name="fullName" required maxLength={100} autoComplete="name" />
+        <Input id="fullName" name="fullName" required maxLength={100} autoComplete="name" defaultValue={defaults?.fullName} />
       </div>
 
       <div>
         <Label htmlFor="email" required>אימייל</Label>
-        <Input id="email" name="email" type="email" required maxLength={200} autoComplete="email" />
+        <Input id="email" name="email" type="email" required maxLength={200} autoComplete="email" defaultValue={defaults?.email} />
       </div>
 
       <div>
         <Label htmlFor="phone" required>טלפון</Label>
-        <Input id="phone" name="phone" type="tel" required maxLength={20} autoComplete="tel" placeholder="050-1234567" />
+        <Input id="phone" name="phone" type="tel" required maxLength={20} autoComplete="tel" placeholder="050-1234567" defaultValue={defaults?.phone} />
       </div>
 
       <div>
@@ -143,6 +167,14 @@ export function RegisterForm() {
       <BotCheck />
 
       <ErrorText>{error}</ErrorText>
+      {error === ALREADY_REGISTERED && (
+        <p className="-mt-2 text-sm text-slate-600">
+          זה החשבון שלכם?{" "}
+          <Link href="/login" className="font-semibold text-brand-600 hover:underline">התחברות</Link>
+          {" · "}
+          <Link href="/forgot-password" className="font-semibold text-brand-600 hover:underline">שכחתי סיסמה</Link>
+        </p>
+      )}
 
       <Button type="submit" disabled={isPending} className="mt-2">
         {isPending ? "נרשם..." : "הרשמה"}

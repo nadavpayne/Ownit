@@ -80,11 +80,25 @@ model User {
   forwardedLeads  Lead[]           @relation("LeadForwardedBy")
   leadActivities  LeadActivity[]
   emailTokens     EmailVerificationToken[]
+  passwordResets  PasswordResetToken[]
 }
 
 // Link sent by email to confirm a new account. Only the SHA-256 of the token is
 // stored, so a database leak can't be used to confirm accounts.
 model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// "Forgot password" link. Like EmailVerificationToken, only the SHA-256 of the
+// token is stored; a link works once and expires after an hour.
+model PasswordResetToken {
   id        String   @id @default(cuid())
   tokenHash String   @unique
   userId    String

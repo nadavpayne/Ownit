@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { signIn } from "next-auth/react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { resendVerificationEmail } from "@/actions/auth";
 import { Input, Label, ErrorText } from "@/components/ui/Field";
@@ -14,7 +15,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   email_not_verified: "החשבון עוד לא אושר. לחצו על הקישור שנשלח אליכם במייל ההרשמה.",
 };
 
-export function LoginForm() {
+/** Embedded (end of the add-business wizard), onSuccess replaces the redirect to ?callbackUrl=. */
+export function LoginForm({ onSuccess, defaultEmail }: { onSuccess?: () => void; defaultEmail?: string } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
@@ -41,6 +43,10 @@ export function LoginForm() {
             if (result.code === "email_not_verified") setUnverifiedEmail(String(formData.get("email") ?? ""));
             return;
           }
+          if (onSuccess) {
+            onSuccess();
+            return;
+          }
           router.push(safeCallbackUrl(searchParams.get("callbackUrl")));
           router.refresh();
         });
@@ -49,11 +55,16 @@ export function LoginForm() {
     >
       <div>
         <Label htmlFor="email" required>אימייל</Label>
-        <Input id="email" name="email" type="email" required autoComplete="email" />
+        <Input id="email" name="email" type="email" required autoComplete="email" defaultValue={defaultEmail} />
       </div>
 
       <div>
-        <Label htmlFor="password" required>סיסמה</Label>
+        <div className="flex items-baseline justify-between gap-3">
+          <Label htmlFor="password" required>סיסמה</Label>
+          <Link href="/forgot-password" className="text-sm font-semibold text-brand-600 hover:underline">
+            שכחתי סיסמה
+          </Link>
+        </div>
         <Input id="password" name="password" type="password" required autoComplete="current-password" />
       </div>
 

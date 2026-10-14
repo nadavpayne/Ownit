@@ -19,6 +19,10 @@ export default function RegisterPage() {
         <Link href="/login" className="font-semibold text-brand-600">
           התחברות
         </Link>
+        {" · "}
+        <Link href="/forgot-password" className="font-semibold text-brand-600">
+          שכחתי סיסמה
+        </Link>
       </p>
     </div>
   );
