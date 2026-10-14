@@ -7,6 +7,7 @@ import { createBusiness } from "@/actions/business";
 import { Button } from "@/components/ui/Button";
 import { Input, Label, Select, Textarea, ErrorText } from "@/components/ui/Field";
 import { StepIndicator } from "@/components/business/StepIndicator";
+import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import { formatNumber } from "@/lib/format";
 import { digitsWithCommasKeepingCaret } from "@/lib/numberInput";
 import {
@@ -931,7 +932,10 @@ function VerificationUpload({ files, onChange }: { files: File[]; onChange: (fil
 
   return (
     <div className="mt-8 rounded-2xl border-2 border-slate-200 p-5">
-      <h3 className="text-base font-bold text-slate-900">קבלו תג &apos;מחזור מאומת&apos;</h3>
+      <h3 className="flex flex-wrap items-center gap-2 text-base font-bold text-slate-900">
+        קבלו תג
+        <VerifiedBadge />
+      </h3>
       <p className="mt-1 text-sm leading-relaxed text-slate-600">
         צרפו דוחות מע״מ, דוח רווח והפסד חתום על ידי רו״ח או דוח שנתי. נבדוק את המסמכים ונוסיף למודעה תג אימות.
       </p>

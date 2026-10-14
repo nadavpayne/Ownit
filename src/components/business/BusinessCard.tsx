@@ -6,6 +6,7 @@ import { REVENUE_RANGE_LABELS, type RevenueRangeValue } from "@/lib/financials";
 import { BUSINESS_TYPE_LABELS } from "@/lib/validations/business";
 import { getImageCredit, isIllustrativeImage } from "@/lib/images";
 import { IllustrativeIcon } from "@/components/business/IllustrativeLabel";
+import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 
 export type BusinessCardData = {
   id: string;
@@ -51,10 +52,7 @@ export function BusinessCard({ business }: { business: BusinessCardData }) {
         {(isVerified || isSold) && (
           <div className="absolute right-3 top-3 flex flex-col items-start gap-2">
             {isVerified && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 py-1 pe-3 ps-2 text-xs font-bold text-white shadow-md ring-2 ring-white">
-                <ShieldCheckIcon />
-                מחזור מאומת
-              </span>
+              <VerifiedBadge />
             )}
             {isSold && <Badge color="slate">נמכר</Badge>}
           </div>
@@ -78,14 +76,5 @@ export function BusinessCard({ business }: { business: BusinessCardData }) {
         </div>
       </div>
     </Link>
-  );
-}
-
-function ShieldCheckIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-      <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" />
-      <path d="M8.5 12l2.5 2.5 4.5-5" />
-    </svg>
   );
 }
