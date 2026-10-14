@@ -201,7 +201,7 @@ export function AccessibilityWidget() {
   }
 
   // The valuation calculator has a fixed result bar along the bottom on phones.
-  const bottom = pathname.startsWith("/calculator") ? "bottom-24 lg:bottom-5" : "bottom-5";
+  const bottom = pathname.startsWith("/calculator") ? "bottom-24 lg:bottom-3" : "bottom-3";
 
   return (
     <div className="a11y-widget">
@@ -212,9 +212,9 @@ export function AccessibilityWidget() {
         aria-expanded={open}
         aria-controls={PANEL_ID}
         onClick={() => (open ? closePanel() : openPanel())}
-        className={`a11y-widget-button fixed left-5 ${bottom} flex size-[56px] items-center justify-center rounded-full bg-navy-900 text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-600`}
+        className={`a11y-widget-button fixed left-3 ${bottom} flex size-[36px] items-center justify-center rounded-full bg-navy-900 text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-600`}
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[30px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[22px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
           <circle cx="12" cy="12" r="10.25" />
           <circle cx="12" cy="6.6" r="1.55" fill="currentColor" stroke="none" />
           <path d="M6.8 9.3c1.8.5 3.5.8 5.2.8s3.4-.3 5.2-.8M12 10.1v4.2M12 14.3l-2.6 4.4M12 14.3l2.6 4.4" />
@@ -231,7 +231,7 @@ export function AccessibilityWidget() {
             aria-modal="true"
             aria-labelledby={TITLE_ID}
             tabIndex={-1}
-            className="a11y-widget-panel fixed inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-white p-5 text-navy-900 shadow-2xl outline-none sm:inset-x-auto sm:bottom-[88px] sm:left-5 sm:max-h-[calc(100dvh-112px)] sm:w-[360px] sm:rounded-2xl"
+            className="a11y-widget-panel fixed inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-white p-5 text-navy-900 shadow-2xl outline-none sm:inset-x-auto sm:bottom-[60px] sm:left-3 sm:max-h-[calc(100dvh-80px)] sm:w-[360px] sm:rounded-2xl"
           >
             <div className="flex items-center justify-between gap-3">
               <h2 id={TITLE_ID} className="text-lg font-extrabold">
