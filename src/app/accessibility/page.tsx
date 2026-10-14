@@ -8,6 +8,7 @@ export const metadata: Metadata = { title: "הצהרת נגישות - Ownit" };
 // date whenever it changes.
 const LAST_UPDATED = "14.10.2026";
 const CONTACT_EMAIL = "help@ownit-il.com";
+const CONTACT_PHONE = "053-532-2209";
 
 export default function AccessibilityPage() {
   return (
@@ -54,6 +55,12 @@ export default function AccessibilityPage() {
         <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-2xl border border-slate-200 bg-white p-5 text-sm">
           <dt className="text-slate-500">רכז/ת הנגישות</dt>
           <dd className="font-semibold text-slate-900">צוות Ownit</dd>
+          <dt className="text-slate-500">טלפון</dt>
+          <dd>
+            <a href={`tel:${CONTACT_PHONE.replace(/-/g, "")}`} className="font-semibold text-brand-700 hover:underline" dir="ltr">
+              {CONTACT_PHONE}
+            </a>
+          </dd>
           <dt className="text-slate-500">אימייל</dt>
           <dd>
             <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-brand-700 hover:underline" dir="ltr">
