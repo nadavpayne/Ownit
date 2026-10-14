@@ -22,7 +22,12 @@ export type BusinessCardData = {
   financials?: { revenueRange: RevenueRangeValue | null } | null;
 };
 
-export function BusinessCard({ business }: { business: BusinessCardData }) {
+/**
+ * `rowOnMobile`: on phones the card is a horizontal row (photo on the right,
+ * details beside it) so several listings fit on screen; from sm up it's the
+ * regular vertical card. Used on the /businesses results list.
+ */
+export function BusinessCard({ business, rowOnMobile = false }: { business: BusinessCardData; rowOnMobile?: boolean }) {
   const isVerified = business.verificationStatus === "VERIFIED";
   const isSold = business.status === "SOLD";
   const revenue = business.financials?.revenueRange
@@ -32,16 +37,22 @@ export function BusinessCard({ business }: { business: BusinessCardData }) {
   return (
     <Link
       href={`/businesses/${business.id}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-lg"
+      className={`group flex overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-lg ${
+        rowOnMobile ? "flex-row sm:flex-col" : "flex-col"
+      }`}
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
+      <div
+        className={`relative overflow-hidden bg-slate-100 ${
+          rowOnMobile ? "min-h-28 w-[36%] max-w-40 shrink-0 self-stretch sm:aspect-[4/3] sm:min-h-0 sm:w-full sm:max-w-none" : "aspect-[4/3] w-full"
+        }`}
+      >
         {business.mainImageUrl ? (
           <Image
             src={business.mainImageUrl}
             alt={business.title}
             fill
             className="object-cover transition-transform group-hover:scale-105"
-            sizes="(max-width: 768px) 100vw, 25vw"
+            sizes={rowOnMobile ? "(max-width: 640px) 40vw, (max-width: 1024px) 50vw, 33vw" : "(max-width: 768px) 100vw, 25vw"}
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-slate-300">
@@ -50,26 +61,55 @@ export function BusinessCard({ business }: { business: BusinessCardData }) {
         )}
         {isIllustrativeImage(business.mainImageUrl) && <IllustrativeIcon credit={getImageCredit(business.mainImageUrl)} />}
         {(isVerified || isSold) && (
-          <div className="absolute right-3 top-3 flex flex-col items-start gap-2">
+          // The phone row's photo is narrow, so there the pills are replaced by the compact ones below
+          <div className={`absolute right-3 top-3 flex-col items-start gap-2 ${rowOnMobile ? "hidden sm:flex" : "flex"}`}>
             {isVerified && (
               <VerifiedBadge />
             )}
             {isSold && <Badge color="slate">נמכר</Badge>}
           </div>
         )}
+        {rowOnMobile && isVerified && (
+          <span
+            title="מחזור מאומת"
+            className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-emerald-600 text-white shadow-md ring-2 ring-white sm:hidden"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+              <path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" />
+              <path d="M8.5 12l2.5 2.5 4.5-5" />
+            </svg>
+            <span className="sr-only">מחזור מאומת</span>
+          </span>
+        )}
+        {rowOnMobile && isSold && (
+          <span className="absolute inset-x-0 bottom-0 bg-slate-900/70 py-0.5 text-center text-xs font-bold text-white sm:hidden">נמכר</span>
+        )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge color="brand">{business.category.name}</Badge>
-          <Badge color="brand">{BUSINESS_TYPE_LABELS[business.type] ?? business.type}</Badge>
-        </div>
-        <h3 className="line-clamp-2 text-base font-bold text-slate-900">{business.title}</h3>
-        <p className="text-sm text-slate-500">{business.city.name}</p>
+      <div className={`flex min-w-0 flex-1 flex-col ${rowOnMobile ? "gap-1 p-3 sm:gap-2 sm:p-4" : "gap-2 p-4"}`}>
+        {rowOnMobile ? (
+          <>
+            {/* Phone row: category and type as one compact line */}
+            <p className="truncate text-xs font-semibold text-brand-700 sm:hidden">
+              {business.category.name} · {BUSINESS_TYPE_LABELS[business.type] ?? business.type}
+            </p>
+            <div className="hidden flex-wrap items-center gap-2 sm:flex">
+              <Badge color="brand">{business.category.name}</Badge>
+              <Badge color="brand">{BUSINESS_TYPE_LABELS[business.type] ?? business.type}</Badge>
+            </div>
+          </>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge color="brand">{business.category.name}</Badge>
+            <Badge color="brand">{BUSINESS_TYPE_LABELS[business.type] ?? business.type}</Badge>
+          </div>
+        )}
+        <h3 className={`line-clamp-2 font-bold text-slate-900 ${rowOnMobile ? "text-sm leading-snug sm:text-base" : "text-base"}`}>{business.title}</h3>
+        <p className={`text-slate-500 ${rowOnMobile ? "text-xs sm:text-sm" : "text-sm"}`}>{business.city.name}</p>
         <div className="mt-auto">
-          <p className="text-lg font-extrabold text-brand-700">{formatPrice(business.price)}</p>
+          <p className={`font-extrabold text-brand-700 ${rowOnMobile ? "text-base sm:text-lg" : "text-lg"}`}>{formatPrice(business.price)}</p>
           {revenue && (
-            <p className="mt-0.5 text-sm text-slate-500">
+            <p className={`mt-0.5 text-slate-500 ${rowOnMobile ? "text-xs sm:text-sm" : "text-sm"}`}>
               מחזור שנתי: <span className="font-semibold text-slate-700">{revenue}</span>
             </p>
           )}
