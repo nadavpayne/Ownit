@@ -1,35 +1,15 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { saveLeadNotes, setLeadStatus, suggestListings, type LeadActionResult } from "@/actions/leadAdmin";
 import { Button } from "@/components/ui/Button";
+import { useToast } from "@/components/ui/useToast";
 import { ErrorText, Select, Textarea } from "@/components/ui/Field";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { LEAD_STATUS_LABELS, MANUAL_STATUSES, type LeadStatusValue } from "@/lib/leads";
 import { ForwardLeadModal, type ForwardModalProps } from "@/components/admin/ForwardLeadModal";
 
 type SuggestableListing = { id: string; title: string; price: string; city: string };
-
-/** Small confirmation that fades out on its own. */
-function useToast() {
-  const [toast, setToast] = useState<{ text: string; tone: "ok" | "warn" | "error" } | null>(null);
-  useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => setToast(null), 3500);
-    return () => clearTimeout(t);
-  }, [toast]);
-  const node = toast ? (
-    <div
-      role="status"
-      className={`fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full px-5 py-3 text-sm font-medium text-white shadow-lg ${
-        toast.tone === "ok" ? "bg-slate-900" : toast.tone === "warn" ? "bg-amber-600" : "bg-red-600"
-      }`}
-    >
-      {toast.text}
-    </div>
-  ) : null;
-  return { show: setToast, node };
-}
 
 export function LeadActions({
   leadId,

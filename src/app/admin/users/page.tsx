@@ -5,7 +5,8 @@ import { formatDateTime, formatPhone, whatsappUrl } from "@/lib/format";
 import { getUserCounts, getUsers, USER_ROLE_COLORS, USER_ROLE_LABELS, USER_ROLES, type AdminUser } from "@/lib/userQueries";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
-import { MailIcon, PhoneIcon, WhatsAppIcon } from "@/components/admin/ContactIcons";
+import { MailIcon, WhatsAppIcon } from "@/components/admin/ContactIcons";
+import { CopyPhoneButton, DeleteUserButton } from "@/components/admin/UserActions";
 
 function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -111,12 +112,7 @@ function UserCard({ user }: { user: AdminUser }) {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {user.phone && (
-          <ContactLink href={`tel:${user.phone}`} label={`להתקשר ל-${user.fullName}`}>
-            <PhoneIcon />
-            <span dir="ltr">{formatPhone(user.phone)}</span>
-          </ContactLink>
-        )}
+        {user.phone && <CopyPhoneButton phone={formatPhone(user.phone)} name={user.fullName} />}
         {whatsapp && (
           <ContactLink href={whatsapp} label={`וואטסאפ ל-${user.fullName}`} external className="hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700">
             <WhatsAppIcon />
@@ -141,6 +137,12 @@ function UserCard({ user }: { user: AdminUser }) {
         </div>
       ) : (
         <p className="text-sm text-slate-400">עדיין לא עשה/תה פעולה באתר</p>
+      )}
+
+      {user.role !== "ADMIN" && (
+        <div className="mt-auto border-t border-slate-100 pt-3">
+          <DeleteUserButton userId={user.id} name={user.fullName} listingCount={user.listings.total} />
+        </div>
       )}
     </li>
   );
