@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { resendVerificationEmail } from "@/actions/auth";
 import { Input, Label, ErrorText } from "@/components/ui/Field";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Button } from "@/components/ui/Button";
 import { EmailCodeForm } from "@/components/auth/EmailCodeForm";
 import { safeCallbackUrl } from "@/lib/safeRedirect";
@@ -83,7 +84,7 @@ export function LoginForm({ onSuccess, defaultEmail }: { onSuccess?: () => void;
             שכחתי סיסמה
           </Link>
         </div>
-        <Input id="password" name="password" type="password" required autoComplete="current-password" />
+        <PasswordInput id="password" name="password" required autoComplete="current-password" />
       </div>
 
       <ErrorText>{error}</ErrorText>

@@ -19,7 +19,6 @@ export type RegisterResult =
   | { success: true; needsVerification: boolean }
   | { success: false; error: string };
 
-const REGISTRATIONS_PER_HOUR = 5;
 const VERIFICATION_RESENDS_PER_HOUR = 3;
 // 5 digits = 100,000 codes, so a handful of guesses an hour gets nowhere
 const CODE_ATTEMPTS_PER_HOUR_PER_ACCOUNT = 8;
@@ -48,9 +47,6 @@ export async function registerUser(
 
   const ip = clientIp(await headers());
   if (!(await passesBotCheck(formData, ip))) return { success: false, error: BOT_CHECK_ERROR };
-  if (await isRateLimited(`register:${hashIp(ip)}`, REGISTRATIONS_PER_HOUR, HOUR)) {
-    return { success: false, error: "נוצרו יותר מדי חשבונות בזמן קצר. אפשר לנסות שוב בעוד שעה." };
-  }
 
   const { fullName, email, phone, password, role } = parsed.data;
 

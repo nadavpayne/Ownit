@@ -6,6 +6,7 @@ import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { registerUser } from "@/actions/auth";
 import { Input, Label, ErrorText } from "@/components/ui/Field";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Button } from "@/components/ui/Button";
 import { BotCheck } from "@/components/ui/BotCheck";
 import { EmailCodeForm } from "@/components/auth/EmailCodeForm";
@@ -137,10 +138,9 @@ export function RegisterForm({
 
       <div>
         <Label htmlFor="password" required>סיסמה</Label>
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           required
           minLength={8}
           maxLength={72}

@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { deleteAccount } from "@/actions/account";
 import { Button } from "@/components/ui/Button";
-import { ErrorText, Input, Label } from "@/components/ui/Field";
+import { ErrorText, Label } from "@/components/ui/Field";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 
 export function DeleteAccountForm() {
   const router = useRouter();
@@ -43,7 +44,7 @@ export function DeleteAccountForm() {
     >
       <div>
         <Label htmlFor="delete-password" required>לאישור, הקלידו את הסיסמה שלכם</Label>
-        <Input id="delete-password" name="password" type="password" required autoComplete="current-password" />
+        <PasswordInput id="delete-password" name="password" required autoComplete="current-password" />
       </div>
       <ErrorText>{error}</ErrorText>
       <div className="flex flex-wrap gap-3">
