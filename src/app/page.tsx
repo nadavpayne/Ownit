@@ -4,6 +4,7 @@ import { SearchBar } from "@/components/home/SearchBar";
 import { CategoryCarousel } from "@/components/home/CategoryCarousel";
 import { BusinessSection } from "@/components/business/BusinessSection";
 import { CalculatorPromo } from "@/components/home/CalculatorPromo";
+import { FaqSection } from "@/components/home/FaqSection";
 import { Button } from "@/components/ui/Button";
 import {
   getCategoryGroups,
@@ -104,6 +105,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <FaqSection />
     </>
   );
 }
