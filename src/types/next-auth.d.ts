@@ -10,6 +10,7 @@ declare module "next-auth" {
 
   interface User {
     role?: "BUYER" | "SELLER" | "ADMIN";
+    remember?: boolean;
   }
 }
 
@@ -17,5 +18,9 @@ declare module "next-auth/jwt" {
   interface JWT {
     id?: string;
     role?: "BUYER" | "SELLER" | "ADMIN";
+    /** Ticked "השאר אותי מחובר" at login: no idle limit, 30-day session */
+    remember?: boolean;
+    /** Last session check (ms), for the idle limit */
+    lastSeen?: number;
   }
 }

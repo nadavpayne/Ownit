@@ -26,10 +26,16 @@ export function LoginForm({ onSuccess, defaultEmail }: { onSuccess?: () => void;
   const [codeSent, setCodeSent] = useState(false);
   // Kept in memory only until the code is confirmed, to sign in without retyping it
   const password = useRef("");
+  const remember = useRef(false);
   const [isPending, startTransition] = useTransition();
 
   async function signInAndContinue(email: string) {
-    const result = await signIn("credentials", { email, password: password.current, redirect: false });
+    const result = await signIn("credentials", {
+      email,
+      password: password.current,
+      remember: remember.current ? "true" : "false",
+      redirect: false,
+    });
     if (result?.error) {
       setError(ERROR_MESSAGES[result.code ?? ""] ?? "אימייל או סיסמה שגויים");
       if (result.code === "email_not_verified") setUnverifiedEmail(email);
@@ -66,6 +72,7 @@ export function LoginForm({ onSuccess, defaultEmail }: { onSuccess?: () => void;
         setError(null);
         setUnverifiedEmail(null);
         password.current = String(formData.get("password") ?? "");
+        remember.current = formData.get("remember") === "on";
         startTransition(async () => {
           await signInAndContinue(String(formData.get("email") ?? ""));
         });
@@ -86,6 +93,12 @@ export function LoginForm({ onSuccess, defaultEmail }: { onSuccess?: () => void;
         </div>
         <PasswordInput id="password" name="password" required autoComplete="current-password" />
       </div>
+
+      {/* Off by default: on a shared device the session should still end after 2 idle hours */}
+      <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
+        <input type="checkbox" name="remember" className="h-4 w-4 accent-brand-600" />
+        השאר אותי מחובר במכשיר הזה (30 יום)
+      </label>
 
       <ErrorText>{error}</ErrorText>
 
