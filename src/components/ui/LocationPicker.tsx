@@ -35,8 +35,8 @@ export function LocationPicker({
   allowRegion?: boolean;
   /** Shown in the field while nothing is chosen */
   placeholder: string;
-  /** First row of step one, clears the choice (e.g. "כל הארץ") */
-  clearLabel: string;
+  /** First row of step one, clears the choice (e.g. "כל הארץ"). Left out when a city is required. */
+  clearLabel?: string;
   /** For screen readers: "<fieldName>: <current choice>" */
   fieldName: string;
   fieldClassName: string;
@@ -88,9 +88,12 @@ export function LocationPicker({
     };
   }, [open]);
 
-  // Move focus into the list when it opens or switches step
+  // Move focus into the list when it opens or switches step, and scroll the
+  // whole list on screen (on phones it often opens near the bottom)
   useEffect(() => {
-    if (open) panelRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+    if (!open) return;
+    panelRef.current?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+    panelRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [open, browsing]);
 
   const regionCities = browsing
@@ -131,12 +134,14 @@ export function LocationPicker({
         >
           {browsing === null ? (
             <ul className="py-1">
-              <li>
-                <button type="button" className={item} onClick={() => choose({ region: "", cityId: "" })}>
-                  {clearLabel}
-                  {!value.region && !value.cityId && check}
-                </button>
-              </li>
+              {clearLabel && (
+                <li>
+                  <button type="button" className={item} onClick={() => choose({ region: "", cityId: "" })}>
+                    {clearLabel}
+                    {!value.region && !value.cityId && check}
+                  </button>
+                </li>
+              )}
               {REGIONS.map((r) => (
                 <li key={r.value}>
                   <button type="button" className={item} onClick={() => setBrowsing(r.value)}>

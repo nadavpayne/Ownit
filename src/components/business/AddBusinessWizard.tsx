@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
 import { createBusiness } from "@/actions/business";
 import { Button } from "@/components/ui/Button";
-import { Input, Label, Select, Textarea, ErrorText } from "@/components/ui/Field";
+import { Input, Label, Select, Textarea, ErrorText, fieldBaseClass } from "@/components/ui/Field";
+import { LocationPicker } from "@/components/ui/LocationPicker";
 import { StepIndicator } from "@/components/business/StepIndicator";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import { PublishAuthStep } from "@/components/business/PublishAuthStep";
@@ -435,14 +436,16 @@ export function AddBusinessWizard({
             <div className="flex flex-col gap-4">
               <div>
                 <Label htmlFor="cityId" required>עיר</Label>
-                <Select id="cityId" value={state.cityId} onChange={(e) => update("cityId", e.target.value)}>
-                  <option value="">בחרו עיר</option>
-                  {cities.map((city) => (
-                    <option key={city.id} value={city.id}>
-                      {city.name}
-                    </option>
-                  ))}
-                </Select>
+                {/* Region first, then a city in it — a whole region isn't accepted here */}
+                <LocationPicker
+                  id="cityId"
+                  cities={cities}
+                  value={{ region: "", cityId: state.cityId }}
+                  onChange={(next) => update("cityId", next.cityId)}
+                  placeholder="בחרו אזור ואז עיר"
+                  fieldName="עיר"
+                  fieldClassName={fieldBaseClass}
+                />
               </div>
               <div>
                 <Label htmlFor="address">כתובת מדויקת (לא חובה)</Label>
