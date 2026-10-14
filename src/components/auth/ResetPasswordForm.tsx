@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { resetPassword } from "@/actions/auth";
-import { Input, Label, ErrorText } from "@/components/ui/Field";
+import { Label, ErrorText } from "@/components/ui/Field";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Button } from "@/components/ui/Button";
 
 export function ResetPasswordForm({ token }: { token: string }) {
@@ -60,12 +61,12 @@ export function ResetPasswordForm({ token }: { token: string }) {
     >
       <div>
         <Label htmlFor="password" required>סיסמה חדשה</Label>
-        <Input id="password" name="password" type="password" required minLength={8} maxLength={72} autoComplete="new-password" />
+        <PasswordInput id="password" name="password" required minLength={8} maxLength={72} autoComplete="new-password" />
         <p className="mt-1 text-xs text-slate-500">לפחות 8 תווים</p>
       </div>
       <div>
         <Label htmlFor="confirmPassword" required>אימות הסיסמה</Label>
-        <Input id="confirmPassword" name="confirmPassword" type="password" required minLength={8} maxLength={72} autoComplete="new-password" />
+        <PasswordInput id="confirmPassword" name="confirmPassword" required minLength={8} maxLength={72} autoComplete="new-password" />
       </div>
 
       <ErrorText>{error}</ErrorText>
