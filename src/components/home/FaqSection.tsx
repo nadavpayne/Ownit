@@ -11,16 +11,35 @@ export function FaqSection() {
 
   return (
     <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 pb-16">
-      <h2 className="text-2xl font-extrabold text-slate-900">שאלות ותשובות</h2>
-      <p className="mt-2 text-slate-500">כל מה שרציתם לדעת על קנייה ומכירה של עסקים ב-Ownit</p>
+      {/* Collapsed by default; tapping the heading opens the questions and the ask form. */}
+      <details className="group/faq">
+        <summary className="cursor-pointer list-none marker:content-none">
+          <span className="flex items-center justify-between gap-3">
+            <h2 className="text-2xl font-extrabold text-slate-900">שאלות ותשובות</h2>
+            <svg
+              aria-hidden
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              className="size-6 shrink-0 text-brand-600 transition-transform group-open/faq:rotate-180"
+            >
+              <path
+                fillRule="evenodd"
+                d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </span>
+          <p className="mt-2 text-slate-500">כל מה שרציתם לדעת על קנייה ומכירה של עסקים ב-Ownit</p>
+        </summary>
 
-      <FaqList className="mt-6" />
+        <FaqList className="mt-6" />
 
-      <AskQuestionForm
-        key={status}
-        defaultName={session?.user?.name ?? ""}
-        defaultEmail={session?.user?.email ?? ""}
-      />
+        <AskQuestionForm
+          key={status}
+          defaultName={session?.user?.name ?? ""}
+          defaultEmail={session?.user?.email ?? ""}
+        />
+      </details>
     </section>
   );
 }
