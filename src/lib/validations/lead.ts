@@ -1,19 +1,8 @@
 import { z } from "zod";
-import { isValidEmail } from "@/lib/validations/business";
+import { isValidEmail, normalizeIsraeliPhone } from "@/lib/validations/business";
 
-/**
- * Normalizes an Israeli phone number to local format (e.g. "0501234567"):
- * drops spaces, dashes, dots and parentheses, and turns a +972 / 972 prefix into 0.
- */
-export function normalizeIsraeliPhoneAny(value: string): string {
-  let digits = value.replace(/[\s\-().]/g, "");
-  if (digits.startsWith("+972")) digits = digits.slice(4);
-  else if (digits.startsWith("00972")) digits = digits.slice(5);
-  else if (digits.startsWith("972") && digits.length >= 11) digits = digits.slice(3);
-  else return digits;
-  // "+972-050..." is a common mistake: keep a single leading 0
-  return digits.startsWith("0") ? digits : `0${digits}`;
-}
+/** Same normalization as the listing contact phone (+972 → 0, separators dropped). */
+export const normalizeIsraeliPhoneAny = normalizeIsraeliPhone;
 
 /** Mobile (05X), landline (02/03/04/08/09) or VoIP/landline-style 07X numbers. */
 export function isValidIsraeliPhoneAny(value: string): boolean {

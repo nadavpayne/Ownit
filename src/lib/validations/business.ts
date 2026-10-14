@@ -9,9 +9,20 @@ function publicText(min: number, max: number, minMessage: string, maxMessage: st
 const optionalPublicText = (max: number, maxMessage: string) =>
   z.string().trim().max(max, maxMessage).refine((v) => !containsOffensiveText(v), OFFENSIVE_TEXT_ERROR).optional();
 
-/** Strips spaces and dashes so "053-532 2209" and "0535322209" are treated the same. */
+/**
+ * Normalizes an Israeli phone number to local format, so "053-532 2209",
+ * "+972535322209", "+972-53-532-2209" and "0535322209" are all stored as
+ * "0535322209": drops spaces, dashes, dots and parentheses, and turns a
+ * +972 / 00972 / 972 prefix into 0.
+ */
 export function normalizeIsraeliPhone(value: string): string {
-  return value.replace(/[\s-]/g, "");
+  let digits = value.trim().replace(/[\s\-().]/g, "");
+  if (digits.startsWith("+972")) digits = digits.slice(4);
+  else if (digits.startsWith("00972")) digits = digits.slice(5);
+  else if (digits.startsWith("972") && digits.length >= 11) digits = digits.slice(3);
+  else return digits;
+  // "+972-050..." is a common mistake: keep a single leading 0
+  return digits.startsWith("0") ? digits : `0${digits}`;
 }
 
 /** Israeli mobile number: 05X followed by 7 digits (10 digits total). */
@@ -26,7 +37,7 @@ export function isValidEmail(value: string): boolean {
 export const CONTACT_ERRORS = {
   contactName: "יש להזין שם מלא",
   contactEmail: "כתובת אימייל לא תקינה",
-  contactPhone: "מספר טלפון לא תקין (05X ו-10 ספרות)",
+  contactPhone: "מספר טלפון לא תקין (05X ו-10 ספרות, או 972+)",
 } as const;
 
 // Amount fields arrive as digit strings (the wizard strips the thousands separators).
