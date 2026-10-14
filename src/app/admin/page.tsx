@@ -1,11 +1,9 @@
-import { notFound } from "next/navigation";
-import { auth } from "@/lib/auth";
 import { getPendingBusinesses, resolveContact } from "@/lib/queries";
 import { BusinessCard } from "@/components/business/BusinessCard";
+import { requireAdminPage } from "@/lib/adminGuard";
 
 export default async function AdminPage() {
-  const session = await auth();
-  if (session?.user?.role !== "ADMIN") notFound();
+  await requireAdminPage();
 
   const pending = await getPendingBusinesses();
 

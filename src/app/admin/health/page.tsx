@@ -1,14 +1,12 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDateTime } from "@/lib/format";
 import type { HealthIssue } from "@/lib/healthCheck";
 import { RunHealthCheckButton } from "@/components/admin/RunHealthCheckButton";
+import { requireAdminPage } from "@/lib/adminGuard";
 
 export default async function AdminHealthPage() {
-  const session = await auth();
-  if (session?.user?.role !== "ADMIN") notFound();
+  await requireAdminPage();
 
   const runs = await prisma.healthCheckRun.findMany({ orderBy: { startedAt: "desc" }, take: 20 });
   const latest = runs[0];

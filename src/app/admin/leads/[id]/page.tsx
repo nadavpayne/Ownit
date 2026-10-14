@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { auth } from "@/lib/auth";
 import { adminEmail, isEmailConfigured } from "@/lib/email";
 import { getBuyerHistory, getLeadById, getListingTitles, getSuggestableListings } from "@/lib/leadQueries";
 import { resolveContact } from "@/lib/queries";
@@ -11,6 +10,7 @@ import { normalizeIsraeliPhoneAny } from "@/lib/validations/lead";
 import { BUSINESS_STATUS_LABELS } from "@/lib/validations/business";
 import { LeadActions, LeadNotes } from "@/components/admin/LeadActions";
 import { MarkLeadOpened } from "@/components/admin/MarkLeadOpened";
+import { requireAdminPage } from "@/lib/adminGuard";
 
 const ACTIVITY_LABELS = {
   CREATED: "הפנייה התקבלה",
@@ -23,8 +23,7 @@ const ACTIVITY_LABELS = {
 } as const;
 
 export default async function AdminLeadPage({ params }: { params: Promise<{ id: string }> }) {
-  const session = await auth();
-  if (session?.user?.role !== "ADMIN") notFound();
+  await requireAdminPage();
 
   const { id } = await params;
   const lead = await getLeadById(id);

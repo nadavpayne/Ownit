@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { auth } from "@/lib/auth";
 import { getLeadStatusCounts, getLeads, getListingsWithLeads } from "@/lib/leadQueries";
 import { formatDateTime, formatPhone, whatsappUrl } from "@/lib/format";
 import { LEAD_STATUSES, LEAD_STATUS_COLORS, LEAD_STATUS_LABELS } from "@/lib/leads";
 import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
 import { MailIcon, PhoneIcon, WhatsAppIcon } from "@/components/admin/ContactIcons";
+import { requireAdminPage } from "@/lib/adminGuard";
 
 function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -17,8 +16,7 @@ export default async function AdminLeadsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const session = await auth();
-  if (session?.user?.role !== "ADMIN") notFound();
+  await requireAdminPage();
 
   const params = await searchParams;
   const filters = {

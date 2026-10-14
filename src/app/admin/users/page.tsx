@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { auth } from "@/lib/auth";
 import { formatDateTime, formatPhone, whatsappUrl } from "@/lib/format";
 import { getUserCounts, getUsers, USER_ROLE_COLORS, USER_ROLE_LABELS, USER_ROLES, type AdminUser } from "@/lib/userQueries";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { MailIcon, WhatsAppIcon } from "@/components/admin/ContactIcons";
 import { CopyPhoneButton, DeleteUserButton } from "@/components/admin/UserActions";
+import { requireAdminPage } from "@/lib/adminGuard";
 
 function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -17,8 +16,7 @@ export default async function AdminUsersPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const session = await auth();
-  if (session?.user?.role !== "ADMIN") notFound();
+  await requireAdminPage();
 
   const params = await searchParams;
   const filters = { role: firstValue(params.role) ?? "", q: firstValue(params.q)?.trim() ?? "" };
