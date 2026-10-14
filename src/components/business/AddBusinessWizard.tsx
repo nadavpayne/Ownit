@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Input, Label, Select, Textarea, ErrorText } from "@/components/ui/Field";
 import { StepIndicator } from "@/components/business/StepIndicator";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
+import { PublishAuthStep } from "@/components/business/PublishAuthStep";
 import { formatNumber } from "@/lib/format";
 import { digitsWithCommasKeepingCaret } from "@/lib/numberInput";
 import {
@@ -122,6 +123,7 @@ export function AddBusinessWizard({
   userFullName,
   userEmail,
   userPhone,
+  isSignedIn,
   directUpload,
 }: {
   categoryGroups: CategoryGroup[];
@@ -129,6 +131,11 @@ export function AddBusinessWizard({
   userFullName: string;
   userEmail: string;
   userPhone: string | null;
+  /**
+   * Visitors who aren't signed in fill in the whole wizard too; "פרסום העסק" then
+   * shows a sign-up / sign-in screen in place (PublishAuthStep) and publishes once they're in.
+   */
+  isSignedIn: boolean;
   /** Upload files from the browser straight to Blob storage (production). */
   directUpload: boolean;
 }) {
@@ -146,6 +153,8 @@ export function AddBusinessWizard({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const [isUploading, setIsUploading] = useState(false);
+  const [signedIn, setSignedIn] = useState(isSignedIn);
+  const [showAuth, setShowAuth] = useState(false);
 
   const update = <K extends keyof WizardState>(key: K, value: WizardState[K]) =>
     setState((s) => ({ ...s, [key]: value }));
@@ -235,7 +244,12 @@ export function AddBusinessWizard({
   function goNext() {
     if (!canGoNext()) return;
     if (isLastStep) {
-      submit();
+      if (signedIn) {
+        submit();
+      } else {
+        setShowAuth(true);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     } else {
       setStepIndex((i) => i + 1);
     }
@@ -256,7 +270,8 @@ export function AddBusinessWizard({
     formData.set("contactName", state.contactName);
     formData.set("contactEmail", state.contactEmail);
     formData.set("contactPhone", state.contactPhone);
-    formData.set("useCustomContact", String(state.useCustomContact));
+    // A visitor who signed in at the end typed these details for this listing
+    formData.set("useCustomContact", String(state.useCustomContact || !isSignedIn));
     formData.set("reasonForSale", state.reasonForSale);
     formData.set("price", state.price);
     formData.set("description", state.description);
@@ -316,7 +331,29 @@ export function AddBusinessWizard({
         return;
       }
       router.push(`/businesses/${result.businessId}?created=1`);
+      router.refresh();
     });
+  }
+
+  if (showAuth) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10">
+        <StepIndicator current={steps.length - 1} total={steps.length} />
+        <PublishAuthStep
+          defaults={{ fullName: state.contactName, email: state.contactEmail, phone: state.contactPhone }}
+          onAuthenticated={() => {
+            setSignedIn(true);
+            setShowAuth(false);
+            submit();
+          }}
+        />
+        <div className="mt-8">
+          <Button variant="ghost" onClick={() => setShowAuth(false)}>
+            חזרה לעריכת המודעה
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -451,6 +488,7 @@ export function AddBusinessWizard({
               />
             </div>
 
+            {isSignedIn && (
             <label className="mt-4 flex cursor-pointer items-center gap-2 text-sm text-slate-700">
               <input
                 type="checkbox"
@@ -460,6 +498,7 @@ export function AddBusinessWizard({
               />
               להשתמש בפרטי קשר אחרים למודעה הזו
             </label>
+            )}
           </StepShell>
         )}
 
