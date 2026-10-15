@@ -42,7 +42,7 @@ export default async function HomePage() {
             המקום למכור ולקנות עסקים בישראל
           </h1>
           <p className="mx-auto mt-2 max-w-xl text-sm text-white/90 text-shadow-[0_1px_6px_rgb(0_0_0_/_45%)] md:mt-4 md:text-base">
-            אלפי קונים ומוכרים כבר מצאו כאן את העסק הבא שלהם
+            קונים עסק ישירות מהבעלים – בלי לשלם שקל למתווך
           </p>
 
           <div className="mx-auto mt-5 max-w-4xl md:mt-8">
@@ -90,8 +90,9 @@ export default async function HomePage() {
       <section className="mx-auto max-w-4xl px-4 py-16 text-center">
         <div className="rounded-3xl bg-navy-900 px-6 py-12 text-white">
           <h2 className="text-2xl font-extrabold">רוצה לקנות או למכור עסק?</h2>
-          <p className="mx-auto mt-3 max-w-md text-white/70">
-            הצטרפו אלינו והגיעו לעשרות קונים ומוכרים רלוונטיים בכל שבוע
+          <p className="mx-auto mt-3 max-w-md text-balance text-white/70">
+            מחפשים עסק או מוכרים אחד?<br />
+            כאן מדברים ישירות – בלי מתווך באמצע
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link href="/add-business">
