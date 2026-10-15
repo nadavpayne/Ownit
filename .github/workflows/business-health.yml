@@ -2,13 +2,8 @@ name: Ownit business health check
 
 on:
   schedule:
-    # GitHub-hosted schedule uses Israel local time and follows daylight saving.
-    # The non-zero minutes reduce contention with the top of the hour.
-    - cron: "7 8 * * *"
-      timezone: "Asia/Jerusalem"
-    - cron: "13 14 * * *"
-      timezone: "Asia/Jerusalem"
-    - cron: "19 20 * * *"
+    # Check hourly; the gate below picks three pseudo-random Israel-local hours per day.
+    - cron: "0 * * * *"
       timezone: "Asia/Jerusalem"
   workflow_dispatch:
 
@@ -30,23 +25,49 @@ jobs:
       EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
       HEALTH_CHECK_BASE_URL: https://ownit-il.com
     steps:
+      - name: Pick today's randomized run hours
+        id: schedule
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { createHash } = require('node:crypto');
+          const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Jerusalem', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23'
+          }).formatToParts(new Date());
+          const part = (type) => parts.find((item) => item.type === type).value;
+          const day = `${part('year')}-${part('month')}-${part('day')}`;
+          const hour = Number(part('hour'));
+          const chosen = Array.from({ length: 24 }, (_, value) => value)
+            .sort((a, b) => createHash('sha256').update(`${day}:${a}`).digest('hex').localeCompare(createHash('sha256').update(`${day}:${b}`).digest('hex')))
+            .slice(0, 3).sort((a, b) => a - b);
+          const run = process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' || chosen.includes(hour);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `run_check=${run}\n`);
+          console.log(`Israel date ${day}; selected hours ${chosen.join(', ')}; current hour ${hour}; ${run ? 'running' : 'skipping'} checks.`);
+          NODE
+
       - name: Verify database secrets are configured
+        if: steps.schedule.outputs.run_check == 'true'
         shell: bash
         run: |
           test -n "$DATABASE_URL" || { echo "Missing GitHub secret: DATABASE_URL"; exit 1; }
           test -n "$DIRECT_URL" || { echo "Missing GitHub secret: DIRECT_URL"; exit 1; }
 
       - name: Check out default branch
+        if: steps.schedule.outputs.run_check == 'true'
         uses: actions/checkout@v4
 
       - name: Set up Node.js
+        if: steps.schedule.outputs.run_check == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
 
       - name: Install dependencies and generate Prisma client
+        if: steps.schedule.outputs.run_check == 'true'
         run: npm ci
 
       - name: Check business listings
+        if: steps.schedule.outputs.run_check == 'true'
         run: npm run check:businesses
