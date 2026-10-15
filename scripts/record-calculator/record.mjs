@@ -563,7 +563,11 @@ fs.mkdirSync(OUT, { recursive: true });
 const server = await ensureServer();
 try {
   for (const captions of [false, true]) {
-    const r = await take({ captions });
+    // One retry: a dev server recompiling mid-take can time out a step
+    const r = await take({ captions }).catch((error) => {
+      console.warn(`Take failed (${error.name}: ${error.message.split("\n")[0]}), retrying once…`);
+      return take({ captions });
+    });
     console.log(`\n${path.relative(ROOT, r.file)} — ${r.total.toFixed(1)}s`);
     for (const [k, v] of Object.entries(r.timings)) console.log(`  ${k.padEnd(5)} ${v.toFixed(1)}s`);
     if (!captions) console.log("  values:", JSON.stringify(r.ranges, null, 0));
