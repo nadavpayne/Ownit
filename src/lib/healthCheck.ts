@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { formatNumber } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, type RevenueRangeValue } from "@/lib/financials";
-import { israelDate } from "@/lib/views";
+import { israelDate, todayInIsrael } from "@/lib/views";
 
 /**
  * Goes through every listing (published, sold and pending) and checks its data,
@@ -86,7 +86,12 @@ export async function runBusinessHealthCheck({
   await forEachLimit(businesses, 4, async (business) => {
     issues.push(...checkData(business));
     issues.push(...(await checkImages(business)));
-    if (siteUp && business.status !== "PENDING") issues.push(...(await checkPage(business, baseUrl)));
+    if (siteUp && business.status !== "PENDING") {
+      const pageCheck = await checkPage(business, baseUrl);
+      issues.push(...pageCheck.issues);
+      // One stable QA visitor counts at most once per business per Israel-local day.
+      if (trigger === "schedule" && pageCheck.loaded) await recordQaBusinessView(business.id);
+    }
   });
 
   const previous = await prisma.healthCheckRun.findFirst({ orderBy: { startedAt: "desc" }, select: { issues: true } });
@@ -203,7 +208,7 @@ async function checkImages(b: CheckedBusiness): Promise<HealthIssue[]> {
   }));
 }
 
-async function checkPage(b: CheckedBusiness, baseUrl: string): Promise<HealthIssue[]> {
+async function checkPage(b: CheckedBusiness, baseUrl: string): Promise<{ issues: HealthIssue[]; loaded: boolean }> {
   const issues: HealthIssue[] = [];
   const add = (severity: HealthSeverity, code: string, message: string) =>
     issues.push({ businessId: b.id, title: b.title, severity, code, message });
@@ -211,7 +216,7 @@ async function checkPage(b: CheckedBusiness, baseUrl: string): Promise<HealthIss
   const res = await fetchWithTimeout(`${baseUrl}/businesses/${b.id}`);
   if (!res || res.status !== 200) {
     add("error", "PAGE", res ? `דף העסק מחזיר שגיאה ${res.status}` : "דף העסק לא נטען (אין תגובה מהשרת)");
-    return issues;
+    return { issues, loaded: false };
   }
 
   const text = visibleText(await res.text());
@@ -219,7 +224,15 @@ async function checkPage(b: CheckedBusiness, baseUrl: string): Promise<HealthIss
   if (!text.includes(formatNumber(Number(b.price)))) add("error", "PAGE_PRICE", "המחיר לא מופיע בדף");
   const broken = BROKEN_TEXT.find((re) => re.test(text));
   if (broken) add("error", "PAGE_BROKEN_TEXT", `בדף מופיע טקסט שבור ("${text.match(broken)?.[0]}")`);
-  return issues;
+  return { issues, loaded: true };
+}
+
+async function recordQaBusinessView(businessId: string) {
+  const { count } = await prisma.businessView.createMany({
+    data: [{ businessId, visitorId: "qa-agent:github-actions", day: todayInIsrael() }],
+    skipDuplicates: true,
+  });
+  if (count > 0) await prisma.business.update({ where: { id: businessId }, data: { viewCount: { increment: 1 } } });
 }
 
 /** The page's readable text: scripts, styles and tags removed, common entities decoded. */
