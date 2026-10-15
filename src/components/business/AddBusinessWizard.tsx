@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
 import { createBusiness } from "@/actions/business";
@@ -727,6 +728,15 @@ export function AddBusinessWizard({
 
       <ErrorText>{submitError}</ErrorText>
 
+      {isLastStep && (
+        <p className="mt-6 text-sm text-slate-600">
+          בלחיצה על &quot;פרסום העסק&quot; אתם מאשרים שהפרטים במודעה נכונים ושאתם מוסמכים להציע את העסק, בהתאם ל
+          <Link href="/terms" target="_blank" className="font-semibold text-brand-700 underline underline-offset-2">תקנון</Link>
+          {" "}ול
+          <Link href="/privacy" target="_blank" className="font-semibold text-brand-700 underline underline-offset-2">מדיניות הפרטיות</Link>.
+        </p>
+      )}
+
       <div className="mt-8 flex items-center justify-between">
         <Button variant="ghost" onClick={goBack} disabled={stepIndex === 0 || isPending}>
           חזרה
@@ -974,7 +984,7 @@ function VerificationUpload({ files, onChange }: { files: File[]; onChange: (fil
         <VerifiedBadge />
       </h3>
       <p className="mt-1 text-sm leading-relaxed text-slate-600">
-        צרפו דוחות מע״מ, דוח רווח והפסד חתום על ידי רו״ח או דוח שנתי. נבדוק את המסמכים ונוסיף למודעה תג אימות.
+        צרפו דוחות מע״מ, דוח רווח והפסד חתום על ידי רו״ח או דוח שנתי. נבדוק את המסמכים ונוסיף למודעה תג אימות. המסמכים נשמרים באחסון פרטי, רק אתם וצוות Ownit יכולים לפתוח אותם, והם לא מתפרסמים ולא מועברים לקונים.
       </p>
 
       <label

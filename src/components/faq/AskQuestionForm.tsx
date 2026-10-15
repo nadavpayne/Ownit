@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { sendFaqQuestion } from "@/actions/faq";
 import { BotCheck } from "@/components/ui/BotCheck";
 import { Button } from "@/components/ui/Button";
@@ -82,6 +83,11 @@ export function AskQuestionForm({ defaultName, defaultEmail }: { defaultName: st
           <BotCheck />
 
           <ErrorText>{error}</ErrorText>
+
+          <p className="text-xs text-slate-500">
+            נשתמש בפרטים רק כדי לענות לשאלה. פרטים נוספים ב
+            <Link href="/privacy" className="font-semibold text-brand-700 underline underline-offset-2">מדיניות הפרטיות</Link>.
+          </p>
 
           <Button type="submit" disabled={isPending} className="self-start">
             {isPending ? "שולח..." : "שליחת שאלה"}

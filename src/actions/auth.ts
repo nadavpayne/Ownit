@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { registerSchema, resetPasswordSchema } from "@/lib/validations/auth";
+import { PRIVACY_VERSION, TERMS_VERSION } from "@/content/legal/config";
 import { BOT_CHECK_ERROR, passesBotCheck } from "@/lib/botCheck";
 import { clientIp, hashIp, HOUR, isRateLimited } from "@/lib/rateLimit";
 import {
@@ -39,6 +40,7 @@ export async function registerUser(
     phone: formData.get("phone"),
     password: formData.get("password"),
     role: formData.get("role"),
+    acceptTerms: formData.get("acceptTerms") === "on",
   });
 
   if (!parsed.success) {
@@ -66,6 +68,9 @@ export async function registerUser(
       passwordHash,
       role,
       emailVerifiedAt: needsVerification ? null : new Date(),
+      termsAcceptedAt: new Date(),
+      termsVersion: TERMS_VERSION,
+      privacyVersion: PRIVACY_VERSION,
     },
   });
 

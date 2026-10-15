@@ -158,13 +158,15 @@ export function InquiryForm({
       <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
         <input type="checkbox" name="shareConsent" required className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600" />
         <span>
-          אני מסכים/ה שפרטיי יועברו לבעל העסק<span className="text-red-500"> *</span>
+          מלאו לי 18, ואני מסכים/ה שפרטיי יועברו לבעל העסק, כמפורט ב
+          <Link href="/privacy" target="_blank" className="font-semibold text-brand-700 underline underline-offset-2">מדיניות הפרטיות</Link>
+          <span className="text-red-500"> *</span>
         </span>
       </label>
 
       <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
         <input type="checkbox" name="newsletterOptIn" className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600" />
-        אשמח לקבל עדכונים על עסקים חדשים למכירה
+        אשמח לקבל עדכונים על עסקים חדשים למכירה (אפשר להסיר בכל עת)
       </label>
 
       {/* Honeypot — hidden from people and screen readers; bots fill it in */}

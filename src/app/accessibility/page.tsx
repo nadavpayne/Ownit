@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LEGAL_DETAILS } from "@/content/legal/config";
 
 export const metadata: Metadata = { title: "הצהרת נגישות - Ownit" };
 
@@ -7,8 +8,8 @@ export const metadata: Metadata = { title: "הצהרת נגישות - Ownit" };
 // Keep it truthful: list only adjustments that really exist, and update the
 // date whenever it changes.
 const LAST_UPDATED = "14.10.2026";
-const CONTACT_EMAIL = "help@ownit-il.com";
-const CONTACT_PHONE = "053-532-2209";
+const CONTACT_EMAIL = LEGAL_DETAILS.privacyEmail;
+const CONTACT_PHONE = LEGAL_DETAILS.phone;
 
 export default function AccessibilityPage() {
   return (

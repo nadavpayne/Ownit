@@ -16,6 +16,8 @@ export function Footer() {
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-500">
           <p>© {new Date().getFullYear()} Ownit. כל הזכויות שמורות.</p>
+          <Link href="/terms" className="hover:text-brand-600">תקנון</Link>
+          <Link href="/privacy" className="hover:text-brand-600">מדיניות פרטיות</Link>
           <Link href="/accessibility" className="hover:text-brand-600">הצהרת נגישות</Link>
           <Link href="/licenses" className="hover:text-brand-600">רישיונות וקרדיטים</Link>
         </div>

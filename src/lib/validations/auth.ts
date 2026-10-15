@@ -9,6 +9,7 @@ export const registerSchema = z.object({
   phone: z.string().min(9, "מספר טלפון לא תקין").max(20, "מספר טלפון לא תקין"),
   password: passwordField,
   role: z.enum(["BUYER", "SELLER"]),
+  acceptTerms: z.literal(true, { error: "ההרשמה מגיל 18 בלבד. יש לאשר את ההצהרה, את התקנון ואת מדיניות הפרטיות" }),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

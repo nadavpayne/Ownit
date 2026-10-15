@@ -150,6 +150,17 @@ export function RegisterForm({
         <p id="password-hint" className="mt-1.5 text-xs text-slate-500">לפחות 8 תווים</p>
       </div>
 
+      <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
+        <input type="checkbox" name="acceptTerms" required className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600" />
+        <span>
+          מלאו לי 18, וקראתי ואני מסכים/ה ל
+          <Link href="/terms" target="_blank" className="font-semibold text-brand-700 underline underline-offset-2">תקנון</Link>
+          {" "}ול
+          <Link href="/privacy" target="_blank" className="font-semibold text-brand-700 underline underline-offset-2">מדיניות הפרטיות</Link>
+          <span className="text-red-500"> *</span>
+        </span>
+      </label>
+
       {/* Honeypot — hidden from people and screen readers; bots fill it in */}
       <div aria-hidden="true" className="absolute h-px w-px overflow-hidden opacity-0 [clip:rect(0,0,0,0)]">
         <label>

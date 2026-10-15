@@ -10,6 +10,7 @@ import { computeLeadScore } from "@/lib/leadScoring";
 import { leadSchema } from "@/lib/validations/lead";
 import { BOT_CHECK_ERROR, passesBotCheck } from "@/lib/botCheck";
 import { clientIp, hashIp } from "@/lib/rateLimit";
+import { PRIVACY_VERSION } from "@/content/legal/config";
 
 export type CreateLeadResult = { success: true } | { success: false; error: string };
 
@@ -85,7 +86,7 @@ export async function createLead(listingId: string, formData: FormData): Promise
     referrer: h.get("referer")?.slice(0, 500) ?? null,
   };
   const traffic = trafficSource(formData);
-  const consent = { shareConsent: true, shareConsentAt: new Date() };
+  const consent = { shareConsent: true, shareConsentAt: new Date(), privacyVersion: PRIVACY_VERSION };
 
   // Same phone on the same listing within 24h: update that lead instead of
   // creating a duplicate. New answers win, but a field left empty this time

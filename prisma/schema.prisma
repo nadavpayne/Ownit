@@ -69,6 +69,11 @@ model User {
   // Set when the user clicks the link in the confirmation email (double opt-in).
   // Accounts from before confirmation existed were marked confirmed by the migration.
   emailVerifiedAt  DateTime?
+  // Sign-up checkbox: 18+, terms and privacy policy. Versions come from content/legal/config.ts.
+  // Null for accounts from before the checkbox existed.
+  termsAcceptedAt DateTime?
+  termsVersion    String?
+  privacyVersion  String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -392,6 +397,8 @@ model Lead {
   // Required on the form; leads from before it existed stay false and can't be forwarded
   shareConsent    Boolean   @default(false)
   shareConsentAt  DateTime?
+  // Privacy policy version in force when the consent was given (content/legal/config.ts)
+  privacyVersion  String?
 
   status              LeadStatus           @default(NEW)
   score               Int                  @default(0) // 0–100, see lib/leadScoring.ts
