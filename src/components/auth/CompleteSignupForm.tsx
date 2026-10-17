@@ -2,7 +2,6 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { cancelSocialSignup, completeSocialSignup } from "@/actions/socialSignup";
 import { Button } from "@/components/ui/Button";
@@ -17,7 +16,6 @@ const ROLE_OPTIONS = [
 const LINK_CLASS = "font-semibold text-brand-700 underline underline-offset-2";
 
 export function CompleteSignupForm({ isNew, defaultName, returnTo }: { isNew: boolean; defaultName: string; returnTo: string }) {
-  const router = useRouter();
   const { update } = useSession();
   const [role, setRole] = useState<"BUYER" | "SELLER">("BUYER");
   const [error, setError] = useState<string | null>(null);
@@ -39,8 +37,10 @@ export function CompleteSignupForm({ isNew, defaultName, returnTo }: { isNew: bo
           // Refreshes the session token, so the proxy stops sending us back here.
           // update() needs an argument: without one it only re-reads the session.
           await update({ consentAccepted: true });
-          router.replace(returnTo);
-          router.refresh();
+          // A full page load, not router.replace: while this screen was open the
+          // router prefetched the Navbar links, and the proxy answered each with a
+          // redirect back here. Reusing those landed on a blank /complete-signup.
+          window.location.replace(returnTo);
         });
       }}
       className="flex flex-col gap-5"
@@ -105,8 +105,8 @@ export function CompleteSignupForm({ isNew, defaultName, returnTo }: { isNew: bo
             startTransition(async () => {
               await cancelSocialSignup();
               await signOut({ redirect: false });
-              router.replace("/");
-              router.refresh();
+              // Full page load for the same reason as after "המשך" above
+              window.location.replace("/");
             })
           }
         >
