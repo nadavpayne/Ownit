@@ -1,12 +1,24 @@
-import { SearchBar } from "@/components/home/SearchBar";
+import Link from "next/link";
 import { BusinessCard } from "@/components/business/BusinessCard";
-import { SaveSearchButton } from "@/components/business/SaveSearchButton";
+import { BusinessSearch } from "@/components/business/search/BusinessSearch";
 import { getCategoryGroups, getCities, searchBusinesses } from "@/lib/queries";
-import { parsePriceRange } from "@/lib/priceRanges";
-import { isRegionValue } from "@/lib/regions";
+import { parseSearchParams, toBusinessFilters, type SearchState } from "@/lib/businessSearch";
 
-function firstValue(value: string | string[] | undefined): string | undefined {
-  return Array.isArray(value) ? value[0] : value;
+/**
+ * What "שמירת חיפוש" can store, or null when it can't store this search as-is.
+ * Saved searches have no text, region or profit fields yet, and saving a search
+ * that uses them would silently widen it — so it's offered only without them.
+ */
+function savableFilters(state: SearchState) {
+  const hasSavable = !!(state.city || state.category || state.categoryId || state.type || state.price);
+  if (!hasSavable || state.q || state.region || state.profit) return null;
+  return {
+    cityId: state.city || undefined,
+    groupId: state.category || undefined,
+    categoryId: state.categoryId || undefined,
+    type: state.type || undefined,
+    priceRange: state.price || undefined,
+  };
 }
 
 export default async function BusinessesPage({
@@ -14,63 +26,38 @@ export default async function BusinessesPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const params = await searchParams;
-  const { minPrice, maxPrice } = parsePriceRange(firstValue(params.priceRange));
-  const regionParam = firstValue(params.region);
-  const region = isRegionValue(regionParam) ? regionParam : undefined;
-
-  const filters = {
-    cityId: firstValue(params.cityId),
-    categoryId: firstValue(params.categoryId),
-    groupId: firstValue(params.groupId),
-    type: firstValue(params.type),
-    priceRange: firstValue(params.priceRange),
-  };
-  const hasActiveFilters = !!region || Object.values(filters).some(Boolean);
-  // Saved searches have no region field yet, so saving a region-only search would
-  // silently widen it to the whole country — offer saving only when a city is set.
-  const canSaveSearch = hasActiveFilters && !(region && !filters.cityId);
+  const state = parseSearchParams(await searchParams);
 
   const [categoryGroups, cities, businesses] = await Promise.all([
     getCategoryGroups(),
     getCities(),
-    searchBusinesses({
-      region,
-      cityId: firstValue(params.cityId) || undefined,
-      categoryId: firstValue(params.categoryId) || undefined,
-      groupId: firstValue(params.groupId) || undefined,
-      type: (firstValue(params.type) as "SALE" | "PARTNERSHIP" | "FRANCHISE") || undefined,
-      minPrice,
-      maxPrice,
-      sort: (firstValue(params.sort) as "newest" | "price_asc" | "price_desc") || "newest",
-    }),
+    searchBusinesses(toBusinessFilters(state)),
   ]);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8">
-      <h1 className="mb-6 text-2xl font-extrabold text-slate-900">עסקים למכירה</h1>
-
-      <div className="mb-8">
-        <SearchBar
-          cities={cities}
-          categoryGroups={categoryGroups}
-          initialRegion={region}
-          initialCityId={filters.cityId}
-          initialGroupId={filters.groupId}
-          initialPriceRange={filters.priceRange}
-          onWhite
-        />
-      </div>
-
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-slate-500">{businesses.length} עסקים נמצאו</p>
-        {canSaveSearch && <SaveSearchButton filters={filters} />}
-      </div>
-
+    <BusinessSearch
+      state={state}
+      cities={cities.map(({ id, name }) => ({ id, name }))}
+      categoryGroups={categoryGroups.map((g) => ({
+        id: g.id,
+        name: g.name,
+        categories: g.categories.map(({ id, name }) => ({ id, name })),
+      }))}
+      resultCount={businesses.length}
+      saveFilters={savableFilters(state)}
+    >
       {businesses.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
-          לא נמצאו עסקים התואמים את החיפוש. נסו להרחיב את הפילטרים.
-        </p>
+        <div className="rounded-2xl border border-dashed border-slate-300 px-6 py-12 text-center">
+          <p className="text-lg font-bold text-slate-800">לא מצאנו עסקים שמתאימים לחיפוש</p>
+          <p className="mt-1 text-sm text-slate-500">נסו מילים אחרות או פחות סינונים</p>
+          <Link
+            href="/businesses"
+            scroll={false}
+            className="mt-5 inline-flex items-center justify-center rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+          >
+            ניקוי הסינון
+          </Link>
+        </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {businesses.map((business) => (
@@ -78,6 +65,6 @@ export default async function BusinessesPage({
           ))}
         </div>
       )}
-    </div>
+    </BusinessSearch>
   );
 }

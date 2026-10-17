@@ -34,37 +34,26 @@ function SelectCaret() {
   return <Caret className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 md:left-3" />;
 }
 
+/**
+ * The home hero's search. Submits to /businesses with the same params the
+ * results page reads (region / city, category, price).
+ */
 export function SearchBar({
   cities,
   categoryGroups,
-  initialRegion,
-  initialCityId,
-  initialGroupId,
-  initialPriceRange,
-  onWhite = false,
 }: {
   cities: { id: string; name: string }[];
   categoryGroups: CategoryGroupWithCategories[];
-  initialRegion?: string;
-  initialCityId?: string;
-  initialGroupId?: string;
-  initialPriceRange?: string;
-  /** On a white page (not the home hero photo) the shadow alone loses the top edge, so add a frame. */
-  onWhite?: boolean;
 }) {
   return (
     <form
       action="/businesses"
       method="get"
-      className={`grid grid-cols-1 rounded-2xl bg-white p-2 text-start md:grid-cols-[1.4fr_1fr_1fr_auto] md:gap-2 md:p-3 ${
-        onWhite ? "border border-slate-300 shadow-[0_2px_14px_rgb(15_23_42_/_0.10)]" : "shadow-xl"
-      }`}
+      className="grid grid-cols-1 rounded-2xl bg-white p-2 text-start shadow-xl md:grid-cols-[1.4fr_1fr_1fr_auto] md:gap-2 md:p-3"
     >
       <div className={DIVIDER}>
         <LocationFields
           cities={cities}
-          initialRegion={initialRegion}
-          initialCityId={initialCityId}
           fieldClassName={FIELD}
           placeholder="בחר מיקום"
           caret={<Caret />}
@@ -72,7 +61,7 @@ export function SearchBar({
       </div>
 
       <div className={`relative ${DIVIDER}`}>
-        <select name="groupId" aria-label="תחום" defaultValue={initialGroupId ?? ""} className={SELECT}>
+        <select name="category" aria-label="תחום" defaultValue="" className={SELECT}>
           <option value="">בחר תחום</option>
           {categoryGroups.map((group) => (
             <option key={group.id} value={group.id}>
@@ -84,7 +73,7 @@ export function SearchBar({
       </div>
 
       <div className="relative">
-        <select name="priceRange" aria-label="טווח מחירים" defaultValue={initialPriceRange ?? ""} className={SELECT}>
+        <select name="price" aria-label="טווח מחירים" defaultValue="" className={SELECT}>
           {/* Placeholder only — the list itself starts with "any range" */}
           <option value="" hidden>
             בחר טווח מחירים

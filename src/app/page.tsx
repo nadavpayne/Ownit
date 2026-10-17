@@ -1,6 +1,6 @@
 import Link from "next/link";
-import Image from "next/image";
 import { SearchBar } from "@/components/home/SearchBar";
+import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
 import { CategoryCarousel } from "@/components/home/CategoryCarousel";
 import { BusinessSection } from "@/components/business/BusinessSection";
 import { CalculatorPromo } from "@/components/home/CalculatorPromo";
@@ -27,18 +27,10 @@ export default async function HomePage() {
     <>
       {/* No overflow-hidden: the location picker's list must be able to drop below the hero */}
       <section className="relative px-4 pb-14 pt-16 text-center text-white md:pb-28">
-        <Image
-          src="/images/hero-mall.png"
-          alt=""
-          fill
-          priority
-          className="object-cover"
-          sizes="100vw"
-        />
-        <div className="a11y-image-overlay absolute inset-0 bg-gradient-to-b from-navy-900/55 via-navy-900/40 to-navy-900/35" />
+        <HeroBackground />
 
         <div className="relative">
-          <h1 className="mx-auto max-w-3xl text-[26px] font-extrabold leading-tight text-shadow-[0_2px_10px_rgb(0_0_0_/_45%)] md:text-4xl">
+          <h1 className={`mx-auto max-w-3xl text-[26px] font-extrabold leading-tight ${HERO_TITLE_SHADOW} md:text-4xl`}>
             המקום למכור ולקנות עסקים בישראל
           </h1>
           <p className="mx-auto mt-2 max-w-xl text-sm text-white/90 text-shadow-[0_1px_6px_rgb(0_0_0_/_45%)] md:mt-4 md:text-base">

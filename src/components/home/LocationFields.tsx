@@ -6,7 +6,7 @@ import { LocationPicker, type LocationValue } from "@/components/ui/LocationPick
 
 /**
  * The search form's single "location" field: a whole region or one city.
- * Submits `region` for a whole region, or `cityId` alone for a city.
+ * Submits `region` for a whole region, or `city` (its id) for a city.
  */
 export function LocationFields({
   cities,
@@ -32,7 +32,7 @@ export function LocationFields({
   return (
     <>
       {location.region && <input type="hidden" name="region" value={location.region} />}
-      {location.cityId && <input type="hidden" name="cityId" value={location.cityId} />}
+      {location.cityId && <input type="hidden" name="city" value={location.cityId} />}
       <LocationPicker
         cities={cities}
         value={location}

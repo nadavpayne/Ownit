@@ -60,6 +60,8 @@ export async function getCities() {
 }
 
 export type BusinessSearchFilters = {
+  /** Free text, matched word by word against title, description, category, field and city */
+  q?: string;
   region?: RegionValue;
   cityId?: string;
   categoryId?: string;
@@ -67,10 +69,88 @@ export type BusinessSearchFilters = {
   type?: "SALE" | "PARTNERSHIP" | "FRANCHISE";
   minPrice?: number;
   maxPrice?: number;
-  sort?: "newest" | "price_asc" | "price_desc";
+  minProfit?: number;
+  maxProfit?: number;
+  sort?: "newest" | "price_asc" | "price_desc" | "profit_desc";
 };
 
+const MAX_QUERY_TERMS = 8;
+
+function searchWhere(filters: BusinessSearchFilters): Prisma.BusinessWhereInput {
+  const and: Prisma.BusinessWhereInput[] = [];
+
+  if (filters.groupId) and.push({ category: { groupId: filters.groupId } });
+
+  // Every word has to appear somewhere, so "פיצה חיפה" finds a pizzeria in Haifa
+  const terms = (filters.q ?? "").split(/\s+/).filter(Boolean).slice(0, MAX_QUERY_TERMS);
+  for (const term of terms) {
+    const contains = { contains: term, mode: "insensitive" as const };
+    and.push({
+      OR: [
+        { title: contains },
+        { description: contains },
+        { category: { name: contains } },
+        { category: { group: { name: contains } } },
+        { city: { name: contains } },
+      ],
+    });
+  }
+
+  if (filters.minProfit !== undefined || filters.maxProfit !== undefined) {
+    // Public profits only: filtering on an amount the seller hid would reveal it.
+    // Listings without a public profit drop out while this filter is on.
+    and.push({
+      financials: {
+        is: {
+          financialsVisibility: "EXACT",
+          ownerMonthlyProfit: { gte: filters.minProfit, lte: filters.maxProfit },
+        },
+      },
+    });
+  }
+
+  return {
+    status: "PUBLISHED",
+    cityId: filters.cityId || undefined,
+    city: filters.region ? { name: { in: [...getRegionCities(filters.region)] } } : undefined,
+    categoryId: filters.categoryId || undefined,
+    type: filters.type || undefined,
+    price: {
+      gte: filters.minPrice,
+      lte: filters.maxPrice,
+    },
+    AND: and,
+  };
+}
+
 export async function searchBusinesses(filters: BusinessSearchFilters) {
+  const where = searchWhere(filters);
+
+  if (filters.sort === "profit_desc") {
+    // Sorted here, not in SQL: only public profits may decide the order (sorting on
+    // hidden ones would leak them), which Prisma can't express. Listings without a
+    // public profit come last, newest first.
+    const rows = await prisma.business.findMany({
+      where,
+      select: {
+        ...CARD_SELECT,
+        financials: { select: { revenueRange: true, ownerMonthlyProfit: true, financialsVisibility: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+    const publicProfit = (row: (typeof rows)[number]) =>
+      row.financials?.financialsVisibility === "EXACT" ? (row.financials.ownerMonthlyProfit ?? -Infinity) : -Infinity;
+    return rows
+      .map((row) => ({ row, profit: publicProfit(row) }))
+      // Equal (incl. both -Infinity) → 0, keeping newest first; the sort is stable
+      .sort((a, b) => (a.profit === b.profit ? 0 : b.profit - a.profit))
+      .map(({ row: { financials, ...card } }) => ({
+        ...card,
+        // Back to what every card gets, so the profit never reaches the page
+        financials: financials && { revenueRange: financials.revenueRange },
+      }));
+  }
+
   const orderBy =
     filters.sort === "price_asc"
       ? { price: "asc" as const }
@@ -79,22 +159,15 @@ export async function searchBusinesses(filters: BusinessSearchFilters) {
         : { createdAt: "desc" as const };
 
   const rows = await prisma.business.findMany({
-    where: {
-      status: "PUBLISHED",
-      cityId: filters.cityId || undefined,
-      city: filters.region ? { name: { in: [...getRegionCities(filters.region)] } } : undefined,
-      categoryId: filters.categoryId || undefined,
-      type: filters.type || undefined,
-      category: filters.groupId ? { groupId: filters.groupId } : undefined,
-      price: {
-        gte: filters.minPrice,
-        lte: filters.maxPrice,
-      },
-    },
+    where,
     select: CARD_SELECT,
     orderBy,
   });
   return rows;
+}
+
+export async function countBusinesses(filters: BusinessSearchFilters) {
+  return prisma.business.count({ where: searchWhere(filters) });
 }
 
 const CONTACT_SELECT = {
