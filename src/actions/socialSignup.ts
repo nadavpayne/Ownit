@@ -3,15 +3,22 @@
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { needsSignupCompletion } from "@/lib/socialAuth";
+import { isValidIsraeliPhone, normalizeIsraeliPhone } from "@/lib/validations/business";
 import { PRIVACY_VERSION, TERMS_VERSION } from "@/content/legal/config";
 
-// The consent screen (/complete-signup) that a Google / Apple sign-up passes
-// through once, before using the site: 18+, terms and privacy (required, saved
-// with their versions like the email sign-up), and the newsletter separately.
+// The screen (/complete-signup) that a Google / Apple sign-up passes through
+// before using the site: 18+, terms and privacy (required, saved with their
+// versions like the email sign-up), the newsletter separately, and a mobile
+// number, which Google / Apple don't provide. An account that already accepted
+// the terms but has no phone (signed up before it was asked) only adds the phone.
 
-const consentSchema = z.object({
+const SIGNUP_PHONE_ERROR = "יש להזין מספר נייד תקין (05X ו-10 ספרות)";
+
+const signupSchema = z.object({
   fullName: z.string().trim().min(2, "יש להזין שם מלא").max(100, "השם ארוך מדי"),
   role: z.enum(["BUYER", "SELLER"]),
+  phone: z.string().trim().max(20, SIGNUP_PHONE_ERROR).refine(isValidIsraeliPhone, SIGNUP_PHONE_ERROR).transform(normalizeIsraeliPhone),
   acceptTerms: z.literal(true, { error: "ההרשמה מגיל 18 בלבד. יש לאשר את ההצהרה, את התקנון ואת מדיניות הפרטיות" }),
   marketingOptIn: z.boolean(),
 });
@@ -24,18 +31,22 @@ export async function completeSocialSignup(formData: FormData): Promise<Complete
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { fullName: true, role: true, passwordHash: true, termsAcceptedAt: true },
+    select: { fullName: true, role: true, passwordHash: true, termsAcceptedAt: true, phone: true },
   });
   if (!user) return { success: false, error: "החשבון לא נמצא" };
-  if (user.termsAcceptedAt) return { success: true };
+  if (!needsSignupCompletion(user)) return { success: true };
 
+  const needsTerms = !user.termsAcceptedAt;
+  const needsPhone = !user.phone;
   // A brand-new social account also picks its name and buyer/seller here. An
   // existing account that just linked Google / Apple keeps both.
   const isNew = !user.passwordHash && user.role !== "ADMIN";
-  const parsed = consentSchema.safeParse({
-    fullName: isNew ? formData.get("fullName") : user.fullName || "—",
-    role: isNew ? formData.get("role") : "BUYER",
-    acceptTerms: formData.get("acceptTerms") === "on",
+  // Fields this account doesn't fill in get placeholder values that pass
+  const parsed = signupSchema.safeParse({
+    fullName: needsTerms && isNew ? formData.get("fullName") : user.fullName || "—",
+    role: needsTerms && isNew ? formData.get("role") : "BUYER",
+    phone: needsPhone ? String(formData.get("phone") ?? "") : "0500000000",
+    acceptTerms: needsTerms ? formData.get("acceptTerms") === "on" : true,
     marketingOptIn: formData.get("marketingOptIn") === "on",
   });
   if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? "נתונים לא תקינים" };
@@ -44,12 +55,17 @@ export async function completeSocialSignup(formData: FormData): Promise<Complete
   await prisma.user.update({
     where: { id: session.user.id },
     data: {
-      ...(isNew ? { fullName: parsed.data.fullName, role: parsed.data.role } : {}),
-      termsAcceptedAt: now,
-      termsVersion: TERMS_VERSION,
-      privacyVersion: PRIVACY_VERSION,
-      marketingOptIn: parsed.data.marketingOptIn,
-      marketingOptInAt: parsed.data.marketingOptIn ? now : null,
+      ...(needsPhone ? { phone: parsed.data.phone } : {}),
+      ...(needsTerms
+        ? {
+            ...(isNew ? { fullName: parsed.data.fullName, role: parsed.data.role } : {}),
+            termsAcceptedAt: now,
+            termsVersion: TERMS_VERSION,
+            privacyVersion: PRIVACY_VERSION,
+            marketingOptIn: parsed.data.marketingOptIn,
+            marketingOptInAt: parsed.data.marketingOptIn ? now : null,
+          }
+        : {}),
     },
   });
   return { success: true };

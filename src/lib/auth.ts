@@ -7,7 +7,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { clientIp, hashIp, isRateLimited, MINUTE } from "@/lib/rateLimit";
 import { isEmailVerificationRequired } from "@/lib/emailVerification";
-import { findSocialUser, resolveSocialSignIn, SOCIAL_PROVIDERS } from "@/lib/socialAuth";
+import { findSocialUser, needsSignupCompletion, resolveSocialSignIn, SOCIAL_PROVIDERS } from "@/lib/socialAuth";
 
 const credentialsSchema = z.object({
   email: z.email(),
@@ -120,7 +120,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.name = dbUser.fullName || null;
         token.email = dbUser.email;
         token.picture = null;
-        token.needsConsent = !dbUser.termsAcceptedAt;
+        token.needsConsent = needsSignupCompletion(dbUser);
         token.remember = false;
         token.lastSeen = now;
         return token;
@@ -137,10 +137,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (trigger === "update" && token.needsConsent && typeof token.id === "string") {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id },
-          select: { fullName: true, role: true, termsAcceptedAt: true },
+          select: { fullName: true, role: true, termsAcceptedAt: true, phone: true },
         });
         if (!dbUser) return null;
-        token.needsConsent = !dbUser.termsAcceptedAt;
+        token.needsConsent = needsSignupCompletion(dbUser);
         token.role = dbUser.role;
         token.name = dbUser.fullName || null;
       }

@@ -93,9 +93,18 @@ export async function resolveSocialSignIn(
 export async function findSocialUser(provider: string, providerAccountId: string) {
   const account = await prisma.account.findUnique({
     where: { provider_providerAccountId: { provider, providerAccountId } },
-    select: { user: { select: { id: true, fullName: true, email: true, role: true, termsAcceptedAt: true } } },
+    select: { user: { select: { id: true, fullName: true, email: true, role: true, termsAcceptedAt: true, phone: true } } },
   });
   return account?.user ?? null;
+}
+
+/**
+ * A Google / Apple account still has to go through /complete-signup: it hasn't
+ * accepted the terms, or has no phone number (the email sign-up asks for one, and
+ * Google / Apple don't provide it).
+ */
+export function needsSignupCompletion(user: { termsAcceptedAt: Date | null; phone: string | null }): boolean {
+  return !user.termsAcceptedAt || !user.phone;
 }
 
 /** Which providers a user signs in with, e.g. for the "forgot password" email. */

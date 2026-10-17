@@ -15,7 +15,20 @@ const ROLE_OPTIONS = [
 
 const LINK_CLASS = "font-semibold text-brand-700 underline underline-offset-2";
 
-export function CompleteSignupForm({ isNew, defaultName, returnTo }: { isNew: boolean; defaultName: string; returnTo: string }) {
+export function CompleteSignupForm({
+  isNew,
+  needsTerms,
+  needsPhone,
+  defaultName,
+  returnTo,
+}: {
+  isNew: boolean;
+  /** Not accepted the terms yet (otherwise only the phone is missing) */
+  needsTerms: boolean;
+  needsPhone: boolean;
+  defaultName: string;
+  returnTo: string;
+}) {
   const { update } = useSession();
   const [role, setRole] = useState<"BUYER" | "SELLER">("BUYER");
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +58,7 @@ export function CompleteSignupForm({ isNew, defaultName, returnTo }: { isNew: bo
       }}
       className="flex flex-col gap-5"
     >
-      {isNew && (
+      {isNew && needsTerms && (
         <>
           <div>
             <Label htmlFor="fullName" required>שם מלא</Label>
@@ -73,22 +86,49 @@ export function CompleteSignupForm({ isNew, defaultName, returnTo }: { isNew: bo
         </>
       )}
 
-      <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
-        <input type="checkbox" name="acceptTerms" required className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600" />
-        <span>
-          מלאו לי 18, וקראתי ואני מסכים/ה ל
-          <Link href="/terms" target="_blank" className={LINK_CLASS}>תקנון</Link>
-          {" "}ול
-          <Link href="/privacy" target="_blank" className={LINK_CLASS}>מדיניות הפרטיות</Link>
-          <span className="text-red-500"> *</span>
-        </span>
-      </label>
+      {/* Google / Apple don't give a phone number, and the email sign-up asks for one */}
+      {needsPhone && (
+        <div>
+          <Label htmlFor="phone" required>טלפון נייד</Label>
+          <Input
+            id="phone"
+            name="phone"
+            type="tel"
+            inputMode="tel"
+            required
+            maxLength={20}
+            autoComplete="tel"
+            dir="ltr"
+            className="text-right"
+            placeholder="050-1234567"
+            aria-describedby="phone-help"
+          />
+          <p id="phone-help" className="mt-1 text-xs text-slate-500">
+            לא מוצג באתר. משמש ליצירת קשר לגבי פניות ועסקים שפרסמתם.
+          </p>
+        </div>
+      )}
 
-      {/* Separate from the terms and unchecked by default: never implied by signing in */}
-      <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
-        <input type="checkbox" name="marketingOptIn" className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600" />
-        אשמח לקבל במייל עדכונים על עסקים חדשים למכירה (אפשר להסיר בכל עת)
-      </label>
+      {needsTerms && (
+        <>
+          <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
+            <input type="checkbox" name="acceptTerms" required className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600" />
+            <span>
+              מלאו לי 18, וקראתי ואני מסכים/ה ל
+              <Link href="/terms" target="_blank" className={LINK_CLASS}>תקנון</Link>
+              {" "}ול
+              <Link href="/privacy" target="_blank" className={LINK_CLASS}>מדיניות הפרטיות</Link>
+              <span className="text-red-500"> *</span>
+            </span>
+          </label>
+
+          {/* Separate from the terms and unchecked by default: never implied by signing in */}
+          <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
+            <input type="checkbox" name="marketingOptIn" className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600" />
+            אשמח לקבל במייל עדכונים על עסקים חדשים למכירה (אפשר להסיר בכל עת)
+          </label>
+        </>
+      )}
 
       <ErrorText>{error}</ErrorText>
 
@@ -110,7 +150,8 @@ export function CompleteSignupForm({ isNew, defaultName, returnTo }: { isNew: bo
             })
           }
         >
-          {isNew ? "ביטול ההרשמה" : "התנתקות"}
+          {/* Only an account that never accepted the terms is deleted by this */}
+          {isNew && needsTerms ? "ביטול ההרשמה" : "התנתקות"}
         </Button>
       </div>
     </form>
