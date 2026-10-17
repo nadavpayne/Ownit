@@ -38,6 +38,12 @@ const IMAGE_CREDITS: Record<string, ImageCredit> = {
     licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Pilates_(9956372676).jpg",
   },
+  [`${ILLUSTRATIVE_IMAGE_PREFIX}barbershop-barbers-at-work.jpg`]: {
+    author: "EkowBK",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Barbers_at_work.jpg",
+  },
 };
 
 export function getImageCredit(url: string | null | undefined): ImageCredit | null {
