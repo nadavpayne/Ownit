@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useSession, signOut } from "next-auth/react";
 import { Logo } from "@/components/layout/Logo";
+import { SKIP_SESSION_PING_ATTR } from "@/components/providers/SessionActivity";
 
 const NAV_LINKS = [
   { href: "/businesses", label: "עסקים למכירה" },
@@ -81,6 +82,7 @@ export function Navbar() {
               </Link>
               <button
                 onClick={() => signOut()}
+                {...{ [SKIP_SESSION_PING_ATTR]: true }}
                 className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
               >
                 התנתקות
@@ -135,6 +137,7 @@ export function Navbar() {
                 </Link>
                 <button
                   onClick={() => signOut()}
+                  {...{ [SKIP_SESSION_PING_ATTR]: true }}
                   className="text-right text-sm font-medium text-slate-700"
                 >
                   התנתקות ({session.user?.name})

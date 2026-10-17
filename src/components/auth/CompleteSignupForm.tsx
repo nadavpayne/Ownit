@@ -7,6 +7,7 @@ import { signOut, useSession } from "next-auth/react";
 import { cancelSocialSignup, completeSocialSignup } from "@/actions/socialSignup";
 import { Button } from "@/components/ui/Button";
 import { ErrorText, Input, Label } from "@/components/ui/Field";
+import { SKIP_SESSION_PING_ATTR } from "@/components/providers/SessionActivity";
 
 const ROLE_OPTIONS = [
   { value: "BUYER", title: "אני מחפש/ת לקנות עסק" },
@@ -99,6 +100,7 @@ export function CompleteSignupForm({ isNew, defaultName, returnTo }: { isNew: bo
           type="button"
           variant="ghost"
           disabled={isPending}
+          {...{ [SKIP_SESSION_PING_ATTR]: true }}
           onClick={() =>
             startTransition(async () => {
               await cancelSocialSignup();
