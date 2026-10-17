@@ -11,6 +11,15 @@ export const REVENUE_RANGE_OPTIONS = [
 
 export type RevenueRangeValue = (typeof REVENUE_RANGE_OPTIONS)[number]["value"];
 
+/** The revenue-range option an exact annual revenue falls in. */
+export function revenueRangeFor(annualRevenue: number): RevenueRangeValue {
+  if (annualRevenue <= 500_000) return "UP_TO_500K";
+  if (annualRevenue <= 1_000_000) return "FROM_500K_TO_1M";
+  if (annualRevenue <= 2_000_000) return "FROM_1M_TO_2M";
+  if (annualRevenue <= 4_000_000) return "FROM_2M_TO_4M";
+  return "ABOVE_4M";
+}
+
 export const REVENUE_RANGE_LABELS = Object.fromEntries(
   REVENUE_RANGE_OPTIONS.map((o) => [o.value, `${o.label} ₪`])
 ) as Record<RevenueRangeValue, string>;

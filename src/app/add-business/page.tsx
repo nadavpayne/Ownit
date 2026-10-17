@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getCategoryGroups, getCities } from "@/lib/queries";
+import { getComparablesByGroup } from "@/lib/valuationQueries";
 import { AddBusinessWizard } from "@/components/business/AddBusinessWizard";
 import { isDirectUploadEnabled } from "@/lib/blobConfig";
 
@@ -9,9 +10,11 @@ export default async function AddBusinessPage() {
   // signs up or in on its last screen (see AddBusinessWizard / PublishAuthStep)
   const session = await auth();
 
-  const [categoryGroups, cities, currentUser] = await Promise.all([
+  const [categoryGroups, cities, comparables, currentUser] = await Promise.all([
     getCategoryGroups(),
     getCities(),
+    // For the valuation calculator on the price step
+    getComparablesByGroup(),
     session?.user
       ? prisma.user.findUnique({
           where: { id: session.user.id },
@@ -35,6 +38,7 @@ export default async function AddBusinessPage() {
       <AddBusinessWizard
         categoryGroups={categoryGroups}
         cities={cities}
+        comparables={comparables}
         userFullName={currentUser?.fullName ?? session?.user?.name ?? ""}
         userEmail={currentUser?.email ?? session?.user?.email ?? ""}
         userPhone={currentUser?.phone ?? null}

@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "check:businesses": "tsx scripts/check-businesses.ts",
+    "test:calculator-embed": "node scripts/test-calculator-embed.mjs",
     "postinstall": "prisma generate",
     "record:calculator": "node --env-file=.env scripts/record-calculator/record.mjs",
     "record:calculator-full": "node --env-file=.env scripts/record-calculator/record-full.mjs"

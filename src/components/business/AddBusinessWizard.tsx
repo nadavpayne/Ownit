@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
@@ -12,7 +12,12 @@ import { LocationPicker } from "@/components/ui/LocationPicker";
 import { StepIndicator } from "@/components/business/StepIndicator";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import { PublishAuthStep } from "@/components/business/PublishAuthStep";
+import { CalculatorDialog } from "@/components/calculator/CalculatorDialog";
+import { CalculatorIcon } from "@/components/calculator/CalculatorIcon";
+import type { CalculatorApplied, CalculatorPrefill } from "@/components/calculator/ValuationCalculator";
 import { formatNumber } from "@/lib/format";
+import { ageOptionForYears } from "@/lib/valuation";
+import type { GroupComparables } from "@/lib/valuationQueries";
 import { digitsWithCommasKeepingCaret } from "@/lib/numberInput";
 import {
   MAX_AMOUNT_DIGITS,
@@ -21,6 +26,7 @@ import {
   TREND_OPTIONS,
   VERIFICATION_ACCEPT,
   VISIBILITY_OPTIONS,
+  revenueRangeFor,
   verificationExtension,
   verificationFileError,
   type RevenueRangeValue,
@@ -34,7 +40,7 @@ import {
   normalizeIsraeliPhone,
 } from "@/lib/validations/business";
 
-type CategoryGroup = { id: string; name: string; categories: { id: string; name: string }[] };
+type CategoryGroup = { id: string; slug: string; name: string; categories: { id: string; name: string }[] };
 type City = { id: string; name: string };
 
 type WizardState = {
@@ -66,6 +72,43 @@ type WizardState = {
 };
 
 type ContactField = "contactName" | "contactEmail" | "contactPhone";
+
+type FileField = "mainImage" | "galleryImages" | "verificationDocuments";
+
+// The wizard's answers survive a refresh in this tab. Files can't be stored there,
+// so photos and documents have to be added again after one.
+const DRAFT_KEY = "addBusinessDraft";
+
+type Draft = {
+  state: Omit<WizardState, FileField>;
+  stepIndex: number;
+  hadFiles: boolean;
+};
+
+function readDraft(): Draft | null {
+  try {
+    const raw = sessionStorage.getItem(DRAFT_KEY);
+    return raw ? (JSON.parse(raw) as Draft) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveDraft(draft: Draft) {
+  try {
+    sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  } catch {
+    // Storage full or blocked: the wizard still works, just without a draft
+  }
+}
+
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // Nothing to clear
+  }
+}
 
 const IMAGE_EXTENSIONS: Record<string, string> = {
   "image/jpeg": ".jpg",
@@ -108,6 +151,23 @@ const INITIAL_STATE: WizardState = {
   partnerType: "",
 };
 
+const BASE_STEPS = [
+  "type",
+  "category",
+  "title",
+  "location",
+  "contact",
+  "reason",
+  "price",
+  "description",
+  "images",
+  "financials",
+] as const;
+
+function stepsFor(type: WizardState["type"]) {
+  return type === "PARTNERSHIP" ? [...BASE_STEPS, "partner" as const] : BASE_STEPS;
+}
+
 const TYPE_OPTIONS = [
   { value: "SALE", title: "עסק למכירה", desc: "אני מוכר/ת עסק קיים" },
   { value: "PARTNERSHIP", title: "שותפות", desc: "אני מחפש/ת שותף לעסק" },
@@ -123,6 +183,7 @@ const PARTNER_TYPE_OPTIONS = [
 export function AddBusinessWizard({
   categoryGroups,
   cities,
+  comparables,
   userFullName,
   userEmail,
   userPhone,
@@ -131,6 +192,8 @@ export function AddBusinessWizard({
 }: {
   categoryGroups: CategoryGroup[];
   cities: City[];
+  /** Listings per category group, for the valuation calculator on the price step */
+  comparables: Record<string, GroupComparables>;
   userFullName: string;
   userEmail: string;
   userPhone: string | null;
@@ -158,8 +221,38 @@ export function AddBusinessWizard({
   const [isUploading, setIsUploading] = useState(false);
   const [signedIn, setSignedIn] = useState(isSignedIn);
   const [showAuth, setShowAuth] = useState(false);
+  const [calculatorOpen, setCalculatorOpen] = useState(false);
+  const [draftLoaded, setDraftLoaded] = useState(false);
+  const [filesNotRestored, setFilesNotRestored] = useState(false);
 
-  const update = <K extends keyof WizardState>(key: K, value: WizardState[K]) =>
+  // Bring back a draft from before a refresh. After hydration, since the server
+  // render can't see sessionStorage.
+  useEffect(() => {
+    const draft = readDraft();
+    if (draft?.state) {
+      const restored: WizardState = { ...INITIAL_STATE, ...draft.state };
+      // Contact details that come from the account are taken fresh from it
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore; the server render can't read sessionStorage
+      setState(isSignedIn && !restored.useCustomContact ? { ...restored, ...accountContact } : restored);
+      setStepIndex(Math.min(Math.max(0, draft.stepIndex), stepsFor(restored.type).length - 1));
+      setFilesNotRestored(draft.hadFiles);
+    }
+    setDraftLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
+  }, []);
+
+  useEffect(() => {
+    // Not before the draft is read, or the empty form would overwrite it
+    if (!draftLoaded) return;
+    const { mainImage, galleryImages, verificationDocuments, ...rest } = state;
+    saveDraft({
+      state: rest,
+      stepIndex,
+      hadFiles: !!mainImage || galleryImages.length > 0 || verificationDocuments.length > 0,
+    });
+  }, [state, stepIndex, draftLoaded]);
+
+  const update =<K extends keyof WizardState>(key: K, value: WizardState[K]) =>
     setState((s) => ({ ...s, [key]: value }));
 
   const contactErrors: Record<ContactField, string | null> = {
@@ -200,21 +293,7 @@ export function AddBusinessWizard({
     };
   }
 
-  const steps = useMemo(() => {
-    const base = [
-      "type",
-      "category",
-      "title",
-      "location",
-      "contact",
-      "reason",
-      "price",
-      "description",
-      "images",
-      "financials",
-    ] as const;
-    return state.type === "PARTNERSHIP" ? [...base, "partner"] : base;
-  }, [state.type]);
+  const steps = useMemo(() => stepsFor(state.type), [state.type]);
 
   const stepId = steps[stepIndex];
   const isLastStep = stepIndex === steps.length - 1;
@@ -260,6 +339,41 @@ export function AddBusinessWizard({
 
   function goBack() {
     setStepIndex((i) => Math.max(0, i - 1));
+  }
+
+  /** What the calculator can start from: everything the wizard already knows that maps to it. */
+  function calculatorPrefill(): CalculatorPrefill {
+    const ageYears = state.businessAgeYears === "" ? null : Number(state.businessAgeYears);
+    return {
+      groupId: categoryGroups.find((g) => g.categories.some((c) => c.id === state.categoryId))?.id,
+      cityId: state.cityId || undefined,
+      revenue: state.annualRevenue || undefined,
+      monthlyProfit: state.ownerMonthlyProfit || undefined,
+      age: ageYears === null ? undefined : ageOptionForYears(ageYears),
+      trend: state.trend || undefined,
+    };
+  }
+
+  function applyCalculatorPrice(applied: CalculatorApplied) {
+    setState((s) => {
+      // The figures typed into the calculator fill the financials step, but only
+      // where it's still empty, so nothing the user entered there is overwritten
+      const annualRevenue = s.annualRevenue || applied.revenue;
+      return {
+        ...s,
+        price: String(applied.price),
+        annualRevenue,
+        revenueRange: s.revenueRange || (annualRevenue ? revenueRangeFor(Number(annualRevenue)) : ""),
+        ownerMonthlyProfit: s.ownerMonthlyProfit || applied.monthlyProfit,
+        trend: s.trend || applied.trend,
+      };
+    });
+  }
+
+  function closeCalculator() {
+    setCalculatorOpen(false);
+    // Back where the user was: on the price field
+    requestAnimationFrame(() => document.getElementById("price")?.focus());
   }
 
   function submit() {
@@ -333,6 +447,7 @@ export function AddBusinessWizard({
         setSubmitError(result.error);
         return;
       }
+      clearDraft();
       router.push(`/businesses/${result.businessId}?created=1`);
       router.refresh();
     });
@@ -362,6 +477,15 @@ export function AddBusinessWizard({
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
       <StepIndicator current={stepIndex} total={steps.length} />
+
+      {filesNotRestored &&
+        !state.mainImage &&
+        state.galleryImages.length === 0 &&
+        state.verificationDocuments.length === 0 && (
+          <p role="status" className="mb-6 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            שמרנו את מה שמילאתם. תמונות ומסמכים לא נשמרים ברענון הדף, אז צריך לצרף אותם שוב.
+          </p>
+        )}
 
       <div className="min-h-[320px]">
         {stepId === "type" && (
@@ -516,8 +640,10 @@ export function AddBusinessWizard({
           <StepShell title="מה מחיר המכירה?">
             <div className="relative">
               <Input
+                id="price"
                 type="text"
                 inputMode="numeric"
+                aria-label="מחיר המכירה"
                 value={state.price ? formatNumber(state.price) : ""}
                 onChange={(e) => update("price", digitsWithCommasKeepingCaret(e.target))}
                 placeholder="0"
@@ -525,13 +651,30 @@ export function AddBusinessWizard({
               />
               <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-500">₪</span>
             </div>
-            <p className="mt-3 text-sm text-slate-500">
-              לא בטוחים כמה לבקש?{" "}
-              <a href="/calculator" target="_blank" rel="noopener" className="font-semibold text-brand-700 hover:underline">
-                נסו את מחשבון שווי העסק
-              </a>{" "}
-              (נפתח בלשונית חדשה)
-            </p>
+            <button
+              type="button"
+              onClick={() => setCalculatorOpen(true)}
+              aria-haspopup="dialog"
+              className="mt-3 flex w-full items-center gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-start transition-colors hover:border-brand-500"
+            >
+              <span className="text-brand-700">
+                <CalculatorIcon />
+              </span>
+              <span>
+                <span className="block text-sm text-slate-600">לא בטוחים כמה לבקש?</span>
+                <span className="block font-semibold text-brand-700">חשבו את שווי העסק במחשבון</span>
+              </span>
+            </button>
+            {calculatorOpen && (
+              <CalculatorDialog
+                groups={categoryGroups.map((g) => ({ id: g.id, slug: g.slug, name: g.name }))}
+                cities={cities}
+                comparables={comparables}
+                prefill={calculatorPrefill()}
+                onApply={applyCalculatorPrice}
+                onClose={closeCalculator}
+              />
+            )}
           </StepShell>
         )}
 

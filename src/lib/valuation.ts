@@ -169,6 +169,19 @@ function roundValue(value: number): number {
   return Math.max(step, Math.round(value / step) * step);
 }
 
+/** A single asking price from the estimate: the middle of the range, rounded like the range itself. */
+export function suggestedPrice(result: Pick<ValuationResult, "low" | "high">): number {
+  return roundValue((result.low + result.high) / 2);
+}
+
+/** Calculator's age bucket for a business that's `years` old. */
+export function ageOptionForYears(years: number): AgeValue {
+  if (years < 2) return "UNDER_2";
+  if (years < 5) return "FROM_2_TO_5";
+  if (years <= 10) return "FROM_5_TO_10";
+  return "OVER_10";
+}
+
 export function estimateBusinessValue(input: ValuationInput): ValuationResult {
   const base = MULTIPLES[input.groupSlug] ?? DEFAULT_MULTIPLES;
   const revenue = input.annualRevenue;
