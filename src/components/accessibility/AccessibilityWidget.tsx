@@ -214,7 +214,7 @@ export function AccessibilityWidget() {
         onClick={() => (open ? closePanel() : openPanel())}
         className={`a11y-widget-button fixed left-3 ${bottom} flex size-[29px] items-center justify-center rounded-full bg-transparent text-black transition-transform hover:scale-105 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-brand-600`}
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[29px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round">
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-[29px]" fill="none" stroke="currentColor" strokeWidth={1.2} strokeLinecap="round">
           <circle cx="12" cy="12" r="10.25" />
           <circle cx="12" cy="6.6" r="1.55" />
           <path d="M6.8 9.3c1.8.5 3.5.8 5.2.8s3.4-.3 5.2-.8M12 10.1v4.2M12 14.3l-2.6 4.4M12 14.3l2.6 4.4" />
