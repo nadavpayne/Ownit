@@ -64,7 +64,8 @@ model User {
   fullName     String
   email        String   @unique
   phone        String?
-  passwordHash String
+  // Null for accounts created with Google / Apple that never set a password
+  passwordHash String?
   role         UserRole @default(BUYER)
   // Set when the user clicks the link in the confirmation email (double opt-in).
   // Accounts from before confirmation existed were marked confirmed by the migration.
@@ -74,6 +75,9 @@ model User {
   termsAcceptedAt DateTime?
   termsVersion    String?
   privacyVersion  String?
+  // Newsletter / marketing email, asked separately and unchecked by default (never implied by sign-in)
+  marketingOptIn   Boolean   @default(false)
+  marketingOptInAt DateTime?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -86,6 +90,32 @@ model User {
   leadActivities  LeadActivity[]
   emailTokens     EmailVerificationToken[]
   passwordResets  PasswordResetToken[]
+  accounts        Account[]
+}
+
+// Google / Apple sign-in, one row per linked provider account. Same shape as the
+// Auth.js Prisma adapter's Account model, but the linking is done in lib/auth.ts
+// (no adapter: our User model has its own field names). The OAuth tokens are not
+// stored; sign-in only needs provider + providerAccountId.
+model Account {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?  @db.Text
+  access_token      String?  @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?  @db.Text
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
 }
 
 // Link sent by email to confirm a new account. Only the SHA-256 of the token is

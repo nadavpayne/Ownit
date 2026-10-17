@@ -1,0 +1,116 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
+import { cancelSocialSignup, completeSocialSignup } from "@/actions/socialSignup";
+import { Button } from "@/components/ui/Button";
+import { ErrorText, Input, Label } from "@/components/ui/Field";
+
+const ROLE_OPTIONS = [
+  { value: "BUYER", title: "אני מחפש/ת לקנות עסק" },
+  { value: "SELLER", title: "אני רוצה למכור עסק" },
+] as const;
+
+const LINK_CLASS = "font-semibold text-brand-700 underline underline-offset-2";
+
+export function CompleteSignupForm({ isNew, defaultName, returnTo }: { isNew: boolean; defaultName: string; returnTo: string }) {
+  const router = useRouter();
+  const { update } = useSession();
+  const [role, setRole] = useState<"BUYER" | "SELLER">("BUYER");
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const formData = new FormData(e.currentTarget);
+        formData.set("role", role);
+        setError(null);
+        startTransition(async () => {
+          const result = await completeSocialSignup(formData);
+          if (!result.success) {
+            setError(result.error);
+            return;
+          }
+          // Refreshes the session token, so the proxy stops sending us back here.
+          // update() needs an argument: without one it only re-reads the session.
+          await update({ consentAccepted: true });
+          router.replace(returnTo);
+          router.refresh();
+        });
+      }}
+      className="flex flex-col gap-5"
+    >
+      {isNew && (
+        <>
+          <div>
+            <Label htmlFor="fullName" required>שם מלא</Label>
+            <Input id="fullName" name="fullName" required minLength={2} maxLength={100} autoComplete="name" defaultValue={defaultName} />
+          </div>
+
+          <div role="group" aria-labelledby="role-label">
+            <p id="role-label" className="mb-1.5 text-sm font-medium text-slate-700">אני נרשם/ת בתור</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {ROLE_OPTIONS.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setRole(option.value)}
+                  aria-pressed={role === option.value}
+                  className={`rounded-xl border-2 p-4 text-right text-sm font-semibold text-slate-900 transition-colors ${
+                    role === option.value ? "border-brand-600 bg-brand-50" : "border-slate-200 hover:border-slate-300"
+                  }`}
+                >
+                  {option.title}
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+
+      <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
+        <input type="checkbox" name="acceptTerms" required className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600" />
+        <span>
+          מלאו לי 18, וקראתי ואני מסכים/ה ל
+          <Link href="/terms" target="_blank" className={LINK_CLASS}>תקנון</Link>
+          {" "}ול
+          <Link href="/privacy" target="_blank" className={LINK_CLASS}>מדיניות הפרטיות</Link>
+          <span className="text-red-500"> *</span>
+        </span>
+      </label>
+
+      {/* Separate from the terms and unchecked by default: never implied by signing in */}
+      <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
+        <input type="checkbox" name="marketingOptIn" className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600" />
+        אשמח לקבל במייל עדכונים על עסקים חדשים למכירה (אפשר להסיר בכל עת)
+      </label>
+
+      <ErrorText>{error}</ErrorText>
+
+      <div className="flex flex-col gap-3">
+        <Button type="submit" disabled={isPending}>
+          {isPending ? "שומר..." : "המשך"}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={isPending}
+          onClick={() =>
+            startTransition(async () => {
+              await cancelSocialSignup();
+              await signOut({ redirect: false });
+              router.replace("/");
+              router.refresh();
+            })
+          }
+        >
+          {isNew ? "ביטול ההרשמה" : "התנתקות"}
+        </Button>
+      </div>
+    </form>
+  );
+}

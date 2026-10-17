@@ -23,16 +23,24 @@ export async function deleteAccount(formData: FormData): Promise<DeleteAccountRe
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { role: true, passwordHash: true },
+    select: { role: true, passwordHash: true, email: true },
   });
   if (!user) return { success: false, error: "החשבון לא נמצא" };
   if (user.role === "ADMIN") {
     return { success: false, error: "חשבון ניהול לא נמחק מכאן, כדי שהאתר לא יישאר בלי מנהל." };
   }
 
-  const password = String(formData.get("password") ?? "");
-  if (!password || !(await bcrypt.compare(password, user.passwordHash))) {
-    return { success: false, error: "הסיסמה שגויה" };
+  if (user.passwordHash) {
+    const password = String(formData.get("password") ?? "");
+    if (!password || !(await bcrypt.compare(password, user.passwordHash))) {
+      return { success: false, error: "הסיסמה שגויה" };
+    }
+  } else {
+    // Signed up with Google / Apple and never set a password: typing the address confirms instead
+    const confirmEmail = String(formData.get("confirmEmail") ?? "").trim().toLowerCase();
+    if (confirmEmail !== user.email.toLowerCase()) {
+      return { success: false, error: "כתובת המייל לא תואמת לחשבון" };
+    }
   }
 
   await deleteUserAndData(userId);

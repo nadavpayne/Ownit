@@ -5,6 +5,8 @@ declare module "next-auth" {
     user: {
       id: string;
       role: "BUYER" | "SELLER" | "ADMIN";
+      /** Signed up with Google / Apple and hasn't accepted the terms yet (see /complete-signup) */
+      needsConsent: boolean;
     } & DefaultSession["user"];
   }
 
@@ -22,5 +24,7 @@ declare module "next-auth/jwt" {
     remember?: boolean;
     /** Last session check (ms), for the idle limit */
     lastSeen?: number;
+    /** Google / Apple sign-up that hasn't accepted the terms yet; the proxy sends it to /complete-signup */
+    needsConsent?: boolean;
   }
 }

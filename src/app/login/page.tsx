@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { SocialButtons } from "@/components/auth/SocialButtons";
+import { SOCIAL_PROVIDERS, type SocialProvider } from "@/lib/socialAuth";
+
+const socialProviders = (Object.keys(SOCIAL_PROVIDERS) as SocialProvider[]).filter((p) => SOCIAL_PROVIDERS[p]);
 
 export default function LoginPage() {
   return (
@@ -10,6 +14,7 @@ export default function LoginPage() {
 
       <div className="mt-8">
         <Suspense>
+          <SocialButtons providers={socialProviders} />
           <LoginForm />
         </Suspense>
       </div>

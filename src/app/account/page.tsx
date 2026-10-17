@@ -14,7 +14,7 @@ export default async function AccountPage() {
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { fullName: true, email: true, phone: true, role: true, createdAt: true, _count: { select: { businesses: true } } },
+    select: { fullName: true, email: true, phone: true, role: true, createdAt: true, passwordHash: true, _count: { select: { businesses: true } } },
   });
   if (!user) redirect("/login");
 
@@ -45,7 +45,7 @@ export default async function AccountPage() {
         {user.role === "ADMIN" ? (
           <p className="mt-4 text-sm font-semibold text-slate-700">חשבון ניהול לא נמחק מכאן, כדי שהאתר לא יישאר בלי מנהל.</p>
         ) : (
-          <DeleteAccountForm />
+          <DeleteAccountForm confirmEmail={user.passwordHash ? null : user.email} />
         )}
       </section>
     </div>

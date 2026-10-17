@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { deleteAccount } from "@/actions/account";
 import { Button } from "@/components/ui/Button";
-import { ErrorText, Label } from "@/components/ui/Field";
+import { ErrorText, Input, Label } from "@/components/ui/Field";
 import { PasswordInput } from "@/components/ui/PasswordInput";
 
-export function DeleteAccountForm() {
+/** confirmEmail: the account has no password (Google / Apple sign-up), so typing the address confirms instead. */
+export function DeleteAccountForm({ confirmEmail = null }: { confirmEmail?: string | null } = {}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,10 +43,19 @@ export function DeleteAccountForm() {
       }}
       className="mt-4 flex flex-col gap-4"
     >
-      <div>
-        <Label htmlFor="delete-password" required>לאישור, הקלידו את הסיסמה שלכם</Label>
-        <PasswordInput id="delete-password" name="password" required autoComplete="current-password" />
-      </div>
+      {confirmEmail ? (
+        <div>
+          <Label htmlFor="delete-email" required>
+            לאישור, הקלידו את כתובת המייל של החשבון (<span dir="ltr">{confirmEmail}</span>)
+          </Label>
+          <Input id="delete-email" name="confirmEmail" type="email" required autoComplete="off" dir="ltr" />
+        </div>
+      ) : (
+        <div>
+          <Label htmlFor="delete-password" required>לאישור, הקלידו את הסיסמה שלכם</Label>
+          <PasswordInput id="delete-password" name="password" required autoComplete="current-password" />
+        </div>
+      )}
       <ErrorText>{error}</ErrorText>
       <div className="flex flex-wrap gap-3">
         <Button type="submit" variant="danger" disabled={isPending}>

@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { registerSchema, resetPasswordSchema } from "@/lib/validations/auth";
 import { PRIVACY_VERSION, TERMS_VERSION } from "@/content/legal/config";
+import { linkedProviders } from "@/lib/socialAuth";
 import { BOT_CHECK_ERROR, passesBotCheck } from "@/lib/botCheck";
 import { clientIp, hashIp, HOUR, isRateLimited } from "@/lib/rateLimit";
 import {
@@ -142,7 +143,7 @@ export async function requestPasswordReset(rawEmail: string): Promise<{ success:
   }
 
   const user = await prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } } });
-  if (user) await sendPasswordResetEmail(user);
+  if (user) await sendPasswordResetEmail(user, user.passwordHash ? [] : await linkedProviders(user.id));
   return { success: true };
 }
 
