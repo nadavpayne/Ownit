@@ -19,10 +19,12 @@ export async function toggleFavorite(businessId: string): Promise<ActionResult &
   if (existing) {
     await prisma.favorite.delete({ where: { id: existing.id } });
     revalidatePath(`/businesses/${businessId}`);
+    revalidatePath("/favorites");
     return { success: true, favorited: false };
   }
 
   await prisma.favorite.create({ data: { userId: session.user.id, businessId } });
   revalidatePath(`/businesses/${businessId}`);
+  revalidatePath("/favorites");
   return { success: true, favorited: true };
 }

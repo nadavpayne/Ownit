@@ -77,6 +77,9 @@ export function Navbar() {
                   ניהול
                 </Link>
               )}
+              <Link href="/favorites" className="text-sm font-medium text-slate-700 hover:text-brand-600">
+                ♡ מועדפים
+              </Link>
               <Link href="/account" className="text-sm text-slate-600 hover:text-brand-600" title="החשבון שלי">
                 שלום, {session.user?.name}
               </Link>
@@ -132,6 +135,9 @@ export function Navbar() {
                     ניהול
                   </Link>
                 )}
+                <Link href="/favorites" className="text-sm font-medium text-slate-700" onClick={() => setMenuOpen(false)}>
+                  המועדפים שלי
+                </Link>
                 <Link href="/account" className="text-sm font-medium text-slate-700" onClick={() => setMenuOpen(false)}>
                   החשבון שלי
                 </Link>

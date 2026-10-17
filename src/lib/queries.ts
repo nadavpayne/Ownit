@@ -303,6 +303,16 @@ export async function getSimilarBusinesses(business: { id: string; categoryId: s
   return [...picked, ...similarPrice.sort(byCloseness)].slice(0, limit);
 }
 
+// Pending or rejected listings stay favorited but aren't shown until they're public again
+export async function getUserFavoriteBusinesses(userId: string) {
+  const rows = await prisma.favorite.findMany({
+    where: { userId, business: { status: { in: ["PUBLISHED", "SOLD"] } } },
+    select: { business: { select: CARD_SELECT } },
+    orderBy: { createdAt: "desc" },
+  });
+  return rows.map((row) => row.business);
+}
+
 export async function getUserSavedSearches(userId: string) {
   return prisma.savedSearch.findMany({
     where: { userId },

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -14,7 +15,7 @@ export default async function AccountPage() {
 
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { fullName: true, email: true, phone: true, role: true, createdAt: true, passwordHash: true, _count: { select: { businesses: true } } },
+    select: { fullName: true, email: true, phone: true, role: true, createdAt: true, passwordHash: true, _count: { select: { businesses: true, favorites: { where: { business: { status: { in: ["PUBLISHED", "SOLD"] } } } } } } },
   });
   if (!user) redirect("/login");
 
@@ -34,6 +35,19 @@ export default async function AccountPage() {
         <dt className="text-slate-500">נרשמת ב-</dt>
         <dd className="font-semibold text-slate-900">{user.createdAt.toLocaleDateString("he-IL")}</dd>
       </dl>
+
+      <Link
+        href="/favorites"
+        className="mt-6 flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-6 transition-shadow hover:shadow-md"
+      >
+        <span>
+          <span className="block font-bold text-slate-900">♡ המועדפים שלי</span>
+          <span className="mt-1 block text-sm text-slate-500">
+            {user._count.favorites > 0 ? `${user._count.favorites} עסקים שסימנת` : "עדיין לא סימנת עסקים"}
+          </span>
+        </span>
+        <span aria-hidden="true" className="text-slate-400">←</span>
+      </Link>
 
       <section className="mt-12 rounded-2xl border border-red-200 bg-red-50/50 p-6">
         <h2 className="text-lg font-bold text-red-800">מחיקת החשבון</h2>
