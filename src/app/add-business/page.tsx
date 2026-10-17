@@ -4,6 +4,7 @@ import { getCategoryGroups, getCities } from "@/lib/queries";
 import { getComparablesByGroup } from "@/lib/valuationQueries";
 import { AddBusinessWizard } from "@/components/business/AddBusinessWizard";
 import { isDirectUploadEnabled } from "@/lib/blobConfig";
+import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
 
 export default async function AddBusinessPage() {
   // Open to everyone: a visitor who isn't signed in fills in the whole wizard and
@@ -25,14 +26,19 @@ export default async function AddBusinessPage() {
 
   return (
     <div>
-      <div className="border-b border-slate-200 bg-white py-8 text-center">
-        <h1 className="mx-auto max-w-2xl px-4 text-2xl font-extrabold text-slate-900 md:text-3xl">
-          המקום הטוב ביותר למכור את העסק שלך
-        </h1>
-        <p className="mt-2 text-slate-500">הציגו את העסק לקונים רציניים – בלי לשלם עמלת תיווך</p>
-        <p className="mx-auto mt-3 max-w-xl px-4 text-sm text-brand-700">
-          ✓ עסקים שמצרפים מסמכים כספיים מקבלים תג &apos;מחזור מאומת&apos;, יותר חשיפה וסיכוי גבוה יותר להימכר.
-        </p>
+      {/* Same photo header as the home page and /businesses, above every wizard step */}
+      <div className="relative overflow-hidden py-8 text-center text-white md:py-10">
+        <HeroBackground imageClassName="object-cover object-[center_62%]" />
+        <div className="relative">
+          <h1 className={`mx-auto max-w-2xl px-4 text-2xl font-extrabold md:text-4xl ${HERO_TITLE_SHADOW}`}>
+            המקום הטוב ביותר למכור את העסק שלך
+          </h1>
+          <p className={`mt-2 px-4 text-white/90 ${HERO_TITLE_SHADOW}`}>הציגו את העסק לקונים רציניים – בלי לשלם עמלת תיווך</p>
+          {/* Orange text doesn't read on the photo: a light pill instead */}
+          <p className="mx-auto mt-4 w-fit max-w-[calc(100%-2rem)] rounded-xl bg-white/90 px-4 py-2 text-sm font-medium text-brand-700">
+            ✓ עסקים שמצרפים מסמכים כספיים מקבלים תג &apos;מחזור מאומת&apos;, יותר חשיפה וסיכוי גבוה יותר להימכר.
+          </p>
+        </div>
       </div>
 
       <AddBusinessWizard
