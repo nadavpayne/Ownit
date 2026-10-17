@@ -9,7 +9,8 @@
     "lint": "eslint",
     "check:businesses": "tsx scripts/check-businesses.ts",
     "postinstall": "prisma generate",
-    "record:calculator": "node --env-file=.env scripts/record-calculator/record.mjs"
+    "record:calculator": "node --env-file=.env scripts/record-calculator/record.mjs",
+    "record:calculator-full": "node --env-file=.env scripts/record-calculator/record-full.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
