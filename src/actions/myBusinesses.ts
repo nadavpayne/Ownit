@@ -11,7 +11,7 @@ import { deleteVerificationDocuments } from "@/lib/privateStorage";
 import { isOwnBlobImageUrl } from "@/lib/blobConfig";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, TREND_LABELS, VISIBILITY_OPTIONS } from "@/lib/financials";
-import { businessSchema, PARTNER_TYPE_LABELS } from "@/lib/validations/business";
+import { adminListingSchema, parseListingEdit, PARTNER_TYPE_LABELS, type AdminListingInput } from "@/lib/validations/business";
 
 // "העסקים שלי": what a seller can do with their own listings (an admin can too).
 // - Edit: a live listing stays live and the admin gets an email with what changed;
@@ -20,9 +20,17 @@ import { businessSchema, PARTNER_TYPE_LABELS } from "@/lib/validations/business"
 // - Delete: the listing with its photos and documents. Inquiries stay in the
 //   admin's lead history (without the listing).
 
-export type MyBusinessResult = { success: true } | { success: false; error: string };
+export type MyBusinessResult =
+  | { success: true }
+  | { success: false; error: string; fieldErrors?: Record<string, string> };
 
 const MAX_PHOTOS = 30;
+
+const EDIT_FIELDS = [
+  "title", "categoryId", "cityId", "address", "price", "reasonForSale", "description", "partnerType",
+  "contactName", "contactEmail", "contactPhone", "businessAgeYears", "employeeCount", "revenueRange",
+  "annualRevenue", "ownerMonthlyProfit", "monthlyRent", "otherMonthlyCosts", "trend", "financialsVisibility",
+] as const;
 
 /** The listing, if the signed-in user owns it (or is an admin). */
 async function findOwnListing(businessId: string) {
@@ -33,19 +41,17 @@ async function findOwnListing(businessId: string) {
     select: { id: true, sellerId: true, status: true },
   });
   if (!business) return null;
-  if (business.sellerId !== session.user.id && session.user.role !== "ADMIN") return null;
-  return business;
+  const isAdmin = session.user.role === "ADMIN";
+  if (business.sellerId !== session.user.id && !isAdmin) return null;
+  return { ...business, isAdmin };
 }
 
 function refreshListingPages(businessId: string) {
   revalidatePath(`/businesses/${businessId}`);
   revalidatePath("/my-businesses");
-  // The home page is prerendered: its recent / featured / sold lists may show it
+  // Search results and the prerendered home page (recent / featured / sold lists) may show it
+  revalidatePath("/businesses");
   revalidatePath("/");
-}
-
-function stringOrUndefined(value: FormDataEntryValue | null): string | undefined {
-  return typeof value === "string" && value.trim() !== "" ? value.trim() : undefined;
 }
 
 /** A photo in the edited order: one the listing already has or just uploaded to Blob, or a file in this request. */
@@ -71,6 +77,8 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
       contactName: true,
       contactEmail: true,
       contactPhone: true,
+      isFeatured: true,
+      soldAt: true,
       category: { select: { name: true } },
       city: { select: { name: true } },
       images: { select: { url: true }, orderBy: { order: "asc" } },
@@ -81,32 +89,33 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
   });
 
   // The listing type can't change (it decides which details the listing has)
-  const parsed = businessSchema.safeParse({
-    type: current.type,
-    categoryId: formData.get("categoryId"),
-    title: formData.get("title"),
-    cityId: formData.get("cityId"),
-    address: formData.get("address") || undefined,
-    reasonForSale: current.type === "RENT" ? undefined : formData.get("reasonForSale") || undefined,
-    price: formData.get("price"),
-    description: formData.get("description"),
-    partnerType: formData.get("partnerType") || undefined,
-    contactName: String(formData.get("contactName") ?? ""),
-    contactEmail: String(formData.get("contactEmail") ?? ""),
-    contactPhone: String(formData.get("contactPhone") ?? ""),
-    useCustomContact: false,
-    businessAgeYears: stringOrUndefined(formData.get("businessAgeYears")),
-    employeeCount: stringOrUndefined(formData.get("employeeCount")),
-    revenueRange: formData.get("revenueRange") || undefined,
-    annualRevenue: stringOrUndefined(formData.get("annualRevenue")),
-    ownerMonthlyProfit: stringOrUndefined(formData.get("ownerMonthlyProfit")),
-    monthlyRent: stringOrUndefined(formData.get("monthlyRent")),
-    otherMonthlyCosts: stringOrUndefined(formData.get("otherMonthlyCosts")),
-    trend: stringOrUndefined(formData.get("trend")),
-    financialsVisibility: stringOrUndefined(formData.get("financialsVisibility")),
-  });
-  if (!parsed.success) return { success: false, error: parsed.error.issues[0]?.message ?? "נתונים לא תקינים" };
+  const fields: Record<string, string> = {};
+  for (const key of EDIT_FIELDS) {
+    const value = formData.get(key);
+    if (typeof value === "string") fields[key] = value;
+  }
+  const parsed = parseListingEdit(current.type, fields);
+  if (!parsed.success) return parsed;
   const data = parsed.data;
+
+  // ---- Status and "featured": admins only. A seller's request can't set them, whatever it sends.
+  let admin: AdminListingInput | null = null;
+  if (own.isAdmin && formData.has("status")) {
+    const adminParsed = adminListingSchema.safeParse({
+      status: formData.get("status"),
+      isFeatured: formData.get("isFeatured") === "true",
+    });
+    if (!adminParsed.success) return { success: false, error: "סטטוס לא תקין", fieldErrors: { status: "סטטוס לא תקין" } };
+    admin = adminParsed.data;
+    // A listing awaiting approval is approved with the buttons on its page, which also
+    // handle the verified badge and notify the seller and saved searches
+    if (current.status === "PENDING" && admin.status !== "PENDING") {
+      return { success: false, error: "מודעה שממתינה לאישור מאשרים או דוחים בכפתורים בראש העמוד", fieldErrors: { status: "יש לאשר או לדחות בכפתורים בראש העמוד" } };
+    }
+    if (current.status !== "PENDING" && admin.status === "PENDING") {
+      return { success: false, error: "סטטוס לא תקין", fieldErrors: { status: "סטטוס לא תקין" } };
+    }
+  }
 
   // ---- Photos, in their new order (the first is the main photo)
   let entries: PhotoEntry[];
@@ -162,8 +171,17 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
     businessAgeYears: data.businessAgeYears ?? null,
     employeeCount: data.employeeCount ?? null,
   };
-  const resubmitted = current.status === "REJECTED";
+  // A rejected listing its seller fixed goes back to the admin; an admin sets the status directly
+  const resubmitted = current.status === "REJECTED" && !own.isAdmin;
+  const adminData = admin
+    ? {
+        status: admin.status,
+        isFeatured: admin.isFeatured,
+        soldAt: admin.status === "SOLD" ? (current.soldAt ?? new Date()) : null,
+      }
+    : {};
 
+  // One update with nested writes, so the listing, its photos and financials are saved together or not at all
   const updated = await prisma.business.update({
     where: { id: businessId },
     data: {
@@ -179,8 +197,8 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
       contactEmail: data.contactEmail,
       contactPhone: data.contactPhone,
       useCustomContact,
-      // A rejected listing that was fixed goes back to the admin
       ...(resubmitted ? { status: "PENDING" as const } : {}),
+      ...adminData,
       images: { deleteMany: {}, create: galleryUrls.map((url, order) => ({ url, order })) },
       ...(isRent ? {} : { financials: { upsert: { create: financials, update: financials } } }),
       ...(current.type === "PARTNERSHIP" && data.partnerType
@@ -193,8 +211,8 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
   // Photos taken out of the listing: their files go too (after the database, so nothing is lost if it failed)
   await deleteImages(currentUrls.filter((url) => !photoUrls.includes(url)));
 
-  // ---- Tell the admin what changed on a listing the public can see, or one sent back for approval
-  if (current.status === "PUBLISHED" || current.status === "SOLD" || resubmitted) {
+  // ---- Tell the admin what a seller changed on a listing the public can see, or one sent back for approval
+  if (!own.isAdmin && (current.status === "PUBLISHED" || current.status === "SOLD" || resubmitted)) {
     const old = current.financials;
     const amount = (n: number | null | undefined) => (n == null ? "" : `${formatNumber(n)} ₪`);
     const text = (s: string | null | undefined) => (s ?? "").trim();

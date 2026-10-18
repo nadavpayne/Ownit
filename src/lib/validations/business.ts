@@ -104,6 +104,73 @@ export const businessSchema = z
 
 export type BusinessInput = z.infer<typeof businessSchema>;
 
+export type ListingType = BusinessInput["type"];
+
+export type ListingEditResult =
+  | { success: true; data: BusinessInput }
+  | { success: false; error: string; fieldErrors: Record<string, string> };
+
+/**
+ * Validates the edit form's fields (all strings, as in the form state and the
+ * FormData). The browser runs it before saving and the server runs it again on
+ * what arrives, so both show the same Hebrew messages, keyed by field name.
+ * The listing type can't be edited; it decides which fields apply.
+ */
+export function parseListingEdit(type: ListingType, fields: Record<string, string | undefined>): ListingEditResult {
+  const raw = (key: string) => fields[key] ?? "";
+  const optional = (key: string) => {
+    const value = fields[key]?.trim();
+    return value ? value : undefined;
+  };
+  const result = businessSchema.safeParse({
+    type,
+    categoryId: raw("categoryId"),
+    title: raw("title"),
+    cityId: raw("cityId"),
+    address: optional("address"),
+    reasonForSale: type === "RENT" ? undefined : optional("reasonForSale"),
+    price: raw("price"),
+    description: raw("description"),
+    partnerType: type === "PARTNERSHIP" ? optional("partnerType") : undefined,
+    contactName: raw("contactName"),
+    contactEmail: raw("contactEmail"),
+    contactPhone: raw("contactPhone"),
+    useCustomContact: false,
+    businessAgeYears: optional("businessAgeYears"),
+    employeeCount: optional("employeeCount"),
+    revenueRange: optional("revenueRange"),
+    annualRevenue: optional("annualRevenue"),
+    ownerMonthlyProfit: optional("ownerMonthlyProfit"),
+    monthlyRent: optional("monthlyRent"),
+    otherMonthlyCosts: optional("otherMonthlyCosts"),
+    trend: optional("trend"),
+    financialsVisibility: optional("financialsVisibility"),
+  });
+  if (result.success) return { success: true, data: result.data };
+
+  const fieldErrors: Record<string, string> = {};
+  for (const issue of result.error.issues) {
+    const key = String(issue.path[0] ?? "");
+    if (key && !fieldErrors[key]) fieldErrors[key] = issue.message;
+  }
+  return { success: false, error: result.error.issues[0]?.message ?? "נתונים לא תקינים", fieldErrors };
+}
+
+/** Admin-only part of the edit form ("סטטוס ופרסום"). */
+export const adminListingSchema = z.object({
+  status: z.enum(["PENDING", "PUBLISHED", "REJECTED", "SOLD"], { error: "סטטוס לא תקין" }),
+  isFeatured: z.boolean(),
+});
+
+export type AdminListingInput = z.infer<typeof adminListingSchema>;
+
+/** Status names as the admin sees them when changing a listing that already went through approval. */
+export const ADMIN_STATUS_OPTIONS = [
+  { value: "PUBLISHED", label: "פעיל (מפורסם באתר)" },
+  { value: "SOLD", label: "נמכר" },
+  { value: "REJECTED", label: "הוסר מהאתר" },
+] as const;
+
 export const BUSINESS_TYPE_LABELS: Record<string, string> = {
   SALE: "עסק למכירה",
   PARTNERSHIP: "שותפות",

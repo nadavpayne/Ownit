@@ -12,11 +12,15 @@ const IMAGE_EXTENSIONS: Record<string, string> = {
   "image/avif": ".avif",
 };
 
-export async function uploadListingPhoto(file: File): Promise<string> {
+/** Photo types the upload route accepts, for checking files before they're sent. */
+export const ACCEPTED_IMAGE_TYPES = Object.keys(IMAGE_EXTENSIONS);
+
+export async function uploadListingPhoto(file: File, onProgress?: (percentage: number) => void): Promise<string> {
   const extension = IMAGE_EXTENSIONS[file.type] ?? ".jpg";
   const blob = await upload(`listings/${crypto.randomUUID()}${extension}`, file, {
     access: "public",
     handleUploadUrl: "/api/uploads/images",
+    onUploadProgress: onProgress ? ({ percentage }) => onProgress(percentage) : undefined,
   });
   return blob.url;
 }

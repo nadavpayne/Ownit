@@ -16,6 +16,8 @@ import { FavoriteButton } from "@/components/business/FavoriteButton";
 import { InquiryForm } from "@/components/business/InquiryForm";
 import { ModerationActions } from "@/components/business/ModerationActions";
 import { RemoveListingButton } from "@/components/admin/RemoveListingButton";
+import { AdminListingTools } from "@/components/admin/AdminListingTools";
+import { OpenListingEditorButton } from "@/components/admin/AdminListingEditor";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import {
   BUSINESS_TYPE_LABELS,
@@ -24,11 +26,17 @@ import {
 
 export default async function BusinessDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ view?: string }>;
 }) {
   const { id } = await params;
-  const session = await auth();
+  const { view } = await searchParams;
+  const signedIn = await auth();
+  // "צפה כמשתמש": an admin sees the page as a signed-out visitor would
+  const asVisitor = signedIn?.user?.role === "ADMIN" && view === "visitor";
+  const session = asVisitor ? null : signedIn;
 
   const business = await getBusinessById(id);
   if (!business) notFound();
@@ -36,7 +44,7 @@ export default async function BusinessDetailPage({
   const isOwnerOrAdmin =
     session?.user?.id === business.sellerId || session?.user?.role === "ADMIN";
 
-  if ((business.status === "PENDING" || business.status === "REJECTED") && !isOwnerOrAdmin) {
+  if ((business.status === "PENDING" || business.status === "REJECTED") && !isOwnerOrAdmin && !asVisitor) {
     notFound();
   }
 
@@ -93,6 +101,18 @@ export default async function BusinessDetailPage({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
+      {isAdmin && <AdminListingTools businessId={business.id} />}
+      {asVisitor && (
+        <div className="fixed bottom-4 right-4 z-40 flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-3 rounded-2xl bg-slate-900 px-4 py-3 text-sm text-white shadow-lg">
+          <span>
+            תצוגה כמשתמש
+            {business.status !== "PUBLISHED" && business.status !== "SOLD" && " · המודעה לא מוצגת לציבור כרגע"}
+          </span>
+          <Link href={`/businesses/${business.id}`} className="font-semibold text-brand-200 underline hover:text-white">
+            חזרה לתצוגת מנהל
+          </Link>
+        </div>
+      )}
       {isOwner && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3">
           <p className="text-sm font-medium text-slate-700">זו המודעה שלך</p>
@@ -118,14 +138,9 @@ export default async function BusinessDetailPage({
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
           <p className="text-sm font-medium text-slate-700">ניהול המודעה</p>
           <div className="flex flex-wrap items-center gap-2">
-            {!isOwner && (
-              <Link
-                href={`/my-businesses/${business.id}/edit`}
-                className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
-              >
-                עריכה
-              </Link>
-            )}
+            <OpenListingEditorButton className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50">
+              עריכה
+            </OpenListingEditorButton>
             <RemoveListingButton businessId={business.id} />
           </div>
         </div>
