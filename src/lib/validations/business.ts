@@ -57,7 +57,7 @@ const optionalCount = z
 
 export const businessSchema = z
   .object({
-    type: z.enum(["SALE", "PARTNERSHIP", "FRANCHISE"]),
+    type: z.enum(["SALE", "PARTNERSHIP", "FRANCHISE", "RENT"]),
     categoryId: z.string().min(1, "יש לבחור קטגוריה"),
     title: publicText(3, 120, "יש להזין כותרת לעסק", "הכותרת ארוכה מדי (עד 120 תווים)"),
     cityId: z.string().min(1, "יש לבחור עיר"),
@@ -80,10 +80,12 @@ export const businessSchema = z
     businessAgeYears: optionalCount,
     employeeCount: optionalCount,
 
-    // Financials step — only the revenue range is required
-    revenueRange: z.enum(["UP_TO_500K", "FROM_500K_TO_1M", "FROM_1M_TO_2M", "FROM_2M_TO_4M", "ABOVE_4M"], {
-      error: "יש לבחור טווח מחזור שנתי",
-    }),
+    // Financials step — only the revenue range is required (rentals skip the step)
+    revenueRange: z
+      .enum(["UP_TO_500K", "FROM_500K_TO_1M", "FROM_1M_TO_2M", "FROM_2M_TO_4M", "ABOVE_4M"], {
+        error: "יש לבחור טווח מחזור שנתי",
+      })
+      .optional(),
     annualRevenue: optionalAmount,
     ownerMonthlyProfit: optionalAmount,
     monthlyRent: optionalAmount,
@@ -94,6 +96,10 @@ export const businessSchema = z
   .refine((data) => data.type !== "PARTNERSHIP" || !!data.partnerType, {
     message: "יש לבחור סוג שותף מבוקש",
     path: ["partnerType"],
+  })
+  .refine((data) => data.type === "RENT" || !!data.revenueRange, {
+    message: "יש לבחור טווח מחזור שנתי",
+    path: ["revenueRange"],
   });
 
 export type BusinessInput = z.infer<typeof businessSchema>;
@@ -102,6 +108,7 @@ export const BUSINESS_TYPE_LABELS: Record<string, string> = {
   SALE: "עסק למכירה",
   PARTNERSHIP: "שותפות",
   FRANCHISE: "זכיינות",
+  RENT: "עסק / שטח להשכרה",
 };
 
 export const PARTNER_TYPE_LABELS: Record<string, string> = {

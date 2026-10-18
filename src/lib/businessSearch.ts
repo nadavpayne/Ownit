@@ -20,7 +20,7 @@ export const SORT_OPTIONS = [
 
 export type SortValue = (typeof SORT_OPTIONS)[number]["value"];
 
-const BUSINESS_TYPES = ["SALE", "PARTNERSHIP", "FRANCHISE"] as const;
+const BUSINESS_TYPES = ["SALE", "PARTNERSHIP", "FRANCHISE", "RENT"] as const;
 type BusinessTypeValue = (typeof BUSINESS_TYPES)[number];
 
 /** Every part of a search. An empty string means "not set". */

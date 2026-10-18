@@ -45,7 +45,7 @@ export async function createBusiness(
     useCustomContact: formData.get("useCustomContact") === "true",
     businessAgeYears: stringOrUndefined(formData.get("businessAgeYears")),
     employeeCount: stringOrUndefined(formData.get("employeeCount")),
-    revenueRange: formData.get("revenueRange"),
+    revenueRange: formData.get("revenueRange") || undefined,
     annualRevenue: stringOrUndefined(formData.get("annualRevenue")),
     ownerMonthlyProfit: stringOrUndefined(formData.get("ownerMonthlyProfit")),
     monthlyRent: stringOrUndefined(formData.get("monthlyRent")),
@@ -145,8 +145,9 @@ export async function createBusiness(
         data.type === "PARTNERSHIP" && data.partnerType
           ? { create: { partnerType: data.partnerType } }
           : undefined,
-      // The revenue range is required, so every new listing gets a financials row
-      financials: {
+      // The revenue range is required, so every new listing gets a financials row,
+      // except rentals, which skip the financials step
+      financials: data.type === "RENT" ? undefined : {
         create: {
           revenueRange: data.revenueRange,
           annualRevenue: data.annualRevenue,

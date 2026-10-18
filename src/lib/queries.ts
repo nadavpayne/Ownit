@@ -66,7 +66,7 @@ export type BusinessSearchFilters = {
   cityId?: string;
   categoryId?: string;
   groupId?: string;
-  type?: "SALE" | "PARTNERSHIP" | "FRANCHISE";
+  type?: "SALE" | "PARTNERSHIP" | "FRANCHISE" | "RENT";
   minPrice?: number;
   maxPrice?: number;
   minProfit?: number;

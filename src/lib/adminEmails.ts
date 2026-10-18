@@ -6,6 +6,7 @@ const TYPE_LABELS: Record<string, string> = {
   SALE: "עסק למכירה",
   PARTNERSHIP: "שותפות",
   FRANCHISE: "זכיינות",
+  RENT: "עסק / שטח להשכרה",
 };
 
 /** To the Ownit admin, when someone submits a listing that's waiting for approval. */

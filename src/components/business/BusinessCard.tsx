@@ -107,7 +107,10 @@ export function BusinessCard({ business, rowOnMobile = false }: { business: Busi
         <h3 className={`line-clamp-2 font-bold text-slate-900 ${rowOnMobile ? "text-sm leading-snug sm:text-base" : "text-base"}`}>{business.title}</h3>
         <p className={`text-slate-500 ${rowOnMobile ? "text-xs sm:text-sm" : "text-sm"}`}>{business.city.name}</p>
         <div className="mt-auto">
-          <p className={`font-extrabold text-brand-700 ${rowOnMobile ? "text-base sm:text-lg" : "text-lg"}`}>{formatPrice(business.price)}</p>
+          <p className={`font-extrabold text-brand-700 ${rowOnMobile ? "text-base sm:text-lg" : "text-lg"}`}>
+            {formatPrice(business.price)}
+            {business.type === "RENT" && <span className="text-sm font-semibold"> לחודש</span>}
+          </p>
           {revenue && (
             <p className={`mt-0.5 text-slate-500 ${rowOnMobile ? "text-xs sm:text-sm" : "text-sm"}`}>
               מחזור שנתי: <span className="font-semibold text-slate-700">{revenue}</span>

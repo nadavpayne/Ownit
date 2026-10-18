@@ -156,7 +156,7 @@ export default async function BusinessDetailPage({
 
         {/* Not sticky: with the inquiry form it's taller than the screen */}
         <aside className="h-fit rounded-2xl border border-slate-200 p-6">
-          <p className="text-sm text-slate-500">מחיר</p>
+          <p className="text-sm text-slate-500">{business.type === "RENT" ? "שכירות חודשית" : "מחיר"}</p>
           <p className="mt-1 text-3xl font-extrabold text-brand-700">
             {formatPrice(Number(business.price))}
           </p>

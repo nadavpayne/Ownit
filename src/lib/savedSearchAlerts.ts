@@ -21,7 +21,7 @@ export async function notifyMatchingSavedSearches(business: PublishedBusiness) {
         { OR: [{ cityId: null }, { cityId: business.cityId }] },
         { OR: [{ categoryId: null }, { categoryId: business.categoryId }] },
         { OR: [{ groupId: null }, { groupId: business.category.groupId }] },
-        { OR: [{ type: null }, { type: business.type as "SALE" | "PARTNERSHIP" | "FRANCHISE" }] },
+        { OR: [{ type: null }, { type: business.type as "SALE" | "PARTNERSHIP" | "FRANCHISE" | "RENT" }] },
         { OR: [{ minPrice: null }, { minPrice: { lte: price } }] },
         { OR: [{ maxPrice: null }, { maxPrice: { gte: price } }] },
       ],

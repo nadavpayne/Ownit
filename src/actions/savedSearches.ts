@@ -25,7 +25,7 @@ export async function saveSearch(formData: FormData): Promise<ActionResult> {
       cityId,
       categoryId,
       groupId,
-      type: type as "SALE" | "PARTNERSHIP" | "FRANCHISE" | undefined,
+      type: type as "SALE" | "PARTNERSHIP" | "FRANCHISE" | "RENT" | undefined,
       minPrice,
       maxPrice,
     },

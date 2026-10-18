@@ -44,7 +44,7 @@ type CategoryGroup = { id: string; slug: string; name: string; categories: { id:
 type City = { id: string; name: string };
 
 type WizardState = {
-  type: "SALE" | "PARTNERSHIP" | "FRANCHISE" | "";
+  type: "SALE" | "PARTNERSHIP" | "FRANCHISE" | "RENT" | "";
   categoryId: string;
   title: string;
   cityId: string;
@@ -164,14 +164,18 @@ const BASE_STEPS = [
   "financials",
 ] as const;
 
-function stepsFor(type: WizardState["type"]) {
-  return type === "PARTNERSHIP" ? [...BASE_STEPS, "partner" as const] : BASE_STEPS;
+function stepsFor(type: WizardState["type"]): readonly (typeof BASE_STEPS[number] | "partner")[] {
+  if (type === "PARTNERSHIP") return [...BASE_STEPS, "partner" as const];
+  // A rental has no reason for sale and no business financials to report
+  if (type === "RENT") return BASE_STEPS.filter((step) => step !== "reason" && step !== "financials");
+  return BASE_STEPS;
 }
 
 const TYPE_OPTIONS = [
   { value: "SALE", title: "עסק למכירה", desc: "אני מוכר/ת עסק קיים" },
   { value: "PARTNERSHIP", title: "שותפות", desc: "אני מחפש/ת שותף לעסק" },
   { value: "FRANCHISE", title: "זכיינות", desc: "אני מציע/ה זכיינות" },
+  { value: "RENT", title: "עסק / שטח להשכרה", desc: "אני משכיר/ה עסק או שטח" },
 ] as const;
 
 const PARTNER_TYPE_OPTIONS = [
@@ -637,13 +641,13 @@ export function AddBusinessWizard({
         )}
 
         {stepId === "price" && (
-          <StepShell title="מה מחיר המכירה?">
+          <StepShell title={state.type === "RENT" ? "מה מחיר השכירות החודשי?" : "מה מחיר המכירה?"}>
             <div className="relative">
               <Input
                 id="price"
                 type="text"
                 inputMode="numeric"
-                aria-label="מחיר המכירה"
+                aria-label={state.type === "RENT" ? "מחיר השכירות החודשי" : "מחיר המכירה"}
                 value={state.price ? formatNumber(state.price) : ""}
                 onChange={(e) => update("price", digitsWithCommasKeepingCaret(e.target))}
                 placeholder="0"
@@ -651,20 +655,23 @@ export function AddBusinessWizard({
               />
               <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-500">₪</span>
             </div>
-            <button
-              type="button"
-              onClick={() => setCalculatorOpen(true)}
-              aria-haspopup="dialog"
-              className="mt-3 flex w-full items-center gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-start transition-colors hover:border-brand-500"
-            >
-              <span className="text-brand-700">
-                <CalculatorIcon />
-              </span>
-              <span>
-                <span className="block text-sm text-slate-600">לא בטוחים כמה לבקש?</span>
-                <span className="block font-semibold text-brand-700">חשבו את שווי העסק במחשבון</span>
-              </span>
-            </button>
+            {/* The calculator values a business for sale, not a monthly rent */}
+            {state.type !== "RENT" && (
+              <button
+                type="button"
+                onClick={() => setCalculatorOpen(true)}
+                aria-haspopup="dialog"
+                className="mt-3 flex w-full items-center gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 text-start transition-colors hover:border-brand-500"
+              >
+                <span className="text-brand-700">
+                  <CalculatorIcon />
+                </span>
+                <span>
+                  <span className="block text-sm text-slate-600">לא בטוחים כמה לבקש?</span>
+                  <span className="block font-semibold text-brand-700">חשבו את שווי העסק במחשבון</span>
+                </span>
+              </button>
+            )}
             {calculatorOpen && (
               <CalculatorDialog
                 groups={categoryGroups.map((g) => ({ id: g.id, slug: g.slug, name: g.name }))}
