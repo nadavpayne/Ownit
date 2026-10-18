@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { deleteImages } from "@/lib/storage";
 import { deleteVerificationDocuments } from "@/lib/privateStorage";
@@ -38,6 +39,9 @@ export async function deleteUserAndData(userId: string): Promise<boolean> {
     // Favorites, saved searches and email / password tokens cascade
     prisma.user.delete({ where: { id: userId } }),
   ]);
+
+  // The prerendered home page may be listing some of them
+  if (user.businesses.length > 0) revalidatePath("/");
 
   // Files last: if the database step failed, nothing has been lost
   await Promise.all([deleteImages(imageUrls), deleteVerificationDocuments(documentKeys)]);

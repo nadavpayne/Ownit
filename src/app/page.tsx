@@ -14,6 +14,11 @@ import {
   getRecentlySoldBusinesses,
 } from "@/lib/queries";
 
+// Prerendered, and rebuilt when an admin approves or rejects a listing (moderation.ts)
+// or a user's listings are deleted. This is the backstop for changes made outside the
+// app (scripts, the database): they show up within 5 minutes.
+export const revalidate = 300;
+
 export default async function HomePage() {
   const [categoryGroups, cities, featured, recent, sold] = await Promise.all([
     getCategoryGroups(),

@@ -51,5 +51,7 @@ export async function moderateBusiness(
   }
 
   revalidatePath(`/businesses/${businessId}`);
+  // The home page is prerendered: rebuild its "עסקים שנוספו לאחרונה" / featured lists
+  revalidatePath("/");
   return { success: true };
 }
