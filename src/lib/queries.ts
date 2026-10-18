@@ -251,6 +251,7 @@ export async function getBusinessById(id: string) {
       description: true,
       mainImageUrl: true,
       verificationStatus: true,
+      isFeatured: true,
       sellerId: true,
       categoryId: true,
       category: { select: { name: true } },

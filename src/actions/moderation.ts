@@ -100,3 +100,24 @@ export async function setVerificationBadge(businessId: string, verified: boolean
   revalidatePath("/");
   return { success: true };
 }
+
+/** Adds a published listing to "עסקים נבחרים" on the home page, or takes it out. */
+export async function setFeatured(businessId: string, featured: boolean): Promise<ActionResult> {
+  const session = await auth();
+  if (session?.user?.role !== "ADMIN") {
+    return { success: false, error: "פעולה זו מיועדת למנהלים בלבד" };
+  }
+
+  const business = await prisma.business.findUnique({ where: { id: businessId }, select: { status: true } });
+  if (!business) return { success: false, error: "העסק לא נמצא" };
+  // The home page only features live listings
+  if (featured && business.status !== "PUBLISHED") {
+    return { success: false, error: "רק עסק שמפורסם באתר יכול להיות עסק נבחר" };
+  }
+
+  await prisma.business.update({ where: { id: businessId }, data: { isFeatured: featured } });
+
+  revalidatePath(`/businesses/${businessId}`);
+  revalidatePath("/");
+  return { success: true };
+}

@@ -16,6 +16,7 @@ import { FavoriteButton } from "@/components/business/FavoriteButton";
 import { InquiryForm } from "@/components/business/InquiryForm";
 import { ModerationActions } from "@/components/business/ModerationActions";
 import { RemoveListingButton } from "@/components/admin/RemoveListingButton";
+import { FeaturedToggleButton } from "@/components/admin/FeaturedToggleButton";
 import { AdminListingTools } from "@/components/admin/AdminListingTools";
 import { OpenListingEditorButton } from "@/components/admin/AdminListingEditor";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
@@ -141,6 +142,10 @@ export default async function BusinessDetailPage({
             <OpenListingEditorButton className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50">
               עריכה
             </OpenListingEditorButton>
+            {/* "עסקים נבחרים" on the home page shows live listings only */}
+            {business.status === "PUBLISHED" && (
+              <FeaturedToggleButton businessId={business.id} isFeatured={business.isFeatured} />
+            )}
             <RemoveListingButton businessId={business.id} />
           </div>
         </div>
