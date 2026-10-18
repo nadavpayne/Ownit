@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getCategoryGroups, getCities } from "@/lib/queries";
 import { getComparablesByGroup } from "@/lib/valuationQueries";
 import { ValuationCalculator } from "@/components/calculator/ValuationCalculator";
+import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
 
 export const metadata: Metadata = {
   title: "מחשבון שווי עסק | Ownit",
@@ -19,11 +20,15 @@ export default async function CalculatorPage() {
 
   return (
     <div>
-      <div className="border-b border-slate-200 bg-white py-8 text-center">
-        <h1 className="mx-auto max-w-2xl px-4 text-2xl font-extrabold text-slate-900 md:text-3xl">
-          כמה שווה העסק שלך?
-        </h1>
-        <p className="mt-2 px-4 text-slate-500">הערכת שווי מהירה וחינמית — לפי תחום, עיר, מחזור ורווח</p>
+      {/* Same photo header as the home page and /businesses */}
+      <div className="relative overflow-hidden py-8 text-center text-white md:py-10">
+        <HeroBackground imageClassName="object-cover object-[center_62%]" />
+        <div className="relative">
+          <h1 className={`mx-auto max-w-2xl px-4 text-2xl font-extrabold md:text-4xl ${HERO_TITLE_SHADOW}`}>
+            כמה שווה העסק שלך?
+          </h1>
+          <p className={`mt-2 px-4 text-white/90 ${HERO_TITLE_SHADOW}`}>הערכת שווי מהירה וחינמית — לפי תחום, עיר, מחזור ורווח</p>
+        </div>
       </div>
       <ValuationCalculator
         groups={groups.map((g) => ({ id: g.id, slug: g.slug, name: g.name }))}
