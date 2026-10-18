@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -14,6 +15,7 @@ import { VerificationBadgeControl } from "@/components/admin/VerificationBadgeCo
 import { FavoriteButton } from "@/components/business/FavoriteButton";
 import { InquiryForm } from "@/components/business/InquiryForm";
 import { ModerationActions } from "@/components/business/ModerationActions";
+import { RemoveListingButton } from "@/components/admin/RemoveListingButton";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import {
   BUSINESS_TYPE_LABELS,
@@ -87,8 +89,62 @@ export default async function BusinessDetailPage({
     }
   }
 
+  const isOwner = session?.user?.id === business.sellerId;
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
+      {isOwner && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3">
+          <p className="text-sm font-medium text-slate-700">זו המודעה שלך</p>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href={`/my-businesses/${business.id}/edit`}
+              className="inline-flex items-center justify-center rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+            >
+              עריכת המודעה
+            </Link>
+            <Link
+              href="/my-businesses"
+              className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+            >
+              העסקים שלי
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {/* Admin, on a listing the public can see: fix it or take it off the site */}
+      {isAdmin && (business.status === "PUBLISHED" || business.status === "SOLD") && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+          <p className="text-sm font-medium text-slate-700">ניהול המודעה</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {!isOwner && (
+              <Link
+                href={`/my-businesses/${business.id}/edit`}
+                className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                עריכה
+              </Link>
+            )}
+            <RemoveListingButton businessId={business.id} />
+          </div>
+        </div>
+      )}
+
+      {business.status === "REJECTED" && isOwnerOrAdmin && (
+        <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+          <p>
+            המודעה לא אושרה ואינה מוצגת באתר.
+            {isOwner && " אפשר לערוך אותה, והיא תישלח שוב לאישור."}
+          </p>
+          {isAdmin && (
+            <div className="mt-3">
+              <ModerationActions businessId={business.id} hasDocuments={verificationDocuments.length > 0} />
+            </div>
+          )}
+        </div>
+      )}
+
       {business.status === "PENDING" && isOwnerOrAdmin && (
         <div className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-700">
           <p>העסק ממתין לאישור אדמין ואינו מוצג עדיין באתר לציבור.</p>

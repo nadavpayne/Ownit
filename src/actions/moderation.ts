@@ -39,6 +39,8 @@ export async function moderateBusiness(
     where: { id: businessId },
     data: {
       status: decision === "approve" ? "PUBLISHED" : "REJECTED",
+      // Rejecting can take a live or sold listing off the site; approved again, it's a live one
+      soldAt: null,
       ...(decision === "approve" && hasDocuments ? { verificationStatus: verified ? "VERIFIED" : "REJECTED" } : {}),
     },
     select: {
