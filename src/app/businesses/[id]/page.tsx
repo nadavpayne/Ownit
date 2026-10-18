@@ -249,7 +249,7 @@ export default async function BusinessDetailPage({
         <aside className="h-fit rounded-2xl border border-slate-200 p-6">
           <p className="text-sm text-slate-500">{business.type === "RENT" ? "שכירות חודשית" : "מחיר"}</p>
           <p className="mt-1 text-3xl font-extrabold text-brand-700">
-            {formatPrice(Number(business.price))}
+            {formatPrice(business.price)}
           </p>
 
           <div className="mt-4">
@@ -265,7 +265,7 @@ export default async function BusinessDetailPage({
                 similar={similar.map((b) => ({
                   id: b.id,
                   title: b.title,
-                  price: b.price.toString(),
+                  price: b.price?.toString() ?? null,
                   mainImageUrl: b.mainImageUrl,
                   city: { name: b.city.name },
                 }))}

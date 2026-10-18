@@ -1,5 +1,5 @@
 import { escapeHtml } from "@/lib/html";
-import { formatPhone, formatPrice } from "@/lib/format";
+import { formatPhone, formatPrice, type ListingPrice } from "@/lib/format";
 import { button, layout, row, siteUrl, table } from "@/lib/leadEmails";
 
 const TYPE_LABELS: Record<string, string> = {
@@ -51,7 +51,7 @@ export function adminNewListingEmail(listing: {
   id: string;
   title: string;
   type: string;
-  price: { toString(): string };
+  price: ListingPrice;
   category: { name: string };
   city: { name: string };
   seller: { fullName: string; email: string; phone: string | null };

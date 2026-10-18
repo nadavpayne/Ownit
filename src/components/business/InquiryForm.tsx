@@ -15,7 +15,7 @@ import { appendTrafficSource } from "@/lib/trafficSource";
 export type SimilarListing = {
   id: string;
   title: string;
-  price: string;
+  price: string | null;
   mainImageUrl: string | null;
   city: { name: string };
 };

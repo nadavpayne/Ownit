@@ -40,7 +40,8 @@ export async function getListingForEdit(id: string) {
     categoryId: business.categoryId,
     cityId: business.cityId,
     address: business.address ?? "",
-    price: business.price.toFixed(0),
+    price: business.price == null ? "" : business.price.toFixed(0),
+    priceHidden: business.price == null ? "true" : "",
     reasonForSale: business.reasonForSale ?? "",
     description: business.description,
     // Listings from before contact details were stored fall back to the account's

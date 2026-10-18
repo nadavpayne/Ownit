@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import type { ListingPrice } from "@/lib/format";
 import type { Prisma } from "@/generated/prisma/client";
 import { getRegionCities, type RegionValue } from "@/lib/regions";
 
@@ -17,6 +18,11 @@ const CARD_SELECT = {
   // Turnover is only ever shown publicly as a range
   financials: { select: { revenueRange: true } },
 } as const;
+
+/** How far a listing's price is from `target`; listings without a price come last */
+function priceDistance(price: ListingPrice, target: number) {
+  return price == null ? Infinity : Math.abs(Number(price) - target);
+}
 
 export async function getFeaturedBusinesses(limit = 6) {
   const rows = await prisma.business.findMany({
@@ -153,9 +159,9 @@ export async function searchBusinesses(filters: BusinessSearchFilters) {
 
   const orderBy =
     filters.sort === "price_asc"
-      ? { price: "asc" as const }
+      ? { price: { sort: "asc" as const, nulls: "last" as const } }
       : filters.sort === "price_desc"
-        ? { price: "desc" as const }
+        ? { price: { sort: "desc" as const, nulls: "last" as const } }
         : { createdAt: "desc" as const };
 
   const rows = await prisma.business.findMany({
@@ -279,16 +285,18 @@ export function resolveContact(business: {
  * state: same category first (closest price first), then other categories
  * within ±50% of the price.
  */
-export async function getSimilarBusinesses(business: { id: string; categoryId: string; price: { toString(): string } }, limit = 3) {
-  const price = Number(business.price);
-  const byCloseness = <T extends { price: { toString(): string } }>(a: T, b: T) =>
-    Math.abs(Number(a.price) - price) - Math.abs(Number(b.price) - price);
-
+export async function getSimilarBusinesses(business: { id: string; categoryId: string; price: ListingPrice }, limit = 3) {
   const sameCategory = await prisma.business.findMany({
     where: { status: "PUBLISHED", categoryId: business.categoryId, NOT: { id: business.id } },
     select: CARD_SELECT,
+    orderBy: { createdAt: "desc" },
     take: 20,
   });
+  // Without a price there's nothing to be close to: the newest in the category
+  if (business.price == null) return sameCategory.slice(0, limit);
+
+  const price = Number(business.price);
+  const byCloseness = <T extends { price: ListingPrice }>(a: T, b: T) => priceDistance(a.price, price) - priceDistance(b.price, price);
   const picked = sameCategory.sort(byCloseness).slice(0, limit);
   if (picked.length >= limit) return picked;
 

@@ -3,7 +3,14 @@ export function formatNumber(value: number | string): string {
   return new Intl.NumberFormat("he-IL", { maximumFractionDigits: 0 }).format(Number(value));
 }
 
-export function formatPrice(value: number | string | { toString(): string }): string {
+/** A listing's price as stored: null when the seller chose not to disclose it */
+export type ListingPrice = { toString(): string } | null;
+
+/** Shown wherever a listing's price would be, when the seller didn't disclose it */
+export const PRICE_ON_REQUEST = "מחיר לפי פנייה";
+
+export function formatPrice(value: number | string | { toString(): string } | null | undefined): string {
+  if (value == null) return PRICE_ON_REQUEST;
   const num = Number(value);
   return new Intl.NumberFormat("he-IL", {
     style: "currency",

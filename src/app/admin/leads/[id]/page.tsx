@@ -78,7 +78,7 @@ export default async function AdminLeadPage({ params }: { params: Promise<{ id: 
                     }
                   : null
               }
-              suggestable={suggestable.map((l) => ({ id: l.id, title: l.title, price: l.price.toString(), city: l.city.name }))}
+              suggestable={suggestable.map((l) => ({ id: l.id, title: l.title, price: l.price?.toString() ?? null, city: l.city.name }))}
               alreadySuggested={lead.suggestedListingIds}
             />
           </Card>

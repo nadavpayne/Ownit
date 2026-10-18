@@ -9,7 +9,7 @@ import { formatDateTime, formatPrice } from "@/lib/format";
 import { LEAD_STATUS_LABELS, MANUAL_STATUSES, type LeadStatusValue } from "@/lib/leads";
 import { ForwardLeadModal, type ForwardModalProps } from "@/components/admin/ForwardLeadModal";
 
-type SuggestableListing = { id: string; title: string; price: string; city: string };
+type SuggestableListing = { id: string; title: string; price: string | null; city: string };
 
 export function LeadActions({
   leadId,

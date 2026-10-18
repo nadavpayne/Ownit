@@ -104,7 +104,7 @@ export async function createLead(listingId: string, formData: FormData): Promise
       inquirerType: data.inquirerType ?? duplicate.inquirerType,
       message: data.message ?? duplicate.message,
     };
-    const { score, isBroker } = computeLeadScore({ listingPrice: Number(listing.price), ...merged });
+    const { score, isBroker } = computeLeadScore({ listingPrice: listing.price == null ? null : Number(listing.price), ...merged });
     await prisma.lead.update({
       where: { id: duplicate.id },
       data: {
@@ -126,7 +126,7 @@ export async function createLead(listingId: string, formData: FormData): Promise
     return { success: true };
   }
 
-  const { score, isBroker } = computeLeadScore({ listingPrice: Number(listing.price), ...data });
+  const { score, isBroker } = computeLeadScore({ listingPrice: listing.price == null ? null : Number(listing.price), ...data });
   const lead = await prisma.lead.create({
     data: {
       ...source,

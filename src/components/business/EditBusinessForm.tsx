@@ -30,6 +30,8 @@ export type EditValues = {
   cityId: string;
   address: string;
   price: string;
+  /** "true" when the price isn't disclosed ("מחיר לפי פנייה") */
+  priceHidden: "true" | "";
   reasonForSale: string;
   description: string;
   contactName: string;
@@ -313,15 +315,27 @@ export function EditBusinessForm({
 
       <Section title="נתונים כספיים" hint={isRent ? undefined : "רק המחיר וטווח המחזור חובה. כל השאר לא חובה"}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <AmountField
-            id="price"
-            label={isRent ? "שכירות חודשית" : "מחיר מבוקש"}
-            required
-            maxDigits={10}
-            value={values.price}
-            error={errors.price}
-            onChange={(v) => set("price", v)}
-          />
+          <div>
+            <AmountField
+              id="price"
+              label={isRent ? "שכירות חודשית" : "מחיר מבוקש"}
+              required={values.priceHidden !== "true"}
+              disabled={values.priceHidden === "true"}
+              maxDigits={10}
+              value={values.price}
+              error={errors.price}
+              onChange={(v) => set("price", v)}
+            />
+            <label className="mt-2 flex cursor-pointer items-start gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={values.priceHidden === "true"}
+                onChange={(e) => set("priceHidden", e.target.checked ? "true" : "")}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600"
+              />
+              <span>לא ניתן לחשוף את המחיר (במודעה יופיע &quot;מחיר לפי פנייה&quot;)</span>
+            </label>
+          </div>
           {!isRent && (
             <div>
               <Label htmlFor="revenueRange" required>טווח מחזור שנתי</Label>
@@ -741,6 +755,7 @@ function AmountField({
   label,
   help,
   required,
+  disabled,
   error,
   maxDigits = MAX_AMOUNT_DIGITS,
   value,
@@ -750,6 +765,7 @@ function AmountField({
   label: string;
   help?: string;
   required?: boolean;
+  disabled?: boolean;
   error?: string;
   maxDigits?: number;
   value: string;
@@ -767,6 +783,7 @@ function AmountField({
           placeholder="0"
           value={value ? formatNumber(value) : ""}
           onChange={(e) => onChange(digitsWithCommasKeepingCaret(e.target, maxDigits))}
+          disabled={disabled}
           aria-invalid={!!error}
           aria-describedby={help ? `${id}-help` : undefined}
         />

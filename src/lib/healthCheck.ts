@@ -3,7 +3,7 @@ import path from "node:path";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
-import { formatNumber } from "@/lib/format";
+import { formatNumber, PRICE_ON_REQUEST } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, type RevenueRangeValue } from "@/lib/financials";
 import { israelDate, todayInIsrael } from "@/lib/views";
 
@@ -118,14 +118,15 @@ export function checkData(b: CheckedBusiness): HealthIssue[] {
   const add = (severity: HealthSeverity, code: string, message: string) =>
     issues.push({ businessId: b.id, title: b.title, severity, code, message });
   const isLive = b.status === "PUBLISHED";
-  const price = Number(b.price);
+  // null: the seller chose not to disclose the price, which is fine
+  const price = b.price == null ? null : Number(b.price);
 
   if (b.title.trim().length < 3) add("error", "TITLE", "חסרה כותרת לעסק");
   if (b.description.trim().length < 40) add("warning", "DESCRIPTION", "התיאור קצר מאוד (פחות מ-40 תווים)");
   if (PLACEHOLDER_TEXT.test(`${b.title} ${b.description}`)) add("warning", "PLACEHOLDER", "בכותרת או בתיאור יש טקסט זמני (lorem / TODO)");
 
-  if (!(price > 0)) add("error", "PRICE", "המחיר חסר או אפס");
-  else if (price > 100_000_000) add("warning", "PRICE", `מחיר חריג: ${formatNumber(price)} ₪`);
+  if (price != null && !(price > 0)) add("error", "PRICE", "המחיר אפס או שלילי");
+  else if (price != null && price > 100_000_000) add("warning", "PRICE", `מחיר חריג: ${formatNumber(price)} ₪`);
 
   if (isLive && !b.mainImageUrl) add("error", "MAIN_IMAGE", "אין תמונה ראשית — הכרטיס יוצג בלי תמונה");
   if (b.status === "SOLD" && !b.soldAt) add("warning", "SOLD_DATE", "מסומן כנמכר אבל בלי תאריך מכירה");
@@ -221,7 +222,8 @@ async function checkPage(b: CheckedBusiness, baseUrl: string): Promise<{ issues:
 
   const text = visibleText(await res.text());
   if (!text.includes(b.title.trim())) add("error", "PAGE_TITLE", "שם העסק לא מופיע בדף");
-  if (!text.includes(formatNumber(Number(b.price)))) add("error", "PAGE_PRICE", "המחיר לא מופיע בדף");
+  const priceText = b.price == null ? PRICE_ON_REQUEST : formatNumber(Number(b.price));
+  if (!text.includes(priceText)) add("error", "PAGE_PRICE", "המחיר לא מופיע בדף");
   const broken = BROKEN_TEXT.find((re) => re.test(text));
   if (broken) add("error", "PAGE_BROKEN_TEXT", `בדף מופיע טקסט שבור ("${text.match(broken)?.[0]}")`);
   return { issues, loaded: true };

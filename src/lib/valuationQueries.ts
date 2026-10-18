@@ -23,8 +23,9 @@ function median(sorted: number[]): number {
  */
 export async function getComparablesByGroup(): Promise<Record<string, GroupComparables>> {
   const rows = await prisma.business.findMany({
-    // Monthly rents aren't asking prices, so rentals don't count as comparables
-    where: { status: "PUBLISHED", type: { not: "RENT" } },
+    // Monthly rents aren't asking prices, so rentals don't count as comparables;
+    // nor do listings that don't disclose their price
+    where: { status: "PUBLISHED", type: { not: "RENT" }, price: { not: null } },
     select: {
       id: true,
       title: true,

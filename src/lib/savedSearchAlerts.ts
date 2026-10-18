@@ -1,11 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, type ListingPrice } from "@/lib/format";
 
 type PublishedBusiness = {
   id: string;
   title: string;
-  price: { toString(): string };
+  price: ListingPrice;
   cityId: string;
   categoryId: string;
   type: string;
@@ -13,7 +13,15 @@ type PublishedBusiness = {
 };
 
 export async function notifyMatchingSavedSearches(business: PublishedBusiness) {
-  const price = Number(business.price);
+  // A listing without a public price only matches searches with no price range
+  const price = business.price == null ? null : Number(business.price);
+  const priceMatch =
+    price == null
+      ? [{ minPrice: null }, { maxPrice: null }]
+      : [
+          { OR: [{ minPrice: null }, { minPrice: { lte: price } }] },
+          { OR: [{ maxPrice: null }, { maxPrice: { gte: price } }] },
+        ];
 
   const matches = await prisma.savedSearch.findMany({
     where: {
@@ -22,8 +30,7 @@ export async function notifyMatchingSavedSearches(business: PublishedBusiness) {
         { OR: [{ categoryId: null }, { categoryId: business.categoryId }] },
         { OR: [{ groupId: null }, { groupId: business.category.groupId }] },
         { OR: [{ type: null }, { type: business.type as "SALE" | "PARTNERSHIP" | "FRANCHISE" | "RENT" }] },
-        { OR: [{ minPrice: null }, { minPrice: { lte: price } }] },
-        { OR: [{ maxPrice: null }, { maxPrice: { gte: price } }] },
+        ...priceMatch,
       ],
     },
     include: { user: { select: { email: true } } },

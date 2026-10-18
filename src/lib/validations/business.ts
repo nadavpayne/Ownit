@@ -63,7 +63,9 @@ export const businessSchema = z
     cityId: z.string().min(1, "יש לבחור עיר"),
     address: optionalPublicText(200, "הכתובת ארוכה מדי"),
     reasonForSale: optionalPublicText(1000, "סיבת המכירה ארוכה מדי (עד 1,000 תווים)"),
-    price: z.coerce.number().positive("יש להזין מחיר תקין"),
+    // Empty when the seller ticks "לא ניתן לחשוף את המחיר" (priceHidden); the listing then shows "מחיר לפי פנייה"
+    price: z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number().positive("יש להזין מחיר תקין").optional()),
+    priceHidden: z.boolean().default(false),
     description: publicText(10, 10000, "יש להזין תיאור של לפחות 10 תווים", "התיאור ארוך מדי (עד 10,000 תווים)"),
     partnerType: z.enum(["INVESTOR", "ACTIVE", "SILENT"]).optional(),
 
@@ -92,6 +94,10 @@ export const businessSchema = z
     otherMonthlyCosts: optionalAmount,
     trend: z.enum(["GROWING", "STABLE", "DECLINING"]).optional(),
     financialsVisibility: z.enum(["EXACT", "RANGE"]).default("RANGE"),
+  })
+  .refine((data) => data.priceHidden || data.price != null, {
+    message: "יש להזין מחיר, או לסמן שלא ניתן לחשוף אותו",
+    path: ["price"],
   })
   .refine((data) => data.type !== "PARTNERSHIP" || !!data.partnerType, {
     message: "יש לבחור סוג שותף מבוקש",
@@ -130,6 +136,7 @@ export function parseListingEdit(type: ListingType, fields: Record<string, strin
     address: optional("address"),
     reasonForSale: type === "RENT" ? undefined : optional("reasonForSale"),
     price: raw("price"),
+    priceHidden: fields.priceHidden === "true",
     description: raw("description"),
     partnerType: type === "PARTNERSHIP" ? optional("partnerType") : undefined,
     contactName: raw("contactName"),

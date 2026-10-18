@@ -1,12 +1,12 @@
 import { escapeHtml } from "@/lib/html";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, type ListingPrice } from "@/lib/format";
 import { button, layout, row, siteUrl, table } from "@/lib/leadEmails";
 
 /** To the seller, when an admin approves their listing and it goes live. */
 export function sellerListingApprovedEmail(listing: {
   id: string;
   title: string;
-  price: { toString(): string };
+  price: ListingPrice;
   seller: { fullName: string };
 }): { subject: string; html: string } {
   const firstName = listing.seller.fullName.trim().split(/\s+/)[0] ?? "";

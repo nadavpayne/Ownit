@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/Badge";
-import { formatPrice } from "@/lib/format";
+import { formatPrice, type ListingPrice } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, type RevenueRangeValue } from "@/lib/financials";
 import { BUSINESS_TYPE_LABELS } from "@/lib/validations/business";
 import { getImageCredit, isIllustrativeImage } from "@/lib/images";
@@ -11,7 +11,7 @@ import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 export type BusinessCardData = {
   id: string;
   title: string;
-  price: { toString(): string };
+  price: ListingPrice;
   mainImageUrl: string | null;
   status: string;
   type: string;
@@ -109,7 +109,7 @@ export function BusinessCard({ business, rowOnMobile = false }: { business: Busi
         <div className="mt-auto">
           <p className={`font-extrabold text-brand-700 ${rowOnMobile ? "text-base sm:text-lg" : "text-lg"}`}>
             {formatPrice(business.price)}
-            {business.type === "RENT" && <span className="text-sm font-semibold"> לחודש</span>}
+            {business.type === "RENT" && business.price != null && <span className="text-sm font-semibold"> לחודש</span>}
           </p>
           {revenue && (
             <p className={`mt-0.5 text-slate-500 ${rowOnMobile ? "text-xs sm:text-sm" : "text-sm"}`}>

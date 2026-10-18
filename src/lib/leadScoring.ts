@@ -38,7 +38,8 @@ const BUDGET_CEILINGS: { value: BudgetValue; max: number }[] = [
 ];
 
 export type LeadScoreInput = {
-  listingPrice: number;
+  /** null when the listing doesn't disclose its price: the budget can't be judged */
+  listingPrice: number | null;
   budgetRange?: BudgetValue | null;
   financing?: FinancingValue | null;
   timeframe?: TimeframeValue | null;
@@ -46,8 +47,8 @@ export type LeadScoreInput = {
   message?: string | null;
 };
 
-function budgetPoints(budget: BudgetValue | null | undefined, price: number): number {
-  if (!budget) return BUDGET_NOT_ANSWERED;
+function budgetPoints(budget: BudgetValue | null | undefined, price: number | null): number {
+  if (!budget || price == null) return BUDGET_NOT_ANSWERED;
   const buyerIndex = BUDGET_CEILINGS.findIndex((r) => r.value === budget);
   // The range the asking price falls into
   const priceIndex = BUDGET_CEILINGS.findIndex((r) => price <= r.max);

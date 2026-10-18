@@ -27,7 +27,7 @@ export type MyBusinessResult =
 const MAX_PHOTOS = 30;
 
 const EDIT_FIELDS = [
-  "title", "categoryId", "cityId", "address", "price", "reasonForSale", "description", "partnerType",
+  "title", "categoryId", "cityId", "address", "price", "priceHidden", "reasonForSale", "description", "partnerType",
   "contactName", "contactEmail", "contactPhone", "businessAgeYears", "employeeCount", "revenueRange",
   "annualRevenue", "ownerMonthlyProfit", "monthlyRent", "otherMonthlyCosts", "trend", "financialsVisibility",
 ] as const;
@@ -189,7 +189,7 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
       categoryId: data.categoryId,
       cityId: data.cityId,
       address: data.address ?? null,
-      price: data.price,
+      price: data.priceHidden ? null : data.price,
       reasonForSale: isRent ? null : data.reasonForSale ?? null,
       description: data.description,
       mainImageUrl,
@@ -223,7 +223,7 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
       { label: "קטגוריה", before: current.category.name, after: updated.category.name },
       { label: "עיר", before: current.city.name, after: updated.city.name },
       { label: "כתובת", before: text(current.address), after: text(data.address) },
-      { label: isRent ? "שכירות חודשית" : "מחיר מבוקש", before: formatPrice(current.price), after: formatPrice(data.price) },
+      { label: isRent ? "שכירות חודשית" : "מחיר מבוקש", before: formatPrice(current.price), after: formatPrice(data.priceHidden ? null : data.price) },
       { label: "סיבת המכירה", before: short(text(current.reasonForSale)), after: short(text(isRent ? null : data.reasonForSale)) },
       { label: "תיאור", before: short(current.description), after: short(data.description) },
       { label: "תמונות", before: currentUrls.join(" "), after: photoUrls.join(" ") },

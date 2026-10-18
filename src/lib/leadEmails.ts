@@ -1,5 +1,5 @@
 import { escapeHtml } from "@/lib/html";
-import { formatPhone, formatPrice } from "@/lib/format";
+import { formatPhone, formatPrice, type ListingPrice } from "@/lib/format";
 import { trafficSourceLabel } from "@/lib/leadSource";
 
 // Hebrew, RTL email bodies for the leads flow. Every value that came from a
@@ -57,7 +57,7 @@ export function adminNewLeadEmail(
     utmSource: string | null;
     utmCampaign: string | null;
   },
-  listing: { title: string; price: { toString(): string } }
+  listing: { title: string; price: ListingPrice }
 ) {
   const subject = `פנייה חדשה — ${listing.title}`;
   const body = `
@@ -129,7 +129,7 @@ export function sellerForwardedLeadEmail(input: ForwardEmailInput) {
 /** To the buyer, when the admin offers other listings. */
 export function buyerSuggestionsEmail(
   buyerName: string,
-  listings: { id: string; title: string; price: { toString(): string }; city: { name: string } }[]
+  listings: { id: string; title: string; price: ListingPrice; city: { name: string } }[]
 ) {
   const subject = "עסקים נוספים שיכולים להתאים לך — Ownit";
   const items = listings

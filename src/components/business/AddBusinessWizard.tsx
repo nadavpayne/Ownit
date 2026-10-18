@@ -55,6 +55,8 @@ type WizardState = {
   useCustomContact: boolean;
   reasonForSale: string;
   price: string;
+  /** "לא ניתן לחשוף את המחיר": the listing shows "מחיר לפי פנייה" */
+  priceHidden: boolean;
   description: string;
   mainImage: File | null;
   galleryImages: File[];
@@ -135,6 +137,7 @@ const INITIAL_STATE: WizardState = {
   useCustomContact: false,
   reasonForSale: "",
   price: "",
+  priceHidden: false,
   description: "",
   mainImage: null,
   galleryImages: [],
@@ -315,7 +318,7 @@ export function AddBusinessWizard({
       case "contact":
         return Object.values(contactErrors).every((error) => error === null);
       case "price":
-        return Number(state.price) > 0;
+        return state.priceHidden || Number(state.price) > 0;
       case "description":
         return state.description.trim().length >= 10;
       case "financials":
@@ -366,6 +369,7 @@ export function AddBusinessWizard({
       return {
         ...s,
         price: String(applied.price),
+        priceHidden: false,
         annualRevenue,
         revenueRange: s.revenueRange || (annualRevenue ? revenueRangeFor(Number(annualRevenue)) : ""),
         ownerMonthlyProfit: s.ownerMonthlyProfit || applied.monthlyProfit,
@@ -394,7 +398,8 @@ export function AddBusinessWizard({
     // A visitor who signed in at the end typed these details for this listing
     formData.set("useCustomContact", String(state.useCustomContact || !isSignedIn));
     formData.set("reasonForSale", state.reasonForSale);
-    formData.set("price", state.price);
+    formData.set("price", state.priceHidden ? "" : state.price);
+    formData.set("priceHidden", String(state.priceHidden));
     formData.set("description", state.description);
     if (state.partnerType) formData.set("partnerType", state.partnerType);
 
@@ -652,9 +657,22 @@ export function AddBusinessWizard({
                 onChange={(e) => update("price", digitsWithCommasKeepingCaret(e.target))}
                 placeholder="0"
                 className="ps-10"
+                disabled={state.priceHidden}
               />
               <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-slate-500">₪</span>
             </div>
+            <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 px-4 py-3 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+              <input
+                type="checkbox"
+                checked={state.priceHidden}
+                onChange={(e) => update("priceHidden", e.target.checked)}
+                className="mt-1 h-4 w-4 shrink-0 accent-brand-600"
+              />
+              <span>
+                <span className="block font-semibold text-slate-900">לא ניתן לחשוף את המחיר</span>
+                <span className="block text-sm text-slate-500">במודעה יופיע &quot;מחיר לפי פנייה&quot;, והקונים ישאלו אתכם ישירות</span>
+              </span>
+            </label>
             {/* The calculator values a business for sale, not a monthly rent */}
             {state.type !== "RENT" && (
               <button

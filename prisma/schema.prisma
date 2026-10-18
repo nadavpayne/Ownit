@@ -193,7 +193,9 @@ model Business {
   cityId        String
   city          City         @relation(fields: [cityId], references: [id])
   address       String?
-  price         Decimal      @db.Decimal(12, 2)
+  // Null when the seller chose "לא ניתן לחשוף את המחיר": shown as "מחיר לפי פנייה",
+  // left out of price filters and the valuation comparables, sorted last by price
+  price         Decimal?     @db.Decimal(12, 2)
   reasonForSale String?
   description   String       @db.Text
   mainImageUrl  String?
