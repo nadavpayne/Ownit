@@ -12,6 +12,9 @@ const CODE_TTL_MS = 30 * 60 * 1000;
 const LINK_TTL_MS = 24 * 60 * 60 * 1000;
 
 export function isEmailVerificationRequired(): boolean {
+  // Off for now while sellers are onboarded by phone: new accounts are created already verified.
+  // To turn it back on, set REQUIRE_EMAIL_VERIFICATION="true".
+  if (process.env.REQUIRE_EMAIL_VERIFICATION !== "true") return false;
   return isEmailConfigured() && Boolean(process.env.EMAIL_FROM);
 }
 
