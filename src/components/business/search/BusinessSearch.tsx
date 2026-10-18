@@ -21,8 +21,6 @@ import { REGIONS } from "@/lib/regions";
 import { BUSINESS_TYPE_LABELS } from "@/lib/validations/business";
 
 const QUERY_DELAY_MS = 300;
-// The site header is sticky and h-16; the search bar sticks right under it
-const HEADER_HEIGHT = 64;
 
 type CategoryGroup = { id: string; name: string; categories: { id: string; name: string }[] };
 
@@ -143,23 +141,8 @@ export function BusinessSearch({
     }, QUERY_DELAY_MS);
   }
 
-  // ---- Sticky bar: solid background once it's pinned under the header
-  const sentinelRef = useRef<HTMLDivElement>(null);
-  const [stuck, setStuck] = useState(false);
-  useEffect(() => {
-    const sentinel = sentinelRef.current;
-    if (!sentinel) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setStuck(!entry.isIntersecting && entry.boundingClientRect.top < HEADER_HEIGHT + 1),
-      { rootMargin: `-${HEADER_HEIGHT + 1}px 0px 0px 0px` }
-    );
-    observer.observe(sentinel);
-    return () => observer.disconnect();
-  }, []);
-
-  // ---- The photo covers the title and the search bar. The bar can't sit inside
-  // the photo's box (it would stop sticking where the box ends), so the photo is
-  // sized to them. The CSS height is the first-paint guess; JS measures it exactly.
+  // ---- The photo covers the title and the search bar, sized to them. The CSS
+  // height is the first-paint guess; JS measures it exactly.
   const titleRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const [heroHeight, setHeroHeight] = useState<number | null>(null);
@@ -198,14 +181,9 @@ export function BusinessSearch({
         <h1 className={`text-[26px] font-extrabold leading-tight md:text-4xl ${HERO_TITLE_SHADOW}`}>עסקים למכירה</h1>
       </div>
 
-      <div ref={sentinelRef} aria-hidden="true" />
-
-      <div
-        ref={barRef}
-        className={`sticky top-16 z-30 py-3 transition-[background-color,box-shadow] duration-150 md:pb-5 ${
-          stuck ? "bg-white shadow-[0_4px_12px_rgb(15_23_42_/_0.08)]" : ""
-        }`}
-      >
+      {/* Scrolls away with the page (only the site header stays pinned). z-30 keeps
+          the filter dropdowns above the results. */}
+      <div ref={barRef} className="relative z-30 py-3 md:pb-5">
         <div className="mx-auto max-w-6xl px-4">
           <form
             role="search"
@@ -234,9 +212,7 @@ export function BusinessSearch({
                 onChange={(e) => onQueryChange(e.target.value)}
                 placeholder="חפשו עסק, עיר או תחום..."
                 // 17px: iOS zooms into inputs under 16px
-                className={`h-12 w-full rounded-xl bg-white pe-11 ps-11 text-[17px] text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-400 md:h-13 [&::-webkit-search-cancel-button]:appearance-none ${
-                  stuck ? "border border-slate-300" : "shadow-xl"
-                }`}
+                className="h-12 w-full rounded-xl bg-white pe-11 ps-11 text-[17px] text-slate-900 shadow-xl placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-400 md:h-13 [&::-webkit-search-cancel-button]:appearance-none"
               />
               {query && (
                 <button
