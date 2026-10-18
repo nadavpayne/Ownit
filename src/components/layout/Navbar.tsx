@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { Logo } from "@/components/layout/Logo";
 import { SKIP_SESSION_PING_ATTR } from "@/components/providers/SessionActivity";
@@ -16,6 +17,17 @@ const NAV_LINKS = [
 export function Navbar() {
   const { data: session, status } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
+  const router = useRouter();
+
+  // Always land on the home page: reloading the current one can 404, e.g. on your own listing
+  // that is still awaiting approval and only visible to you. Navigate client-side, as a
+  // server-built signOut URL can carry the dev server's bind address.
+  async function handleSignOut() {
+    setMenuOpen(false);
+    await signOut({ redirect: false });
+    router.push("/");
+    router.refresh();
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -84,7 +96,7 @@ export function Navbar() {
                 שלום, {session.user?.name}
               </Link>
               <button
-                onClick={() => signOut()}
+                onClick={handleSignOut}
                 {...{ [SKIP_SESSION_PING_ATTR]: true }}
                 className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
               >
@@ -142,7 +154,7 @@ export function Navbar() {
                   החשבון שלי
                 </Link>
                 <button
-                  onClick={() => signOut()}
+                  onClick={handleSignOut}
                   {...{ [SKIP_SESSION_PING_ATTR]: true }}
                   className="text-right text-sm font-medium text-slate-700"
                 >
