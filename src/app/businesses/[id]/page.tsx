@@ -10,9 +10,11 @@ import { Badge } from "@/components/ui/Badge";
 import { BusinessGallery } from "@/components/business/BusinessGallery";
 import { BusinessViewCounter } from "@/components/business/BusinessViewCounter";
 import { BusinessHealthLine } from "@/components/admin/BusinessHealthLine";
+import { VerificationBadgeControl } from "@/components/admin/VerificationBadgeControl";
 import { FavoriteButton } from "@/components/business/FavoriteButton";
 import { InquiryForm } from "@/components/business/InquiryForm";
 import { ModerationActions } from "@/components/business/ModerationActions";
+import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import {
   BUSINESS_TYPE_LABELS,
   PARTNER_TYPE_LABELS,
@@ -38,7 +40,15 @@ export default async function BusinessDetailPage({
 
   // The visit itself is recorded by BusinessViewCounter once the page loads in a browser
   const viewCounts = await getBusinessViewCounts(id);
-  const health = session?.user?.role === "ADMIN" ? await getBusinessHealthSummary(id) : null;
+  const isAdmin = session?.user?.role === "ADMIN";
+  const health = isAdmin ? await getBusinessHealthSummary(id) : null;
+  const verificationDocuments = isAdmin
+    ? await prisma.verificationDocument.findMany({
+        where: { businessId: id },
+        select: { id: true, fileName: true },
+        orderBy: { uploadedAt: "asc" },
+      })
+    : [];
 
   const favorite = session?.user
     ? await prisma.favorite.findUnique({
@@ -82,12 +92,21 @@ export default async function BusinessDetailPage({
       {business.status === "PENDING" && isOwnerOrAdmin && (
         <div className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-700">
           <p>העסק ממתין לאישור אדמין ואינו מוצג עדיין באתר לציבור.</p>
-          {session?.user?.role === "ADMIN" && (
+          {isAdmin && (
             <div className="mt-3">
-              <ModerationActions businessId={business.id} />
+              <ModerationActions businessId={business.id} hasDocuments={verificationDocuments.length > 0} />
             </div>
           )}
         </div>
+      )}
+
+      {isAdmin && verificationDocuments.length > 0 && (
+        <VerificationBadgeControl
+          businessId={business.id}
+          verificationStatus={business.verificationStatus}
+          awaitingApproval={business.status === "PENDING"}
+          documents={verificationDocuments}
+        />
       )}
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
@@ -101,6 +120,7 @@ export default async function BusinessDetailPage({
           <div className="mt-6 flex flex-wrap items-center gap-2">
             <Badge color="brand">{business.category.name}</Badge>
             <Badge color="slate">{BUSINESS_TYPE_LABELS[business.type]}</Badge>
+            {business.verificationStatus === "VERIFIED" && <VerifiedBadge className="shadow-none ring-0" />}
             {business.status === "SOLD" && <Badge color="slate">נמכר</Badge>}
           </div>
 

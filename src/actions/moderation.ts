@@ -10,21 +10,37 @@ import { notifyMatchingSavedSearches } from "@/lib/savedSearchAlerts";
 
 export type ActionResult = { success: true } | { success: false; error: string };
 
+/**
+ * `verified`: the "מחזור מאומת" badge decision, required when approving a
+ * listing that came with verification documents and ignored otherwise.
+ */
 export async function moderateBusiness(
   businessId: string,
-  decision: "approve" | "reject"
+  decision: "approve" | "reject",
+  verified?: boolean
 ): Promise<ActionResult> {
   const session = await auth();
   if (session?.user?.role !== "ADMIN") {
     return { success: false, error: "פעולה זו מיועדת למנהלים בלבד" };
   }
 
-  const previous = await prisma.business.findUnique({ where: { id: businessId }, select: { status: true } });
+  const previous = await prisma.business.findUnique({
+    where: { id: businessId },
+    select: { status: true, _count: { select: { verificationDocuments: true } } },
+  });
   if (!previous) return { success: false, error: "העסק לא נמצא" };
+
+  const hasDocuments = previous._count.verificationDocuments > 0;
+  if (decision === "approve" && hasDocuments && verified === undefined) {
+    return { success: false, error: "יש להחליט אם להעניק תג מחזור מאומת" };
+  }
 
   const business = await prisma.business.update({
     where: { id: businessId },
-    data: { status: decision === "approve" ? "PUBLISHED" : "REJECTED" },
+    data: {
+      status: decision === "approve" ? "PUBLISHED" : "REJECTED",
+      ...(decision === "approve" && hasDocuments ? { verificationStatus: verified ? "VERIFIED" : "REJECTED" } : {}),
+    },
     select: {
       id: true,
       title: true,
@@ -52,6 +68,33 @@ export async function moderateBusiness(
 
   revalidatePath(`/businesses/${businessId}`);
   // The home page is prerendered: rebuild its "עסקים שנוספו לאחרונה" / featured lists
+  revalidatePath("/");
+  return { success: true };
+}
+
+/** Gives or removes the "מחזור מאומת" badge, at any stage, for a listing that has verification documents. */
+export async function setVerificationBadge(businessId: string, verified: boolean): Promise<ActionResult> {
+  const session = await auth();
+  if (session?.user?.role !== "ADMIN") {
+    return { success: false, error: "פעולה זו מיועדת למנהלים בלבד" };
+  }
+
+  const business = await prisma.business.findUnique({
+    where: { id: businessId },
+    select: { _count: { select: { verificationDocuments: true } } },
+  });
+  if (!business) return { success: false, error: "העסק לא נמצא" };
+  if (business._count.verificationDocuments === 0) {
+    return { success: false, error: "לא הועלו מסמכים לאימות מחזור לעסק הזה" };
+  }
+
+  await prisma.business.update({
+    where: { id: businessId },
+    data: { verificationStatus: verified ? "VERIFIED" : "REJECTED" },
+  });
+
+  revalidatePath(`/businesses/${businessId}`);
+  revalidatePath("/businesses");
   revalidatePath("/");
   return { success: true };
 }
