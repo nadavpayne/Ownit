@@ -21,6 +21,7 @@ const CATEGORY_GROUPS: { name: string; slug: string }[] = [
   { name: "הזדמנויות עסקיות", slug: "business-opportunities" },
   { name: "מפעלים", slug: "factories" },
   { name: "כושר/ספורט", slug: "fitness-sports" },
+  { name: "לוגיסטיקה", slug: "logistics" },
 ];
 
 // Maps every category from the spec's dropdown list to the closest-fitting group above.
@@ -118,6 +119,8 @@ const CATEGORIES: { name: string; slug: string; group: string }[] = [
   { name: "מפעל ייצור", slug: "manufacturing-plant", group: "מפעלים" }, // (*)
   { name: "חברת שילוח ומשלוחים", slug: "shipping-delivery-company", group: "משלוחים והובלות" }, // (*)
   { name: "קליניקה פרטית", slug: "private-clinic", group: "קליניקה ורפואה" }, // (*)
+
+  { name: "מחסנים", slug: "warehouses", group: "לוגיסטיקה" },
 ];
 
 const CITIES: string[] = [
