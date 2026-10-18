@@ -37,8 +37,23 @@ export default async function AccountPage() {
       </dl>
 
       <Link
-        href="/favorites"
+        href="/my-businesses"
         className="mt-6 flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-6 transition-shadow hover:shadow-md"
+      >
+        <span>
+          <span className="block font-bold text-slate-900">העסקים שלי</span>
+          <span className="mt-1 block text-sm text-slate-500">
+            {user._count.businesses > 0
+              ? `${user._count.businesses === 1 ? "מודעה אחת" : `${user._count.businesses} מודעות`} · עריכה, סימון כנמכר ומחיקה`
+              : "עדיין לא פרסמת עסקים"}
+          </span>
+        </span>
+        <span aria-hidden="true" className="text-slate-400">←</span>
+      </Link>
+
+      <Link
+        href="/favorites"
+        className="mt-4 flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-6 transition-shadow hover:shadow-md"
       >
         <span>
           <span className="block font-bold text-slate-900">♡ המועדפים שלי</span>

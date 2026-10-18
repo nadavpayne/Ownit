@@ -9,6 +9,43 @@ const TYPE_LABELS: Record<string, string> = {
   RENT: "עסק / שטח להשכרה",
 };
 
+export type ListingChange = { label: string; before: string; after: string };
+
+/**
+ * To the Ownit admin, when a seller edits a live listing (it stays live, so the
+ * admin can check the change and reject it if needed) or resubmits a rejected one.
+ */
+export function adminListingEditedEmail(listing: {
+  id: string;
+  title: string;
+  resubmitted: boolean;
+  seller: { fullName: string; email: string };
+  changes: ListingChange[];
+}): { subject: string; html: string } {
+  const base = siteUrl();
+  const value = (text: string) => (text ? escapeHtml(text) : "<span style=\"color:#94a3b8\">ריק</span>");
+  const rows = listing.changes.map((c) =>
+    row(
+      escapeHtml(c.label),
+      `<span style="color:#94a3b8;text-decoration:line-through">${value(c.before)}</span><br>${value(c.after)}`
+    )
+  );
+  const intro = listing.resubmitted
+    ? "המודעה נדחתה קודם, והמפרסם עדכן אותה. היא ממתינה שוב לאישור."
+    : "המודעה נשארת מפורסמת עם השינויים. אם משהו לא תקין, אפשר לתקן אותה ישירות.";
+
+  return {
+    subject: listing.resubmitted ? `עסק עודכן וממתין לאישור חוזר: ${listing.title}` : `מודעה פעילה עודכנה: ${listing.title}`,
+    html: layout(
+      listing.resubmitted ? "עסק עודכן וממתין לאישור" : "מודעה פעילה עודכנה",
+      `<p style="margin:0 0 16px">${intro}</p>
+      ${table([row("מפרסם", `${escapeHtml(listing.seller.fullName)} · <span dir="ltr">${escapeHtml(listing.seller.email)}</span>`), ...rows])}
+      ${button(`${base}/businesses/${listing.id}`, "צפייה במודעה")}
+      <p style="margin:12px 0 0;font-size:14px"><a href="${base}/my-businesses/${listing.id}/edit" style="color:#c2410c">עריכת המודעה</a> (גם מנהלים יכולים לערוך)</p>`
+    ),
+  };
+}
+
 /** To the Ownit admin, when someone submits a listing that's waiting for approval. */
 export function adminNewListingEmail(listing: {
   id: string;

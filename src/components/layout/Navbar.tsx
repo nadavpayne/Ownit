@@ -89,6 +89,9 @@ export function Navbar() {
                   ניהול
                 </Link>
               )}
+              <Link href="/my-businesses" className="text-sm font-medium text-slate-700 hover:text-brand-600">
+                העסקים שלי
+              </Link>
               <Link href="/favorites" className="text-sm font-medium text-slate-700 hover:text-brand-600">
                 ♡ מועדפים
               </Link>
@@ -147,6 +150,9 @@ export function Navbar() {
                     ניהול
                   </Link>
                 )}
+                <Link href="/my-businesses" className="text-sm font-medium text-slate-700" onClick={() => setMenuOpen(false)}>
+                  העסקים שלי
+                </Link>
                 <Link href="/favorites" className="text-sm font-medium text-slate-700" onClick={() => setMenuOpen(false)}>
                   המועדפים שלי
                 </Link>
