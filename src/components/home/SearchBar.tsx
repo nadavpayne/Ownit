@@ -12,7 +12,7 @@ type CategoryGroupWithCategories = {
 // full-width search button underneath. md+: one row of bordered fields.
 // Text stays at 16px or more so iOS doesn't zoom in on focus.
 const FIELD =
-  "h-14 w-full bg-transparent px-4 text-[17px] text-slate-900 focus:outline-none focus-visible:bg-slate-50 md:h-12 md:rounded-xl md:border md:border-slate-300 md:bg-white md:px-3 md:text-base md:focus:border-brand-500 md:focus:ring-2 md:focus:ring-brand-100 md:focus-visible:bg-white";
+  "h-10 w-full bg-transparent px-3 text-base text-slate-900 focus:outline-none focus-visible:bg-slate-50 md:h-12 md:rounded-xl md:border md:border-slate-300 md:bg-white md:px-3 md:text-base md:focus:border-brand-500 md:focus:ring-2 md:focus:ring-brand-100 md:focus-visible:bg-white";
 // Native arrow hidden so all three fields share the same caret; gray while the
 // "בחר …" option is selected
 const SELECT = `${FIELD} appearance-none pe-10 has-[option[value='']:checked]:text-slate-500 [&_option]:text-slate-900`;
@@ -31,7 +31,7 @@ function Caret({ className = "" }: { className?: string }) {
 
 /** Caret for a native select, which can't contain children */
 function SelectCaret() {
-  return <Caret className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 md:left-3" />;
+  return <Caret className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 md:left-3" />;
 }
 
 /**
@@ -49,7 +49,7 @@ export function SearchBar({
     <form
       action="/businesses"
       method="get"
-      className="grid grid-cols-1 rounded-2xl bg-white p-2 text-start shadow-xl md:grid-cols-[1.4fr_1fr_1fr_auto] md:gap-2 md:p-3"
+      className="grid grid-cols-1 rounded-xl bg-white p-1.5 text-start md:rounded-2xl shadow-xl md:grid-cols-[1.4fr_1fr_1fr_auto] md:gap-2 md:p-3"
     >
       <div className={DIVIDER}>
         <LocationFields
@@ -88,7 +88,7 @@ export function SearchBar({
         <SelectCaret />
       </div>
 
-      <Button type="submit" className="mt-2 h-13 w-full text-base md:mt-0 md:h-12 md:w-auto md:px-8">
+      <Button type="submit" className="mt-1.5 h-10 w-full text-sm md:text-base md:mt-0 md:h-12 md:w-auto md:px-8">
         חיפוש
       </Button>
     </form>

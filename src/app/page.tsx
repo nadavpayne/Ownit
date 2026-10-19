@@ -31,22 +31,23 @@ export default async function HomePage() {
   return (
     <>
       {/* No overflow-hidden: the location picker's list must be able to drop below the hero */}
-      <section className="relative px-4 pb-14 pt-16 text-center text-white md:pb-28">
+      {/* Phones: everything ~30% smaller so the first listings peek above the fold */}
+      <section className="relative px-4 pb-10 pt-11 text-center text-white md:pb-28 md:pt-16">
         <HeroBackground />
 
         <div className="relative">
-          <h1 className={`mx-auto max-w-3xl text-[26px] font-extrabold leading-tight ${HERO_TITLE_SHADOW} md:text-4xl`}>
+          <h1 className={`mx-auto max-w-3xl text-lg font-extrabold leading-tight ${HERO_TITLE_SHADOW} md:text-4xl`}>
             המקום למכור ולקנות עסקים בישראל
           </h1>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-white/90 text-shadow-[0_1px_6px_rgb(0_0_0_/_45%)] md:mt-4 md:text-base">
+          <p className="mx-auto mt-1.5 max-w-xl text-[11px] text-white/90 text-shadow-[0_1px_6px_rgb(0_0_0_/_45%)] md:mt-4 md:text-base">
             קונים עסק ישירות מהבעלים – בלי לשלם שקל למתווך
           </p>
 
-          <div className="mx-auto mt-5 max-w-4xl md:mt-8">
+          <div className="mx-auto mt-3.5 max-w-[17rem] md:mt-8 md:max-w-4xl">
             <SearchBar cities={cities} categoryGroups={categoryGroups} />
           </div>
 
-          <p className="mx-auto mt-3 max-w-xl text-xs text-white/70 md:mt-5 md:text-sm">
+          <p className="mx-auto mt-2 max-w-[17rem] text-[10px] text-white/70 md:mt-5 md:max-w-xl md:text-sm">
             ✓ כל העסקים המוצעים למכירה עוברים בדיקת עומק לביצוע אימות, ורק אז נכנסים למערכת
           </p>
         </div>
