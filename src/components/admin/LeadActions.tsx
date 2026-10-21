@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { saveLeadNotes, setLeadStatus, suggestListings, type LeadActionResult } from "@/actions/leadAdmin";
+import { deleteLead, saveLeadNotes, setLeadStatus, suggestListings, type LeadActionResult } from "@/actions/leadAdmin";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/useToast";
 import { ErrorText, Select, Textarea } from "@/components/ui/Field";
@@ -204,6 +204,64 @@ export function LeadNotes({ leadId, initialNotes }: { leadId: string; initialNot
         <span className="text-xs text-slate-500">{dirty ? "יש שינויים שלא נשמרו" : "נשמר"}</span>
       </div>
       <ErrorText>{error}</ErrorText>
+    </div>
+  );
+}
+
+/** Two-step delete on a lead card: "מחיקה", then a confirmation. Sits above the card's stretched link. */
+export function DeleteLeadButton({ leadId, name }: { leadId: string; name: string }) {
+  const [confirming, setConfirming] = useState(false);
+  const [isPending, startTransition] = useTransition();
+  const toast = useToast();
+
+  if (!confirming) {
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => setConfirming(true)}
+          className="relative z-10 text-sm font-medium text-slate-400 transition-colors hover:text-red-600"
+        >
+          מחיקה
+        </button>
+        {toast.node}
+      </>
+    );
+  }
+
+  return (
+    <div role="alertdialog" aria-label={`מחיקת הפנייה של ${name}`} className="relative z-10 w-full rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-900">
+      <p>
+        למחוק את הפנייה של <strong>{name}</strong> לצמיתות? אי אפשר לשחזר אותה.
+      </p>
+      <div className="mt-3 flex gap-2">
+        <button
+          type="button"
+          disabled={isPending}
+          onClick={() =>
+            startTransition(async () => {
+              const result = await deleteLead(leadId);
+              if (!result.success) {
+                toast.show({ text: result.error, tone: "error" });
+                setConfirming(false);
+              }
+              // On success the page re-renders without this card
+            })
+          }
+          className="rounded-lg bg-red-600 px-3 py-1.5 font-semibold text-white hover:bg-red-700 disabled:bg-slate-300"
+        >
+          {isPending ? "מוחק..." : "כן, למחוק"}
+        </button>
+        <button
+          type="button"
+          disabled={isPending}
+          onClick={() => setConfirming(false)}
+          className="rounded-lg px-3 py-1.5 font-medium text-slate-600 hover:bg-white"
+        >
+          ביטול
+        </button>
+      </div>
+      {toast.node}
     </div>
   );
 }

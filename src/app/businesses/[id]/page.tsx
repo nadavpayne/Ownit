@@ -29,7 +29,7 @@ import { RemoveListingButton } from "@/components/admin/RemoveListingButton";
 import { FeaturedToggleButton } from "@/components/admin/FeaturedToggleButton";
 import { AdminListingTools } from "@/components/admin/AdminListingTools";
 import { OpenListingEditorButton } from "@/components/admin/AdminListingEditor";
-import { ShareButtons } from "@/components/business/ShareButtons";
+import { ShareButtons, ShareChip } from "@/components/business/ShareButtons";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import {
   BUSINESS_TYPE_LABELS,
@@ -254,6 +254,14 @@ export default async function BusinessDetailPage({
             <Badge color="slate">{BUSINESS_TYPE_LABELS[business.type]}</Badge>
             {business.verificationStatus === "VERIFIED" && <VerifiedBadge className="shadow-none ring-0" />}
             {business.status === "SOLD" && <Badge color="slate">נמכר</Badge>}
+            {business.status === "PUBLISHED" && (
+              <ShareChip
+                url={listingUrl(business)}
+                title={business.title}
+                city={business.city.name}
+                priceText={business.price == null ? null : formatNumber(business.price.toString())}
+              />
+            )}
           </div>
 
           <h1 className="mt-3 text-2xl font-extrabold text-slate-900 md:text-3xl">

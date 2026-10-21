@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
 import { MailIcon, PhoneIcon, WhatsAppIcon } from "@/components/admin/ContactIcons";
 import { requireAdminPage } from "@/lib/adminGuard";
+import { DeleteLeadButton } from "@/components/admin/LeadActions";
 
 function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -167,6 +168,7 @@ export default async function AdminLeadsPage({
                   {lead.userId && <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">משתמש רשום</span>}
                   {lead.newsletterOptIn && <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">אישר/ה עדכונים</span>}
                   <span className="ms-auto text-sm font-semibold text-brand-700 group-hover:underline">לטיפול בפנייה ←</span>
+                  <DeleteLeadButton leadId={lead.id} name={lead.fullName} />
                 </div>
               </li>
             );

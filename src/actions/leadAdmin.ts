@@ -109,6 +109,15 @@ export async function forwardLead(leadId: string, input: ForwardInput): Promise<
   return admin ? { success: true } : { success: true, warning: "המייל נשלח, אבל ADMIN_EMAIL לא מוגדר — לא נשלח אליך עותק" };
 }
 
+/** Deletes a lead for good, with its activity log (cascade). */
+export async function deleteLead(leadId: string): Promise<LeadActionResult> {
+  if (!(await adminId())) return NOT_ADMIN;
+  const { count } = await prisma.lead.deleteMany({ where: { id: leadId } });
+  if (count === 0) return NOT_FOUND;
+  refresh(leadId);
+  return { success: true };
+}
+
 /** Dropdown status change: saved immediately and logged as old → new. */
 export async function setLeadStatus(leadId: string, status: string): Promise<LeadActionResult> {
   const actorId = await adminId();
