@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
 import { payAndPublish, type PayAndPublishResult } from "@/actions/checkout";
+import { createBusiness } from "@/actions/business";
+import { PAYMENTS_ENABLED } from "@/lib/payments/enabled";
 import {
   INITIAL_CHECKOUT_CHOICE,
   WizardCheckout,
@@ -239,6 +241,9 @@ export function AddBusinessWizard({
   const [showAuth, setShowAuth] = useState(false);
   // After the last details step: plan → payment → success (components/checkout/WizardCheckout)
   const [showCheckout, setShowCheckout] = useState(false);
+  // Payments off: "פרסום העסק" saves the listing directly (publishFree)
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [checkoutChoice, setCheckoutChoice] = useState<CheckoutChoice>(INITIAL_CHECKOUT_CHOICE);
   const [calculatorOpen, setCalculatorOpen] = useState(false);
   const [draftLoaded, setDraftLoaded] = useState(false);
@@ -345,7 +350,7 @@ export function AddBusinessWizard({
   function goNext() {
     if (!canGoNext()) return;
     if (isLastStep) {
-      if (signedIn) setShowCheckout(true);
+      if (signedIn) continueToPublish();
       else setShowAuth(true);
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
@@ -395,6 +400,50 @@ export function AddBusinessWizard({
 
   /** Sends the listing with the chosen plan and card: paid and saved together, or neither. */
   async function publish(payment: CheckoutPayment): Promise<PayAndPublishResult> {
+    const formData = await listingFormData();
+    if (typeof formData === "string") return { success: false, error: formData };
+
+    formData.set("planId", payment.planId);
+    formData.set("termsAccepted", String(payment.termsAccepted));
+    formData.set("cardNumber", payment.card.number);
+    formData.set("cardExpiry", payment.card.expiry);
+    formData.set("cardCvv", payment.card.cvv);
+    formData.set("cardHolderName", payment.card.holderName);
+    formData.set("cardHolderId", payment.card.holderId);
+
+    const result = await payAndPublish(formData);
+    if (result.success) {
+      clearDraft();
+      router.refresh();
+    }
+    return result;
+  }
+
+  /** Payments off (live site): saves the listing as-is and opens its page, as before checkout existed. */
+  async function publishFree() {
+    setSubmitting(true);
+    setSubmitError(null);
+    const formData = await listingFormData();
+    const result = typeof formData === "string" ? { success: false as const, error: formData } : await createBusiness(formData);
+    if (!result.success) {
+      setSubmitError(result.error);
+      setSubmitting(false);
+      return;
+    }
+    clearDraft();
+    // The bare-id URL redirects to the listing's canonical address, keeping ?created=1
+    router.push(`/businesses/${result.businessId}?created=1`);
+    router.refresh();
+  }
+
+  /** After the last step (and sign-in): the plan and payment screens, or straight to publishing. */
+  function continueToPublish() {
+    if (PAYMENTS_ENABLED) setShowCheckout(true);
+    else void publishFree();
+  }
+
+  /** The listing's fields and files as FormData, with photos uploaded first when needed; an error message if that failed. */
+  async function listingFormData(): Promise<FormData | string> {
     const formData = new FormData();
     formData.set("type", state.type);
     formData.set("categoryId", state.categoryId);
@@ -423,14 +472,6 @@ export function AddBusinessWizard({
     if (state.trend) formData.set("trend", state.trend);
     formData.set("financialsVisibility", state.financialsVisibility);
 
-    formData.set("planId", payment.planId);
-    formData.set("termsAccepted", String(payment.termsAccepted));
-    formData.set("cardNumber", payment.card.number);
-    formData.set("cardExpiry", payment.card.expiry);
-    formData.set("cardCvv", payment.card.cvv);
-    formData.set("cardHolderName", payment.card.holderName);
-    formData.set("cardHolderId", payment.card.holderId);
-
     if (directUpload) {
         // Production: send the files straight to storage first (the server
         // only accepts small requests), then send the listing with their addresses.
@@ -456,7 +497,7 @@ export function AddBusinessWizard({
           galleryImageUrls.forEach((url) => formData.append("galleryImageUrls", url));
           formData.set("uploadedDocuments", JSON.stringify(documents));
         } catch {
-          return { success: false, error: "העלאת הקבצים נכשלה. בדקו את החיבור ונסו שוב." };
+          return "העלאת הקבצים נכשלה. בדקו את החיבור ונסו שוב.";
         }
       } else {
         state.verificationDocuments.forEach((file) => formData.append("verificationDocuments", file));
@@ -464,12 +505,7 @@ export function AddBusinessWizard({
         state.galleryImages.forEach((file) => formData.append("galleryImages", file));
       }
 
-    const result = await payAndPublish(formData);
-    if (result.success) {
-      clearDraft();
-      router.refresh();
-    }
-    return result;
+    return formData;
   }
 
   if (showCheckout) {
@@ -507,7 +543,7 @@ export function AddBusinessWizard({
           onAuthenticated={() => {
             setSignedIn(true);
             setShowAuth(false);
-            setShowCheckout(true);
+            continueToPublish();
           }}
         />
         <div className="mt-8">
@@ -948,19 +984,20 @@ export function AddBusinessWizard({
 
       {isLastStep && (
         <p className="mt-6 text-sm text-slate-600">
-          בלחיצה על &quot;המשך לבחירת מסלול&quot; אתם מאשרים שהפרטים במודעה נכונים ושאתם מוסמכים להציע את העסק, בהתאם ל
+          בלחיצה על &quot;{PAYMENTS_ENABLED ? "המשך לבחירת מסלול" : "פרסום העסק"}&quot; אתם מאשרים שהפרטים במודעה נכונים ושאתם מוסמכים להציע את העסק, בהתאם ל
           <Link href="/terms" target="_blank" className="font-semibold text-brand-700 underline underline-offset-2">תקנון</Link>
           {" "}ול
           <Link href="/privacy" target="_blank" className="font-semibold text-brand-700 underline underline-offset-2">מדיניות הפרטיות</Link>.
         </p>
       )}
 
+      <ErrorText>{submitError}</ErrorText>
       <div className="mt-8 flex items-center justify-between">
-        <Button variant="ghost" onClick={goBack} disabled={stepIndex === 0}>
+        <Button variant="ghost" onClick={goBack} disabled={stepIndex === 0 || submitting}>
           חזרה
         </Button>
-        <Button onClick={goNext} disabled={!canGoNext()}>
-          {isLastStep ? "המשך לבחירת מסלול" : "הבא"}
+        <Button onClick={goNext} disabled={!canGoNext() || submitting}>
+          {submitting ? "שולח..." : !isLastStep ? "הבא" : PAYMENTS_ENABLED ? "המשך לבחירת מסלול" : "פרסום העסק"}
         </Button>
       </div>
     </div>
