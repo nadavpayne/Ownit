@@ -3,11 +3,19 @@
 import { Children, useEffect, useRef, useState, type ReactNode } from "react";
 
 /**
- * Card carousel (one row on phones, two from tablet up) that moves a page at a time with the side arrows.
+ * Card carousel (one row on phones, `rows` from tablet up) that moves a page at a time with the side arrows.
  * There's no scrollbar or free scrolling (overflow is hidden; the arrows scroll
  * programmatically). Works in RTL: "next" moves toward the end of the row.
  */
-export function BusinessCarousel({ children, label }: { children: ReactNode; label: string }) {
+export function BusinessCarousel({
+  children,
+  label,
+  rows = 2,
+}: {
+  children: ReactNode;
+  label: string;
+  rows?: 1 | 2;
+}) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
@@ -48,8 +56,10 @@ export function BusinessCarousel({ children, label }: { children: ReactNode; lab
         onScroll={updateEdges}
         role="region"
         aria-label={label}
-        // Phones: one row with the next card peeking in. Tablet and up: two rows.
-        className="-mx-1 grid auto-cols-[85%] grid-flow-col grid-rows-1 gap-5 overflow-x-hidden px-1 py-2 sm:auto-cols-[calc((100%_-_1.25rem)/2)] sm:grid-rows-2 lg:auto-cols-[calc((100%_-_3.75rem)/4)]"
+        // Phones: one row with the next card peeking in. Tablet and up: `rows` rows.
+        className={`-mx-1 grid auto-cols-[85%] grid-flow-col grid-rows-1 gap-5 overflow-x-hidden px-1 py-2 sm:auto-cols-[calc((100%_-_1.25rem)/2)] lg:auto-cols-[calc((100%_-_3.75rem)/4)] ${
+          rows === 2 ? "sm:grid-rows-2" : ""
+        }`}
       >
         {Children.map(children, (child) => (
           <div className="grid">{child}</div>

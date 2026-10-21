@@ -16,7 +16,7 @@ export function BusinessSection({
   subtitle?: ReactNode;
   businesses: BusinessCardData[];
   emptyText: string;
-  /** Phones: "carousel" and "single" both show one card at a time. Above that, "carousel" pages through rows of cards and "single" is a grid. */
+  /** Phones: "carousel" and "single" both show one card at a time. Above that, "carousel" pages through two rows of cards; "single" pages through one row. */
   layout?: "grid" | "carousel" | "single";
   viewAllHref?: string;
 }) {
@@ -57,11 +57,23 @@ export function BusinessSection({
           </div>
         </>
       ) : layout === "single" ? (
-        <SingleCardCarousel label={title}>
-          {businesses.map((business) => (
-            <BusinessCard key={business.id} business={business} />
-          ))}
-        </SingleCardCarousel>
+        // Phones: one-card carousel. Tablet and up: a single row paged with the arrows
+        <>
+          <div className="sm:hidden">
+            <SingleCardCarousel label={title}>
+              {businesses.map((business) => (
+                <BusinessCard key={business.id} business={business} />
+              ))}
+            </SingleCardCarousel>
+          </div>
+          <div className="hidden sm:block">
+            <BusinessCarousel label={title} rows={1}>
+              {businesses.map((business) => (
+                <BusinessCard key={business.id} business={business} />
+              ))}
+            </BusinessCarousel>
+          </div>
+        </>
       ) : (
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {businesses.map((business) => (
