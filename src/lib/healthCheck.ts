@@ -6,6 +6,7 @@ import { sendEmail } from "@/lib/email";
 import { formatNumber, PRICE_ON_REQUEST } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, type RevenueRangeValue } from "@/lib/financials";
 import { israelDate, todayInIsrael } from "@/lib/views";
+import { getListingPath } from "@/lib/seo/slugs";
 
 /**
  * Goes through every listing (published, sold and pending) and checks its data,
@@ -51,6 +52,8 @@ const businessSelect = {
   soldAt: true,
   createdAt: true,
   mainImageUrl: true,
+  category: { select: { slug: true } },
+  city: { select: { name: true } },
   images: { select: { url: true } },
   financials: { select: { revenueRange: true, annualRevenue: true, ownerMonthlyProfit: true, monthlyRent: true, otherMonthlyCosts: true } },
 } satisfies Prisma.BusinessSelect;
@@ -214,7 +217,7 @@ async function checkPage(b: CheckedBusiness, baseUrl: string): Promise<{ issues:
   const add = (severity: HealthSeverity, code: string, message: string) =>
     issues.push({ businessId: b.id, title: b.title, severity, code, message });
 
-  const res = await fetchWithTimeout(`${baseUrl}/businesses/${b.id}`);
+  const res = await fetchWithTimeout(`${baseUrl}${getListingPath(b)}`);
   if (!res || res.status !== 200) {
     add("error", "PAGE", res ? `דף העסק מחזיר שגיאה ${res.status}` : "דף העסק לא נטען (אין תגובה מהשרת)");
     return { issues, loaded: false };

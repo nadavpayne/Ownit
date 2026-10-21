@@ -5,10 +5,11 @@ import { forwardLead } from "@/actions/leadAdmin";
 import { Button } from "@/components/ui/Button";
 import { ErrorText, Input, Label, Textarea } from "@/components/ui/Field";
 import { defaultForwardSubject, sellerForwardedLeadEmail } from "@/lib/leadEmails";
+import type { ListingPathData } from "@/lib/seo/slugs";
 
 export type ForwardModalProps = {
   leadId: string;
-  listing: { id: string; title: string };
+  listing: ListingPathData & { title: string };
   buyer: { fullName: string; phone: string; email: string; message: string };
   seller: { name: string; email: string | null };
   adminEmail: string | null;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { LEGAL_DETAILS } from "@/content/legal/config";
 
-export const metadata: Metadata = { title: "הצהרת נגישות - Ownit" };
+export const metadata: Metadata = { title: "הצהרת נגישות" };
 
 // Accessibility statement, as required by the Equal Rights for Persons with
 // Disabilities (Service Accessibility Adjustments) Regulations, 2013, reg. 35.

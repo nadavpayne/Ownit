@@ -1,16 +1,16 @@
 import { escapeHtml } from "@/lib/html";
 import { formatPrice, type ListingPrice } from "@/lib/format";
 import { button, layout, row, siteUrl, table } from "@/lib/leadEmails";
+import { getListingPath, type ListingPathData } from "@/lib/seo/slugs";
 
 /** To the seller, when an admin approves their listing and it goes live. */
-export function sellerListingApprovedEmail(listing: {
-  id: string;
+export function sellerListingApprovedEmail(listing: ListingPathData & {
   title: string;
   price: ListingPrice;
   seller: { fullName: string };
 }): { subject: string; html: string } {
   const firstName = listing.seller.fullName.trim().split(/\s+/)[0] ?? "";
-  const url = `${siteUrl()}/businesses/${listing.id}`;
+  const url = `${siteUrl()}${getListingPath(listing)}`;
 
   return {
     subject: `העסק שלך פורסם ב-Ownit: ${listing.title}`,

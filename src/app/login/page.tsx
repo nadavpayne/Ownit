@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { SocialButtons } from "@/components/auth/SocialButtons";
 import { SOCIAL_PROVIDERS, type SocialProvider } from "@/lib/socialAuth";
+
+export const metadata: Metadata = { title: "התחברות", robots: { index: false } };
 
 const socialProviders = (Object.keys(SOCIAL_PROVIDERS) as SocialProvider[]).filter((p) => SOCIAL_PROVIDERS[p]);
 

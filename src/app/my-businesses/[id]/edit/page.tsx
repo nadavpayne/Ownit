@@ -8,7 +8,7 @@ import { isDirectUploadEnabled } from "@/lib/blobConfig";
 import { BUSINESS_TYPE_LABELS } from "@/lib/validations/business";
 import { EditBusinessForm } from "@/components/business/EditBusinessForm";
 
-export const metadata: Metadata = { title: "עריכת מודעה - Ownit", robots: { index: false } };
+export const metadata: Metadata = { title: "עריכת מודעה", robots: { index: false } };
 
 export default async function EditBusinessPage({ params }: PageProps<"/my-businesses/[id]/edit">) {
   const { id } = await params;

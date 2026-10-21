@@ -11,6 +11,7 @@ import { BUSINESS_STATUS_LABELS } from "@/lib/validations/business";
 import { LeadActions, LeadNotes } from "@/components/admin/LeadActions";
 import { MarkLeadOpened } from "@/components/admin/MarkLeadOpened";
 import { requireAdminPage } from "@/lib/adminGuard";
+import { getListingPath } from "@/lib/seo/slugs";
 
 const ACTIVITY_LABELS = {
   CREATED: "הפנייה התקבלה",
@@ -21,6 +22,8 @@ const ACTIVITY_LABELS = {
   RESENT: "הפנייה נשלחה שוב למוכר",
   NOTE_ADDED: "הערה פנימית עודכנה",
 } as const;
+
+export const metadata = { title: "פרטי פנייה" };
 
 export default async function AdminLeadPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdminPage();
@@ -70,7 +73,7 @@ export default async function AdminLeadPage({ params }: { params: Promise<{ id: 
               forward={
                 lead.listing && seller
                   ? {
-                      listing: { id: lead.listing.id, title: lead.listing.title },
+                      listing: { id: lead.listing.id, title: lead.listing.title, category: lead.listing.category, city: lead.listing.city },
                       buyer: { fullName: lead.fullName, phone: lead.phone, email: lead.email, message: lead.message ?? "" },
                       seller: { name: seller.name, email: seller.email || null },
                       adminEmail: adminEmail(),
@@ -139,7 +142,7 @@ export default async function AdminLeadPage({ params }: { params: Promise<{ id: 
           <Card title="העסק">
             {lead.listing ? (
               <div className="flex flex-col gap-1 text-sm">
-                <Link href={`/businesses/${lead.listing.id}`} className="font-semibold text-brand-700 hover:underline">
+                <Link href={getListingPath(lead.listing)} className="font-semibold text-brand-700 hover:underline">
                   {lead.listing.title}
                 </Link>
                 <p className="text-slate-600">
@@ -229,7 +232,7 @@ export default async function AdminLeadPage({ params }: { params: Promise<{ id: 
               )}
               <Item label="נשלחה מהעמוד">
                 {lead.listing ? (
-                  <Link href={`/businesses/${lead.listing.id}`} className="text-brand-700 hover:underline">
+                  <Link href={getListingPath(lead.listing)} className="text-brand-700 hover:underline">
                     {lead.listing.title}
                   </Link>
                 ) : (

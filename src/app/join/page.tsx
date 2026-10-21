@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 
-export const metadata = { title: "התחברות או הרשמה - Ownit" };
+export const metadata = { title: "התחברות או הרשמה" };
 
 // Where the mobile header's single "התחברות / הרשמה" button leads
 export default async function JoinPage() {

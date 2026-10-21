@@ -6,7 +6,7 @@ import { getUserFavoriteBusinesses } from "@/lib/queries";
 import { BusinessCard } from "@/components/business/BusinessCard";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
 
-export const metadata: Metadata = { title: "המועדפים שלי - Ownit" };
+export const metadata: Metadata = { title: "המועדפים שלי", robots: { index: false } };
 
 export default async function FavoritesPage() {
   const session = await auth();

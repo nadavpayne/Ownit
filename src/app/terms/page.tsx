@@ -3,7 +3,7 @@ import { LegalDocument } from "@/components/legal/LegalDocument";
 import { TERMS_OF_USE } from "@/content/legal/terms";
 
 export const metadata: Metadata = {
-  title: "תקנון ותנאי שימוש - Ownit",
+  title: "תקנון ותנאי שימוש",
   description: "התנאים לשימוש באתר Ownit: הרשמה, פרסום מודעות, פניות לבעלי עסקים, מחזור מאומת והגבלת אחריות.",
 };
 

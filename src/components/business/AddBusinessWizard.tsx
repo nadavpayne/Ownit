@@ -1,14 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
-import { createBusiness } from "@/actions/business";
+import { payAndPublish, type PayAndPublishResult } from "@/actions/checkout";
+import {
+  INITIAL_CHECKOUT_CHOICE,
+  WizardCheckout,
+  type CheckoutChoice,
+  type CheckoutPayment,
+} from "@/components/checkout/WizardCheckout";
+import { WizardListingPreview } from "@/components/business/WizardListingPreview";
 import { Button } from "@/components/ui/Button";
 import { Input, Label, Select, Textarea, ErrorText, fieldBaseClass } from "@/components/ui/Field";
 import { CategoryPicker } from "@/components/ui/CategoryPicker";
 import { LocationPicker } from "@/components/ui/LocationPicker";
+import { AddressAutocomplete } from "@/components/ui/AddressAutocomplete";
 import { StepIndicator } from "@/components/business/StepIndicator";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import { PublishAuthStep } from "@/components/business/PublishAuthStep";
@@ -34,6 +42,8 @@ import {
   type VisibilityValue,
 } from "@/lib/financials";
 import {
+  ADDRESS_PRIVACY_HINT,
+  ADDRESS_PRIVATE_LABEL,
   CONTACT_ERRORS,
   isValidEmail,
   isValidIsraeliPhone,
@@ -49,6 +59,7 @@ type WizardState = {
   title: string;
   cityId: string;
   address: string;
+  addressPrivate: boolean;
   contactName: string;
   contactEmail: string;
   contactPhone: string;
@@ -131,6 +142,7 @@ const INITIAL_STATE: WizardState = {
   title: "",
   cityId: "",
   address: "",
+  addressPrivate: false,
   contactName: "",
   contactEmail: "",
   contactPhone: "",
@@ -223,11 +235,11 @@ export function AddBusinessWizard({
   const [state, setState] = useState<WizardState>(() => ({ ...INITIAL_STATE, ...accountContact }));
   const [contactTouched, setContactTouched] = useState<Partial<Record<ContactField, boolean>>>({});
   const [stepIndex, setStepIndex] = useState(0);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
-  const [isUploading, setIsUploading] = useState(false);
   const [signedIn, setSignedIn] = useState(isSignedIn);
   const [showAuth, setShowAuth] = useState(false);
+  // After the last details step: plan → payment → success (components/checkout/WizardCheckout)
+  const [showCheckout, setShowCheckout] = useState(false);
+  const [checkoutChoice, setCheckoutChoice] = useState<CheckoutChoice>(INITIAL_CHECKOUT_CHOICE);
   const [calculatorOpen, setCalculatorOpen] = useState(false);
   const [draftLoaded, setDraftLoaded] = useState(false);
   const [filesNotRestored, setFilesNotRestored] = useState(false);
@@ -314,7 +326,7 @@ export function AddBusinessWizard({
       case "title":
         return state.title.trim().length >= 3;
       case "location":
-        return state.cityId !== "";
+        return state.cityId !== "" && state.address.trim().length >= 3;
       case "contact":
         return Object.values(contactErrors).every((error) => error === null);
       case "price":
@@ -333,12 +345,9 @@ export function AddBusinessWizard({
   function goNext() {
     if (!canGoNext()) return;
     if (isLastStep) {
-      if (signedIn) {
-        submit();
-      } else {
-        setShowAuth(true);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
+      if (signedIn) setShowCheckout(true);
+      else setShowAuth(true);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       setStepIndex((i) => i + 1);
     }
@@ -384,14 +393,15 @@ export function AddBusinessWizard({
     requestAnimationFrame(() => document.getElementById("price")?.focus());
   }
 
-  function submit() {
-    setSubmitError(null);
+  /** Sends the listing with the chosen plan and card: paid and saved together, or neither. */
+  async function publish(payment: CheckoutPayment): Promise<PayAndPublishResult> {
     const formData = new FormData();
     formData.set("type", state.type);
     formData.set("categoryId", state.categoryId);
     formData.set("title", state.title);
     formData.set("cityId", state.cityId);
     formData.set("address", state.address);
+    formData.set("addressPrivate", String(state.addressPrivate));
     formData.set("contactName", state.contactName);
     formData.set("contactEmail", state.contactEmail);
     formData.set("contactPhone", state.contactPhone);
@@ -413,11 +423,17 @@ export function AddBusinessWizard({
     if (state.trend) formData.set("trend", state.trend);
     formData.set("financialsVisibility", state.financialsVisibility);
 
-    startTransition(async () => {
-      if (directUpload) {
+    formData.set("planId", payment.planId);
+    formData.set("termsAccepted", String(payment.termsAccepted));
+    formData.set("cardNumber", payment.card.number);
+    formData.set("cardExpiry", payment.card.expiry);
+    formData.set("cardCvv", payment.card.cvv);
+    formData.set("cardHolderName", payment.card.holderName);
+    formData.set("cardHolderId", payment.card.holderId);
+
+    if (directUpload) {
         // Production: send the files straight to storage first (the server
         // only accepts small requests), then send the listing with their addresses.
-        setIsUploading(true);
         try {
           const uploadImage = (file: File) =>
             upload(`listings/${crypto.randomUUID()}${imageExtension(file)}`, file, {
@@ -440,10 +456,7 @@ export function AddBusinessWizard({
           galleryImageUrls.forEach((url) => formData.append("galleryImageUrls", url));
           formData.set("uploadedDocuments", JSON.stringify(documents));
         } catch {
-          setSubmitError("העלאת הקבצים נכשלה. בדקו את החיבור ונסו שוב.");
-          return;
-        } finally {
-          setIsUploading(false);
+          return { success: false, error: "העלאת הקבצים נכשלה. בדקו את החיבור ונסו שוב." };
         }
       } else {
         state.verificationDocuments.forEach((file) => formData.append("verificationDocuments", file));
@@ -451,15 +464,38 @@ export function AddBusinessWizard({
         state.galleryImages.forEach((file) => formData.append("galleryImages", file));
       }
 
-      const result = await createBusiness(formData);
-      if (!result.success) {
-        setSubmitError(result.error);
-        return;
-      }
+    const result = await payAndPublish(formData);
+    if (result.success) {
       clearDraft();
-      router.push(`/businesses/${result.businessId}?created=1`);
       router.refresh();
-    });
+    }
+    return result;
+  }
+
+  if (showCheckout) {
+    const category = categoryGroups.flatMap((g) => g.categories.map((c) => ({ ...c, slug: g.slug }))).find((c) => c.id === state.categoryId);
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-10">
+        <WizardCheckout
+          listingTitle={state.title}
+          choice={checkoutChoice}
+          onChoiceChange={setCheckoutChoice}
+          onBackToDetails={() => setShowCheckout(false)}
+          publish={publish}
+          preview={
+            <WizardListingPreview
+              title={state.title}
+              type={state.type}
+              price={state.priceHidden || !state.price ? null : Number(state.price)}
+              category={{ name: category?.name ?? "", slug: category?.slug ?? "" }}
+              city={{ name: cities.find((c) => c.id === state.cityId)?.name ?? "" }}
+              financials={{ revenueRange: state.revenueRange || null }}
+              mainImage={state.mainImage}
+            />
+          }
+        />
+      </div>
+    );
   }
 
   if (showAuth) {
@@ -471,7 +507,7 @@ export function AddBusinessWizard({
           onAuthenticated={() => {
             setSignedIn(true);
             setShowAuth(false);
-            submit();
+            setShowCheckout(true);
           }}
         />
         <div className="mt-8">
@@ -577,13 +613,27 @@ export function AddBusinessWizard({
                 />
               </div>
               <div>
-                <Label htmlFor="address">כתובת מדויקת (לא חובה)</Label>
-                <Input
+                <Label htmlFor="address" required>כתובת מדויקת</Label>
+                <AddressAutocomplete
                   id="address"
                   value={state.address}
-                  onChange={(e) => update("address", e.target.value)}
-                  placeholder="רחוב ומספר"
+                  onChange={(address) => update("address", address)}
+                  cityName={cities.find((c) => c.id === state.cityId)?.name}
+                  describedBy="address-help"
                 />
+                <p id="address-help" className="mt-1 text-xs text-slate-500">הכתובת תוצג במודעה לכל הגולשים</p>
+                <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 px-4 py-3 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
+                  <input
+                    type="checkbox"
+                    checked={state.addressPrivate}
+                    onChange={(e) => update("addressPrivate", e.target.checked)}
+                    className="mt-1 h-4 w-4 shrink-0 accent-brand-600"
+                  />
+                  <span>
+                    <span className="block font-semibold text-slate-900">{ADDRESS_PRIVATE_LABEL}</span>
+                    <span className="block text-sm text-slate-500">במודעה תופיע רק העיר, והכתובת תישאר אצלנו</span>
+                  </span>
+                </label>
               </div>
             </div>
           </StepShell>
@@ -719,7 +769,9 @@ export function AddBusinessWizard({
                 "• חוזה שכירות ארוך בתנאים טובים",
                 "• כל הציוד כלול במחיר",
               ].join("\n")}
+              aria-describedby="description-help"
             />
+            <p id="description-help" className="mt-1 text-xs text-slate-500">{ADDRESS_PRIVACY_HINT}</p>
           </StepShell>
         )}
 
@@ -894,11 +946,9 @@ export function AddBusinessWizard({
         )}
       </div>
 
-      <ErrorText>{submitError}</ErrorText>
-
       {isLastStep && (
         <p className="mt-6 text-sm text-slate-600">
-          בלחיצה על &quot;פרסום העסק&quot; אתם מאשרים שהפרטים במודעה נכונים ושאתם מוסמכים להציע את העסק, בהתאם ל
+          בלחיצה על &quot;המשך לבחירת מסלול&quot; אתם מאשרים שהפרטים במודעה נכונים ושאתם מוסמכים להציע את העסק, בהתאם ל
           <Link href="/terms" target="_blank" className="font-semibold text-brand-700 underline underline-offset-2">תקנון</Link>
           {" "}ול
           <Link href="/privacy" target="_blank" className="font-semibold text-brand-700 underline underline-offset-2">מדיניות הפרטיות</Link>.
@@ -906,11 +956,11 @@ export function AddBusinessWizard({
       )}
 
       <div className="mt-8 flex items-center justify-between">
-        <Button variant="ghost" onClick={goBack} disabled={stepIndex === 0 || isPending}>
+        <Button variant="ghost" onClick={goBack} disabled={stepIndex === 0}>
           חזרה
         </Button>
-        <Button onClick={goNext} disabled={!canGoNext() || isPending}>
-          {isUploading ? "מעלה קבצים..." : isPending ? "שולח..." : isLastStep ? "פרסום העסק" : "הבא"}
+        <Button onClick={goNext} disabled={!canGoNext()}>
+          {isLastStep ? "המשך לבחירת מסלול" : "הבא"}
         </Button>
       </div>
     </div>

@@ -1,8 +1,34 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { cache } from "react";
 import { BusinessCard } from "@/components/business/BusinessCard";
 import { BusinessSearch } from "@/components/business/search/BusinessSearch";
-import { getCategoryGroups, getCities, searchBusinesses } from "@/lib/queries";
+import { getCategoryGroups as fetchCategoryGroups, getCities, searchBusinesses } from "@/lib/queries";
 import { parseSearchParams, toBusinessFilters, type SearchState } from "@/lib/businessSearch";
+import { socialMetadata } from "@/lib/seo/social";
+import { categoryPagePath } from "@/lib/seo/slugs";
+
+// Shared by generateMetadata and the page, so the groups are queried once per request
+const getCategoryGroups = cache(fetchCategoryGroups);
+
+/** "{category group} למכירה" when the results are filtered to one group, else "עסקים למכירה". */
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const { category } = parseSearchParams(await searchParams);
+  const group = category ? (await getCategoryGroups()).find((g) => g.id === category) : undefined;
+  const title = group ? `${group.name} למכירה` : "עסקים למכירה";
+  const description = "עסקים למכירה בכל הארץ – מסעדות, קיוסקים, חנויות, זכיינות ועוד. סננו לפי תחום, מיקום ומחיר.";
+  return {
+    title,
+    description,
+    // A category page is its own page in search results; any other filter folds into it (or into /businesses)
+    alternates: { canonical: group ? categoryPagePath(group.id) : "/businesses" },
+    ...socialMetadata({ title: `${title} | Ownit`, description, url: group ? categoryPagePath(group.id) : "/businesses" }),
+  };
+}
 
 /**
  * What "שמירת חיפוש" can store, or null when it can't store this search as-is.

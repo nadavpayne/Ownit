@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ConfirmEmailButton } from "@/components/auth/ConfirmEmailButton";
 
-export const metadata: Metadata = { title: "אישור החשבון - Ownit", robots: { index: false } };
+export const metadata: Metadata = { title: "אישור החשבון", robots: { index: false } };
 
 // Landing page of the link in the sign-up email. Confirming takes a click on the
 // button, so email security scanners that open links can't confirm on their own.

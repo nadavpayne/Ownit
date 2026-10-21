@@ -61,7 +61,8 @@ export const businessSchema = z
     categoryId: z.string().min(1, "יש לבחור קטגוריה"),
     title: publicText(3, 120, "יש להזין כותרת לעסק", "הכותרת ארוכה מדי (עד 120 תווים)"),
     cityId: z.string().min(1, "יש לבחור עיר"),
-    address: optionalPublicText(200, "הכתובת ארוכה מדי"),
+    address: publicText(3, 200, "יש להזין כתובת מדויקת (רחוב ומספר)", "הכתובת ארוכה מדי"),
+    addressPrivate: z.boolean().default(false),
     reasonForSale: optionalPublicText(1000, "סיבת המכירה ארוכה מדי (עד 1,000 תווים)"),
     // Empty when the seller ticks "לא ניתן לחשוף את המחיר" (priceHidden); the listing then shows "מחיר לפי פנייה"
     price: z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number().positive("יש להזין מחיר תקין").optional()),
@@ -133,7 +134,8 @@ export function parseListingEdit(type: ListingType, fields: Record<string, strin
     categoryId: raw("categoryId"),
     title: raw("title"),
     cityId: raw("cityId"),
-    address: optional("address"),
+    address: raw("address"),
+    addressPrivate: fields.addressPrivate === "true",
     reasonForSale: type === "RENT" ? undefined : optional("reasonForSale"),
     price: raw("price"),
     priceHidden: fields.priceHidden === "true",
@@ -197,3 +199,9 @@ export const BUSINESS_STATUS_LABELS: Record<string, string> = {
   REJECTED: "נדחה",
   SOLD: "נמכר",
 };
+
+/** Shown under the description field: the exact address is only revealed after contact. */
+export const ADDRESS_PRIVACY_HINT = "אל תכתבו כתובת מדויקת או שם רחוב בתיאור – לכתובת יש שדה משלה, שם אפשר גם להסתיר אותה";
+
+/** The checkbox under the address field (add-business wizard and edit form). */
+export const ADDRESS_PRIVATE_LABEL = "להציג את הכתובת רק לצוות Ownit";

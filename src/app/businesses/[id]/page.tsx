@@ -1,13 +1,23 @@
+import { cache, Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getBusinessById, getSimilarBusinesses } from "@/lib/queries";
 import { getBusinessViewCounts } from "@/lib/views";
 import { getBusinessHealthSummary } from "@/lib/healthCheck";
-import { formatPrice } from "@/lib/format";
+import { formatNumber, formatPrice } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, TREND_LABELS } from "@/lib/financials";
+import { isPublicListing, listingMetaDescription, listingMetaTitle, listingUrl } from "@/lib/listingMeta";
+import { getListingPath, listingIdFromParam } from "@/lib/seo/slugs";
+import { listingBreadcrumbJsonLd, listingProductJsonLd } from "@/lib/seo/jsonLd";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { socialMetadata } from "@/lib/seo/social";
+import { listingShareDescription, listingShareImage } from "@/lib/seo/listingShare";
 import { Badge } from "@/components/ui/Badge";
+import { RelatedListings } from "@/components/business/RelatedListings";
+import { RelatedListingsSkeleton } from "@/components/business/RelatedListingsSkeleton";
 import { BusinessGallery } from "@/components/business/BusinessGallery";
 import { BusinessViewCounter } from "@/components/business/BusinessViewCounter";
 import { BusinessHealthLine } from "@/components/admin/BusinessHealthLine";
@@ -19,28 +29,66 @@ import { RemoveListingButton } from "@/components/admin/RemoveListingButton";
 import { FeaturedToggleButton } from "@/components/admin/FeaturedToggleButton";
 import { AdminListingTools } from "@/components/admin/AdminListingTools";
 import { OpenListingEditorButton } from "@/components/admin/AdminListingEditor";
+import { ShareButtons } from "@/components/business/ShareButtons";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import {
   BUSINESS_TYPE_LABELS,
   PARTNER_TYPE_LABELS,
 } from "@/lib/validations/business";
 
+// generateMetadata and the page share one fetch per request
+const getListing = cache(getBusinessById);
+
+// The [id] param is "{category}-{city}-{id}" (or a bare id from old links); lookup is by the id at the end
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const business = await getListing(listingIdFromParam((await params).id));
+  // Pending / rejected listings are visible to their owner and admins only
+  // Missing (or hidden from this visitor): the page calls notFound(), and not-found.tsx sets the title
+  if (!business || !isPublicListing(business.status)) {
+    return { title: business ? listingMetaTitle(business) : "העסק לא נמצא", robots: { index: false } };
+  }
+  const url = listingUrl(business);
+  return {
+    title: listingMetaTitle(business),
+    description: listingMetaDescription(business),
+    alternates: { canonical: url },
+    // Share card: price-first description and the seller's photo (or the branded card)
+    ...socialMetadata({
+      title: listingMetaTitle(business),
+      description: listingShareDescription(business),
+      url,
+      image: listingShareImage(business, url),
+    }),
+  };
+}
+
 export default async function BusinessDetailPage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ view?: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { id } = await params;
-  const { view } = await searchParams;
+  const { id: param } = await params;
+  const query = await searchParams;
+  const view = query.view;
   const signedIn = await auth();
   // "צפה כמשתמש": an admin sees the page as a signed-out visitor would
   const asVisitor = signedIn?.user?.role === "ADMIN" && view === "visitor";
   const session = asVisitor ? null : signedIn;
 
-  const business = await getBusinessById(id);
+  const id = listingIdFromParam(param);
+  const business = await getListing(id);
   if (!business) notFound();
+
+  // Old /businesses/{id} links and outdated slugs (category or city changed) → 308 to the canonical path, keeping the query
+  const path = getListingPath(business);
+  if (decodeURIComponent(param) !== path.slice("/businesses/".length)) {
+    const qs = new URLSearchParams(
+      Object.entries(query).flatMap(([k, v]) => (Array.isArray(v) ? v : v == null ? [] : [v]).map((x) => [k, x]))
+    ).toString();
+    permanentRedirect(qs ? `${path}?${qs}` : path);
+  }
 
   const isOwnerOrAdmin =
     session?.user?.id === business.sellerId || session?.user?.role === "ADMIN";
@@ -102,6 +150,14 @@ export default async function BusinessDetailPage({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
+      {isPublicListing(business.status) && (
+        <JsonLd
+          data={[
+            listingBreadcrumbJsonLd(business, listingUrl(business)),
+            business.status === "PUBLISHED" ? listingProductJsonLd(business, listingUrl(business), listingMetaDescription(business)) : null,
+          ]}
+        />
+      )}
       {isAdmin && <AdminListingTools businessId={business.id} />}
       {asVisitor && (
         <div className="fixed bottom-4 right-4 z-40 flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-3 rounded-2xl bg-slate-900 px-4 py-3 text-sm text-white shadow-lg">
@@ -109,7 +165,7 @@ export default async function BusinessDetailPage({
             תצוגה כמשתמש
             {business.status !== "PUBLISHED" && business.status !== "SOLD" && " · המודעה לא מוצגת לציבור כרגע"}
           </span>
-          <Link href={`/businesses/${business.id}`} className="font-semibold text-brand-200 underline hover:text-white">
+          <Link href={path} className="font-semibold text-brand-200 underline hover:text-white">
             חזרה לתצוגת מנהל
           </Link>
         </div>
@@ -205,11 +261,12 @@ export default async function BusinessDetailPage({
           </h1>
           <p className="mt-1 text-slate-500">
             {business.city.name}
-            {business.address && isOwnerOrAdmin ? ` · ${business.address}` : ""}
+            {business.address && (!business.addressPrivate || isOwnerOrAdmin) ? ` · ${business.address}` : ""}
           </p>
-          {business.address && !isOwnerOrAdmin && (
+          <p className="mt-1 text-xs text-slate-500">מס&apos; מודעה: {business.listingNumber}</p>
+          {business.address && business.addressPrivate && (
             <p className="mt-1 text-xs text-slate-500">
-              הכתובת המדויקת חסויה — תוצג לאחר יצירת קשר עם המוכר
+              {isOwnerOrAdmin ? "הכתובת מוצגת רק לך ולצוות Ownit" : "הכתובת המדויקת חסויה — תוצג לאחר יצירת קשר עם המוכר"}
             </p>
           )}
           <BusinessViewCounter businessId={business.id} initial={viewCounts} />
@@ -261,6 +318,17 @@ export default async function BusinessDetailPage({
             <FavoriteButton businessId={business.id} initiallyFavorited={!!favorite} />
           </div>
 
+          {business.status === "PUBLISHED" && (
+            <div className="mt-4">
+              <ShareButtons
+                url={listingUrl(business)}
+                title={business.title}
+                city={business.city.name}
+                priceText={business.price == null ? null : formatNumber(business.price.toString())}
+              />
+            </div>
+          )}
+
           <div className="mt-6 border-t border-slate-200 pt-6">
             {business.status === "PUBLISHED" ? (
               <InquiryForm
@@ -269,6 +337,7 @@ export default async function BusinessDetailPage({
                 defaultEmail={session?.user?.email ?? ""}
                 similar={similar.map((b) => ({
                   id: b.id,
+                  href: getListingPath(b),
                   title: b.title,
                   price: b.price?.toString() ?? null,
                   mainImageUrl: b.mainImageUrl,
@@ -285,6 +354,13 @@ export default async function BusinessDetailPage({
           </div>
         </aside>
       </div>
+
+      {/* Streams in after the listing itself */}
+      {isPublicListing(business.status) && (
+        <Suspense fallback={<RelatedListingsSkeleton />}>
+          <RelatedListings listing={business} />
+        </Suspense>
+      )}
     </div>
   );
 }

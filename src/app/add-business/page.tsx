@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getCategoryGroups, getCities } from "@/lib/queries";
@@ -5,6 +7,16 @@ import { getComparablesByGroup } from "@/lib/valuationQueries";
 import { AddBusinessWizard } from "@/components/business/AddBusinessWizard";
 import { isDirectUploadEnabled } from "@/lib/blobConfig";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
+
+const TITLE = "פרסום עסק למכירה";
+const DESCRIPTION = "פרסמו את העסק שלכם מול קונים רציניים – בלי עמלת תיווך.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  ...socialMetadata({ title: `${TITLE} | Ownit`, description: DESCRIPTION, url: "/add-business" }),
+  alternates: { canonical: "/add-business" },
+};
 
 export default async function AddBusinessPage() {
   // Open to everyone: a visitor who isn't signed in fills in the whole wizard and

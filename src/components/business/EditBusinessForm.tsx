@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { ErrorText, Input, Label, Select, Textarea, fieldBaseClass } from "@/components/ui/Field";
 import { CategoryPicker } from "@/components/ui/CategoryPicker";
 import { LocationPicker } from "@/components/ui/LocationPicker";
+import { AddressAutocomplete } from "@/components/ui/AddressAutocomplete";
 import { formatNumber } from "@/lib/format";
 import { digitsWithCommasKeepingCaret } from "@/lib/numberInput";
 import { ACCEPTED_IMAGE_TYPES, uploadListingPhoto } from "@/lib/imageUpload";
@@ -20,7 +21,7 @@ import {
   type TrendValue,
   type VisibilityValue,
 } from "@/lib/financials";
-import { ADMIN_STATUS_OPTIONS, PARTNER_TYPE_LABELS, parseListingEdit } from "@/lib/validations/business";
+import { ADDRESS_PRIVACY_HINT, ADDRESS_PRIVATE_LABEL, ADMIN_STATUS_OPTIONS, PARTNER_TYPE_LABELS, parseListingEdit } from "@/lib/validations/business";
 
 type CategoryGroup = { id: string; name: string; categories: { id: string; name: string }[] };
 
@@ -29,6 +30,8 @@ export type EditValues = {
   categoryId: string;
   cityId: string;
   address: string;
+  /** "true" when only the Ownit team sees the address */
+  addressPrivate: "true" | "";
   price: string;
   /** "true" when the price isn't disclosed ("מחיר לפי פנייה") */
   priceHidden: "true" | "";
@@ -78,6 +81,7 @@ export function EditBusinessForm({
   onSaved,
   onCancel,
   onDirtyChange,
+  returnTo = "/my-businesses",
 }: {
   businessId: string;
   type: "SALE" | "PARTNERSHIP" | "FRANCHISE" | "RENT";
@@ -93,6 +97,8 @@ export function EditBusinessForm({
   /** Default: a link back to "העסקים שלי" */
   onCancel?: () => void;
   onDirtyChange?: (dirty: boolean) => void;
+  /** Where saving or cancelling leads when there's no callback (e.g. back to checkout) */
+  returnTo?: string;
 }) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
@@ -146,7 +152,7 @@ export function EditBusinessForm({
   function cancel() {
     if (dirty && !window.confirm(UNSAVED_WARNING)) return;
     if (onCancel) onCancel();
-    else router.push("/my-businesses");
+    else router.push(returnTo);
   }
 
   function submit() {
@@ -202,7 +208,7 @@ export function EditBusinessForm({
       savedRef.current = true;
       if (onSaved) onSaved();
       else {
-        router.push(`/my-businesses?updated=${businessId}`);
+        router.push(returnTo === "/my-businesses" ? `/my-businesses?updated=${businessId}` : returnTo);
         router.refresh();
       }
     });
@@ -277,7 +283,9 @@ export function EditBusinessForm({
             value={values.description}
             onChange={(e) => set("description", e.target.value)}
             aria-invalid={!!errors.description}
+            aria-describedby="description-help"
           />
+          <p id="description-help" className="mt-1 text-xs text-slate-500">{ADDRESS_PRIVACY_HINT}</p>
           <ErrorText>{errors.description}</ErrorText>
         </div>
         {!isRent && (
@@ -305,9 +313,23 @@ export function EditBusinessForm({
             <ErrorText>{errors.cityId}</ErrorText>
           </div>
           <div>
-            <Label htmlFor="address">כתובת מדויקת (לא חובה)</Label>
-            <Input id="address" maxLength={200} value={values.address} onChange={(e) => set("address", e.target.value)} placeholder="רחוב ומספר" />
-            <p className="mt-1 text-xs text-slate-500">לא מוצגת לגולשים, רק לבעל המודעה ולצוות</p>
+            <Label htmlFor="address" required>כתובת מדויקת</Label>
+            <AddressAutocomplete
+              id="address"
+              value={values.address}
+              onChange={(address) => set("address", address)}
+              cityName={cities.find((c) => c.id === values.cityId)?.name}
+              invalid={!!errors.address}
+            />
+            <label className="mt-2 flex cursor-pointer items-start gap-2 text-sm text-slate-700">
+              <input
+                type="checkbox"
+                checked={values.addressPrivate === "true"}
+                onChange={(e) => set("addressPrivate", e.target.checked ? "true" : "")}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600"
+              />
+              <span>{ADDRESS_PRIVATE_LABEL} (בלי הסימון הכתובת מוצגת במודעה לכולם)</span>
+            </label>
             <ErrorText>{errors.address}</ErrorText>
           </div>
         </div>

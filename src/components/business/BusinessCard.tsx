@@ -7,6 +7,7 @@ import { BUSINESS_TYPE_LABELS } from "@/lib/validations/business";
 import { getImageCredit, isIllustrativeImage } from "@/lib/images";
 import { IllustrativeIcon } from "@/components/business/IllustrativeLabel";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
+import { getListingPath } from "@/lib/seo/slugs";
 
 export type BusinessCardData = {
   id: string;
@@ -16,7 +17,7 @@ export type BusinessCardData = {
   status: string;
   type: string;
   verificationStatus?: string;
-  category: { name: string };
+  category: { name: string; slug: string };
   city: { name: string };
   // Turnover is shown publicly only as a range
   financials?: { revenueRange: RevenueRangeValue | null } | null;
@@ -26,8 +27,17 @@ export type BusinessCardData = {
  * `rowOnMobile`: on phones the card is a horizontal row (photo on the right,
  * details beside it) so several listings fit on screen; from sm up it's the
  * regular vertical card. Used on the /businesses results list.
+ * `imageSizes`: overrides the photo's `sizes` when the card sits in a different layout.
  */
-export function BusinessCard({ business, rowOnMobile = false }: { business: BusinessCardData; rowOnMobile?: boolean }) {
+export function BusinessCard({
+  business,
+  rowOnMobile = false,
+  imageSizes,
+}: {
+  business: BusinessCardData;
+  rowOnMobile?: boolean;
+  imageSizes?: string;
+}) {
   const isVerified = business.verificationStatus === "VERIFIED";
   const isSold = business.status === "SOLD";
   const revenue = business.financials?.revenueRange
@@ -36,7 +46,7 @@ export function BusinessCard({ business, rowOnMobile = false }: { business: Busi
 
   return (
     <Link
-      href={`/businesses/${business.id}`}
+      href={getListingPath(business)}
       className={`group flex overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-lg ${
         rowOnMobile ? "flex-row sm:flex-col" : "flex-col"
       }`}
@@ -52,7 +62,7 @@ export function BusinessCard({ business, rowOnMobile = false }: { business: Busi
             alt={business.title}
             fill
             className="object-cover transition-transform group-hover:scale-105"
-            sizes={rowOnMobile ? "(max-width: 640px) 40vw, (max-width: 1024px) 50vw, 33vw" : "(max-width: 768px) 100vw, 25vw"}
+            sizes={imageSizes ?? (rowOnMobile ? "(max-width: 640px) 40vw, (max-width: 1024px) 50vw, 33vw" : "(max-width: 768px) 100vw, 25vw")}
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-slate-300">

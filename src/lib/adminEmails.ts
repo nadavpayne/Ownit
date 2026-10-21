@@ -1,6 +1,7 @@
 import { escapeHtml } from "@/lib/html";
 import { formatPhone, formatPrice, type ListingPrice } from "@/lib/format";
 import { button, layout, row, siteUrl, table } from "@/lib/leadEmails";
+import { getListingPath, type ListingPathData } from "@/lib/seo/slugs";
 
 const TYPE_LABELS: Record<string, string> = {
   SALE: "עסק למכירה",
@@ -15,8 +16,7 @@ export type ListingChange = { label: string; before: string; after: string };
  * To the Ownit admin, when a seller edits a live listing (it stays live, so the
  * admin can check the change and reject it if needed) or resubmits a rejected one.
  */
-export function adminListingEditedEmail(listing: {
-  id: string;
+export function adminListingEditedEmail(listing: ListingPathData & {
   title: string;
   resubmitted: boolean;
   seller: { fullName: string; email: string };
@@ -40,7 +40,7 @@ export function adminListingEditedEmail(listing: {
       listing.resubmitted ? "עסק עודכן וממתין לאישור" : "מודעה פעילה עודכנה",
       `<p style="margin:0 0 16px">${intro}</p>
       ${table([row("מפרסם", `${escapeHtml(listing.seller.fullName)} · <span dir="ltr">${escapeHtml(listing.seller.email)}</span>`), ...rows])}
-      ${button(`${base}/businesses/${listing.id}`, "צפייה במודעה")}
+      ${button(`${base}${getListingPath(listing)}`, "צפייה במודעה")}
       <p style="margin:12px 0 0;font-size:14px"><a href="${base}/my-businesses/${listing.id}/edit" style="color:#c2410c">עריכת המודעה</a> (גם מנהלים יכולים לערוך)</p>`
     ),
   };
@@ -52,7 +52,7 @@ export function adminNewListingEmail(listing: {
   title: string;
   type: string;
   price: ListingPrice;
-  category: { name: string };
+  category: { name: string; slug: string };
   city: { name: string };
   seller: { fullName: string; email: string; phone: string | null };
   documentCount: number;
@@ -78,7 +78,7 @@ export function adminNewListingEmail(listing: {
       `<p style="margin:0 0 16px">העסק עדיין לא מוצג באתר. אחרי שתאשרו אותו הוא יתפרסם.</p>
       ${table(rows)}
       ${button(`${base}/admin`, "לאישור עסקים")}
-      <p style="margin:12px 0 0;font-size:14px"><a href="${base}/businesses/${listing.id}" style="color:#c2410c">צפייה במודעה</a></p>`
+      <p style="margin:12px 0 0;font-size:14px"><a href="${base}${getListingPath(listing)}" style="color:#c2410c">צפייה במודעה</a></p>`
     ),
   };
 }

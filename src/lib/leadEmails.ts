@@ -1,6 +1,7 @@
 import { escapeHtml } from "@/lib/html";
 import { formatPhone, formatPrice, type ListingPrice } from "@/lib/format";
 import { trafficSourceLabel } from "@/lib/leadSource";
+import { getListingPath, type ListingPathData } from "@/lib/seo/slugs";
 
 // Hebrew, RTL email bodies for the leads flow. Every value that came from a
 // user (buyer details, listing title, admin notes) goes through escapeHtml.
@@ -57,14 +58,15 @@ export function adminNewLeadEmail(
     utmSource: string | null;
     utmCampaign: string | null;
   },
-  listing: { title: string; price: ListingPrice }
+  listing: { listingNumber: number; title: string; price: ListingPrice }
 ) {
-  const subject = `פנייה חדשה — ${listing.title}`;
+  const subject = `פנייה חדשה – מודעה ${listing.listingNumber} – ${listing.title}`;
   const body = `
-    <p style="margin:0 0 12px">התקבלה פנייה חדשה על <strong>${escapeHtml(listing.title)}</strong> (${formatPrice(listing.price)}).</p>
+    <p style="margin:0 0 12px">התקבלה פנייה חדשה על <strong>${escapeHtml(listing.title)}</strong> (${formatPrice(listing.price)}), מס' מודעה <strong>${listing.listingNumber}</strong>.</p>
     ${button(`${siteUrl()}/admin/leads/${lead.id}`, "לטיפול בפנייה ←")}
     <div style="height:20px"></div>
     ${table([
+      row("מס' מודעה", String(listing.listingNumber)),
       row("שם", escapeHtml(lead.fullName)),
       row("טלפון", `<span dir="ltr">${escapeHtml(formatPhone(lead.phone))}</span>`),
       row("אימייל", `<span dir="ltr">${escapeHtml(lead.email)}</span>`),
@@ -77,17 +79,17 @@ export function adminNewLeadEmail(
 }
 
 /** To the buyer, right after they submit. */
-export function buyerConfirmationEmail(buyerName: string, listing: { id: string; title: string }) {
+export function buyerConfirmationEmail(buyerName: string, listing: ListingPathData & { title: string }) {
   const subject = "פנייתך התקבלה — Ownit";
   const body = `
     <p style="margin:0 0 12px">שלום ${escapeHtml(buyerName)},</p>
-    <p style="margin:0 0 12px">קיבלנו את הפנייה שלך לגבי <a href="${siteUrl()}/businesses/${listing.id}" style="color:#ea580c;font-weight:bold">${escapeHtml(listing.title)}</a>.</p>
+    <p style="margin:0 0 12px">קיבלנו את הפנייה שלך לגבי <a href="${siteUrl()}${getListingPath(listing)}" style="color:#ea580c;font-weight:bold">${escapeHtml(listing.title)}</a>.</p>
     <p style="margin:0 0 12px">צוות Ownit יבדוק אותה ויחזור אליך תוך 24 שעות.</p>`;
   return { subject, html: layout("פנייתך התקבלה", body) };
 }
 
 export type ForwardEmailInput = {
-  listing: { id: string; title: string };
+  listing: ListingPathData & { title: string };
   sellerName: string;
   buyer: { fullName: string; phone: string; email: string };
   /** The buyer's message — the admin may edit it before sending */
@@ -103,7 +105,7 @@ export const defaultForwardSubject = (listingTitle: string) => `קונה מתע�
 export function sellerForwardedLeadEmail(input: ForwardEmailInput) {
   const { listing, buyer } = input;
   const note = input.personalNote.trim();
-  const listingLink = `<a href="${siteUrl()}/businesses/${listing.id}" style="color:#ea580c;font-weight:bold">${escapeHtml(listing.title)}</a>`;
+  const listingLink = `<a href="${siteUrl()}${getListingPath(listing)}" style="color:#ea580c;font-weight:bold">${escapeHtml(listing.title)}</a>`;
   const body = `
     <p style="margin:0 0 12px">שלום ${escapeHtml(input.sellerName)},</p>
     ${note ? `<p style="margin:0 0 16px;padding:12px;border-right:4px solid #ea580c;background:#fff7ed;white-space:pre-line">${escapeHtml(note)}</p>` : ""}
@@ -129,13 +131,13 @@ export function sellerForwardedLeadEmail(input: ForwardEmailInput) {
 /** To the buyer, when the admin offers other listings. */
 export function buyerSuggestionsEmail(
   buyerName: string,
-  listings: { id: string; title: string; price: ListingPrice; city: { name: string } }[]
+  listings: (ListingPathData & { title: string; price: ListingPrice })[]
 ) {
   const subject = "עסקים נוספים שיכולים להתאים לך — Ownit";
   const items = listings
     .map(
       (l) => `<li style="margin:0 0 10px">
-        <a href="${siteUrl()}/businesses/${l.id}" style="font-weight:bold;color:#ea580c">${escapeHtml(l.title)}</a><br>
+        <a href="${siteUrl()}${getListingPath(l)}" style="font-weight:bold;color:#ea580c">${escapeHtml(l.title)}</a><br>
         <span style="color:#64748b">${escapeHtml(l.city.name)} · ${formatPrice(l.price)}</span>
       </li>`
     )

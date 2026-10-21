@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 
-export const metadata: Metadata = { title: "שכחתי סיסמה - Ownit", robots: { index: false } };
+export const metadata: Metadata = { title: "שכחתי סיסמה", robots: { index: false } };
 
 export default function ForgotPasswordPage() {
   return (

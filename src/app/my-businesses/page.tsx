@@ -7,8 +7,9 @@ import { formatPrice } from "@/lib/format";
 import { BUSINESS_STATUS_LABELS, BUSINESS_TYPE_LABELS } from "@/lib/validations/business";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
 import { MyBusinessActions } from "@/components/business/MyBusinessActions";
+import { getListingPath } from "@/lib/seo/slugs";
 
-export const metadata: Metadata = { title: "העסקים שלי - Ownit", robots: { index: false } };
+export const metadata: Metadata = { title: "העסקים שלי", robots: { index: false } };
 
 const STATUS_STYLES = {
   PENDING: "bg-amber-50 text-amber-800",
@@ -44,7 +45,7 @@ export default async function MyBusinessesPage({ searchParams }: PageProps<"/my-
       createdAt: true,
       soldAt: true,
       city: { select: { name: true } },
-      category: { select: { name: true } },
+      category: { select: { name: true, slug: true } },
       _count: { select: { leads: true, favorites: true } },
     },
   });
@@ -93,7 +94,7 @@ export default async function MyBusinessesPage({ searchParams }: PageProps<"/my-
                 <li key={b.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
                   <div className="flex flex-col gap-4 p-4 sm:flex-row sm:p-5">
                     <Link
-                      href={`/businesses/${b.id}`}
+                      href={getListingPath(b)}
                       className="relative block aspect-[4/3] w-full shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:w-48"
                       tabIndex={-1}
                       aria-hidden="true"
@@ -116,7 +117,7 @@ export default async function MyBusinessesPage({ searchParams }: PageProps<"/my-
                         </span>
                       </div>
                       <h2 className="mt-2 text-lg font-bold text-slate-900">
-                        <Link href={`/businesses/${b.id}`} className="hover:text-brand-700">
+                        <Link href={getListingPath(b)} className="hover:text-brand-700">
                           {b.title}
                         </Link>
                       </h2>
@@ -142,7 +143,7 @@ export default async function MyBusinessesPage({ searchParams }: PageProps<"/my-
 
                   <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-4 sm:px-5">
                     <p className="mb-3 text-sm text-slate-600">{STATUS_NOTES[b.status]}</p>
-                    <MyBusinessActions businessId={b.id} title={b.title} status={b.status} />
+                    <MyBusinessActions businessId={b.id} listingPath={getListingPath(b)} title={b.title} status={b.status} />
                   </div>
                 </li>
               ))}

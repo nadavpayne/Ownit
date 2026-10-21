@@ -7,13 +7,15 @@ const isDev = process.env.NODE_ENV === "development";
 // from anywhere else, framing the site, plugins and form posts to other origins.
 // - *.blob.vercel-storage.com / vercel.com: listing photos and browser uploads (Vercel Blob)
 // - challenges.cloudflare.com: the Turnstile bot check on public forms
+// - Google Maps (maps.googleapis.com, places.googleapis.com, gstatic, fonts): the address
+//   suggestions and map on the add-business / edit forms (lib/googleMaps)
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com",
-  "font-src 'self'",
-  "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://challenges.cloudflare.com",
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://maps.googleapis.com https://*.gstatic.com${isDev ? " 'unsafe-eval'" : ""}`,
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://*.googleapis.com https://*.gstatic.com https://*.google.com",
+  "font-src 'self' https://fonts.gstatic.com",
+  "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://challenges.cloudflare.com https://maps.googleapis.com https://places.googleapis.com",
   "frame-src https://challenges.cloudflare.com",
   "object-src 'none'",
   "base-uri 'self'",

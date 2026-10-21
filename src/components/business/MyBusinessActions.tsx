@@ -10,10 +10,12 @@ import { ErrorText } from "@/components/ui/Field";
 /** The buttons under each listing on /my-businesses. */
 export function MyBusinessActions({
   businessId,
+  listingPath,
   title,
   status,
 }: {
   businessId: string;
+  listingPath: string;
   title: string;
   status: "PENDING" | "PUBLISHED" | "REJECTED" | "SOLD";
 }) {
@@ -21,6 +23,7 @@ export function MyBusinessActions({
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [confirmingSold, setConfirmingSold] = useState(false);
 
   function run(action: () => Promise<{ success: true } | { success: false; error: string }>) {
     setError(null);
@@ -31,8 +34,30 @@ export function MyBusinessActions({
         return;
       }
       setConfirmingDelete(false);
+      setConfirmingSold(false);
       router.refresh();
     });
+  }
+
+  if (confirmingSold) {
+    return (
+      <div role="alertdialog" aria-label={`${title} נמכר`} className="rounded-xl bg-emerald-50 p-4">
+        <p className="text-sm font-semibold text-emerald-900">מזל טוב! לסמן את &quot;{title}&quot; כנמכר?</p>
+        <p className="mt-1 text-sm text-slate-700">
+          החיוב החודשי על המודעה ייעצר מהיום, גם אם תקופת ההתחייבות עוד לא הסתיימה, והעסק יעבור לרשימת &quot;עסקים שנמכרו
+          לאחרונה&quot; באתר.
+        </p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button disabled={isPending} onClick={() => run(() => setBusinessSold(businessId, true))}>
+            {isPending ? "שומר..." : "כן, העסק נמכר"}
+          </Button>
+          <Button variant="ghost" disabled={isPending} onClick={() => setConfirmingSold(false)}>
+            ביטול
+          </Button>
+        </div>
+        <ErrorText>{error}</ErrorText>
+      </div>
+    );
   }
 
   if (confirmingDelete) {
@@ -63,14 +88,14 @@ export function MyBusinessActions({
           עריכת המודעה
         </Link>
         <Link
-          href={`/businesses/${businessId}`}
+          href={listingPath}
           className="inline-flex items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
         >
           צפייה במודעה
         </Link>
         {status === "PUBLISHED" && (
-          <Button variant="outline" className="py-2.5" disabled={isPending} onClick={() => run(() => setBusinessSold(businessId, true))}>
-            {isPending ? "שומר..." : "סימון כנמכר"}
+          <Button variant="outline" className="py-2.5" disabled={isPending} onClick={() => setConfirmingSold(true)}>
+            העסק נמכר
           </Button>
         )}
         {status === "SOLD" && (

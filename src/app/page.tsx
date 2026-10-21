@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SearchBar } from "@/components/home/SearchBar";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
@@ -13,6 +14,16 @@ import {
   getRecentBusinesses,
   getRecentlySoldBusinesses,
 } from "@/lib/queries";
+import { siteJsonLd } from "@/lib/seo/jsonLd";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { DEFAULT_TITLE } from "@/lib/seo/site";
+import { socialMetadata } from "@/lib/seo/social";
+
+export const metadata: Metadata = {
+  title: { absolute: DEFAULT_TITLE },
+  alternates: { canonical: "/" },
+  ...socialMetadata({ title: DEFAULT_TITLE, url: "/" }),
+};
 
 // Prerendered, and rebuilt when an admin approves or rejects a listing (moderation.ts)
 // or a user's listings are deleted. This is the backstop for changes made outside the
@@ -30,6 +41,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={siteJsonLd()} />
       {/* No overflow-hidden: the location picker's list must be able to drop below the hero */}
       {/* Phones: everything ~30% smaller so the first listings peek above the fold */}
       <section className="relative px-4 pb-10 pt-11 text-center text-white md:pb-28 md:pt-16">

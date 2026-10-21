@@ -27,7 +27,7 @@ export type MyBusinessResult =
 const MAX_PHOTOS = 30;
 
 const EDIT_FIELDS = [
-  "title", "categoryId", "cityId", "address", "price", "priceHidden", "reasonForSale", "description", "partnerType",
+  "title", "categoryId", "cityId", "address", "addressPrivate", "price", "priceHidden", "reasonForSale", "description", "partnerType",
   "contactName", "contactEmail", "contactPhone", "businessAgeYears", "employeeCount", "revenueRange",
   "annualRevenue", "ownerMonthlyProfit", "monthlyRent", "otherMonthlyCosts", "trend", "financialsVisibility",
 ] as const;
@@ -47,7 +47,7 @@ async function findOwnListing(businessId: string) {
 }
 
 function refreshListingPages(businessId: string) {
-  revalidatePath(`/businesses/${businessId}`);
+  revalidatePath("/businesses/[id]", "page");
   revalidatePath("/my-businesses");
   // Search results and the prerendered home page (recent / featured / sold lists) may show it
   revalidatePath("/businesses");
@@ -70,6 +70,7 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
       categoryId: true,
       cityId: true,
       address: true,
+      addressPrivate: true,
       price: true,
       reasonForSale: true,
       description: true,
@@ -189,6 +190,7 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
       categoryId: data.categoryId,
       cityId: data.cityId,
       address: data.address ?? null,
+      addressPrivate: data.addressPrivate,
       price: data.priceHidden ? null : data.price,
       reasonForSale: isRent ? null : data.reasonForSale ?? null,
       description: data.description,
@@ -205,7 +207,7 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
         ? { partnershipDetails: { upsert: { create: { partnerType: data.partnerType }, update: { partnerType: data.partnerType } } } }
         : {}),
     },
-    select: { category: { select: { name: true } }, city: { select: { name: true } } },
+    select: { category: { select: { name: true, slug: true } }, city: { select: { name: true } } },
   });
 
   // Photos taken out of the listing: their files go too (after the database, so nothing is lost if it failed)
@@ -223,6 +225,7 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
       { label: "קטגוריה", before: current.category.name, after: updated.category.name },
       { label: "עיר", before: current.city.name, after: updated.city.name },
       { label: "כתובת", before: text(current.address), after: text(data.address) },
+      { label: "הצגת הכתובת", before: current.addressPrivate ? "רק לצוות" : "לכולם", after: data.addressPrivate ? "רק לצוות" : "לכולם" },
       { label: isRent ? "שכירות חודשית" : "מחיר מבוקש", before: formatPrice(current.price), after: formatPrice(data.priceHidden ? null : data.price) },
       { label: "סיבת המכירה", before: short(text(current.reasonForSale)), after: short(text(isRent ? null : data.reasonForSale)) },
       { label: "תיאור", before: short(current.description), after: short(data.description) },
@@ -266,6 +269,8 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
         if (!admin) return;
         const { subject, html } = adminListingEditedEmail({
           id: businessId,
+          category: updated.category,
+          city: updated.city,
           title: data.title,
           resubmitted,
           seller: current.seller,
@@ -294,6 +299,9 @@ export async function setBusinessSold(businessId: string, sold: boolean): Promis
     data: sold ? { status: "SOLD", soldAt: new Date() } : { status: "PUBLISHED", soldAt: null },
     select: { id: true },
   });
+  // shortcut: billing isn't stored yet (mock payments, no subscription table), so "sold" stops nothing
+  // here; with a real provider, cancel the listing's recurring charge at this point (and decide
+  // whether "החזרה למכירה" restarts it)
   refreshListingPages(businessId);
   return { success: true };
 }

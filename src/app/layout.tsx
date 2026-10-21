@@ -7,6 +7,8 @@ import { DevStylesheetRefresh } from "@/components/layout/DevStylesheetRefresh";
 import { TrafficSourceTracker } from "@/components/layout/TrafficSourceTracker";
 import { AccessibilityWidget } from "@/components/accessibility/AccessibilityWidget";
 import { A11Y_BOOT_SCRIPT } from "@/components/accessibility/a11ySettings";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL } from "@/lib/seo/site";
+import { socialMetadata } from "@/lib/seo/social";
 import "./globals.css";
 import "./accessibility.css";
 
@@ -15,9 +17,13 @@ const heebo = Heebo({
   subsets: ["hebrew", "latin"],
 });
 
+// Pages set `title` as a plain string and the template adds "| Ownit".
+// Share tags default to the generic Ownit card (app/opengraph-image.tsx); pages override via socialMetadata().
 export const metadata: Metadata = {
-  title: "Ownit - קנייה ומכירה של עסקים",
-  description: "המרקטפלייס לקנייה ומכירה של עסקים בישראל",
+  metadataBase: new URL(SITE_URL),
+  title: { default: DEFAULT_TITLE, template: "%s | Ownit" },
+  description: DEFAULT_DESCRIPTION,
+  ...socialMetadata({ title: DEFAULT_TITLE }),
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

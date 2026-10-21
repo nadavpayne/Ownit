@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
+import { groupSlugsForType } from "@/lib/listingTypeGroups";
 import { sendEmail } from "@/lib/email";
 import { formatPrice, type ListingPrice } from "@/lib/format";
+import { getListingPath } from "@/lib/seo/slugs";
 
 type PublishedBusiness = {
   id: string;
@@ -9,7 +11,8 @@ type PublishedBusiness = {
   cityId: string;
   categoryId: string;
   type: string;
-  category: { groupId: string };
+  category: { groupId: string; slug: string };
+  city: { name: string };
 };
 
 export async function notifyMatchingSavedSearches(business: PublishedBusiness) {
@@ -28,7 +31,14 @@ export async function notifyMatchingSavedSearches(business: PublishedBusiness) {
       AND: [
         { OR: [{ cityId: null }, { cityId: business.cityId }] },
         { OR: [{ categoryId: null }, { categoryId: business.categoryId }] },
-        { OR: [{ groupId: null }, { groupId: business.category.groupId }] },
+        {
+          OR: [
+            { groupId: null },
+            { groupId: business.category.groupId },
+            // A franchise listing also matches a search saved on the "זכיינות" group (lib/listingTypeGroups)
+            { group: { slug: { in: groupSlugsForType(business.type) } } },
+          ],
+        },
         { OR: [{ type: null }, { type: business.type as "SALE" | "PARTNERSHIP" | "FRANCHISE" | "RENT" }] },
         ...priceMatch,
       ],
@@ -46,7 +56,7 @@ export async function notifyMatchingSavedSearches(business: PublishedBusiness) {
         `<p>שלום,</p>
          <p>התפרסם עסק חדש שתואם לאחד מהחיפושים השמורים שלך:</p>
          <p><strong>${business.title}</strong> — ${formatPrice(business.price)}</p>
-         <p><a href="${siteUrl}/businesses/${business.id}">לצפייה בעסק</a></p>`
+         <p><a href="${siteUrl}${getListingPath(business)}">לצפייה בעסק</a></p>`
       );
       await prisma.savedSearch.update({
         where: { id: match.id },

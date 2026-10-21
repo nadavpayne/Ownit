@@ -50,7 +50,8 @@ export async function moderateBusiness(
       cityId: true,
       categoryId: true,
       type: true,
-      category: { select: { groupId: true } },
+      category: { select: { groupId: true, slug: true } },
+      city: { select: { name: true } },
       seller: { select: { fullName: true, email: true } },
     },
   });
@@ -68,7 +69,7 @@ export async function moderateBusiness(
     }
   }
 
-  revalidatePath(`/businesses/${businessId}`);
+  revalidatePath("/businesses/[id]", "page");
   // The home page is prerendered: rebuild its "עסקים שנוספו לאחרונה" / featured lists
   revalidatePath("/");
   return { success: true };
@@ -95,7 +96,7 @@ export async function setVerificationBadge(businessId: string, verified: boolean
     data: { verificationStatus: verified ? "VERIFIED" : "REJECTED" },
   });
 
-  revalidatePath(`/businesses/${businessId}`);
+  revalidatePath("/businesses/[id]", "page");
   revalidatePath("/businesses");
   revalidatePath("/");
   return { success: true };
@@ -117,7 +118,7 @@ export async function setFeatured(businessId: string, featured: boolean): Promis
 
   await prisma.business.update({ where: { id: businessId }, data: { isFeatured: featured } });
 
-  revalidatePath(`/businesses/${businessId}`);
+  revalidatePath("/businesses/[id]", "page");
   revalidatePath("/");
   return { success: true };
 }

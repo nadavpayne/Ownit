@@ -2,6 +2,8 @@ import { getPendingBusinesses, resolveContact } from "@/lib/queries";
 import { BusinessCard } from "@/components/business/BusinessCard";
 import { requireAdminPage } from "@/lib/adminGuard";
 
+export const metadata = { title: "מודעות לאישור" };
+
 export default async function AdminPage() {
   await requireAdminPage();
 

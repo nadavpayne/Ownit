@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ResetPasswordForm } from "@/components/auth/ResetPasswordForm";
 
-export const metadata: Metadata = { title: "בחירת סיסמה חדשה - Ownit", robots: { index: false } };
+export const metadata: Metadata = { title: "בחירת סיסמה חדשה", robots: { index: false } };
 
 // Landing page of the link in the password-reset email
 export default async function ResetPasswordPage({ searchParams }: PageProps<"/reset-password">) {

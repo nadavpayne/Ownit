@@ -2,10 +2,12 @@ import { prisma } from "@/lib/prisma";
 import type { ListingPrice } from "@/lib/format";
 import type { Prisma } from "@/generated/prisma/client";
 import { getRegionCities, type RegionValue } from "@/lib/regions";
+import { getListingPath } from "@/lib/seo/slugs";
+import { typesForGroupSlug } from "@/lib/listingTypeGroups";
 
 // Public queries use explicit `select`s so the private contact fields
 // (contactName / contactEmail / contactPhone) can never leak into public pages.
-const CARD_SELECT = {
+export const CARD_SELECT = {
   id: true,
   title: true,
   price: true,
@@ -13,7 +15,7 @@ const CARD_SELECT = {
   status: true,
   type: true,
   verificationStatus: true,
-  category: { select: { name: true } },
+  category: { select: { name: true, slug: true } },
   city: { select: { name: true } },
   // Turnover is only ever shown publicly as a range
   financials: { select: { revenueRange: true } },
@@ -82,10 +84,18 @@ export type BusinessSearchFilters = {
 
 const MAX_QUERY_TERMS = 8;
 
-function searchWhere(filters: BusinessSearchFilters): Prisma.BusinessWhereInput {
+/** A category group matches by the listing's category, or by its type when that type is also a group (lib/listingTypeGroups). */
+async function groupWhere(groupId: string): Promise<Prisma.BusinessWhereInput> {
+  const group = await prisma.categoryGroup.findUnique({ where: { id: groupId }, select: { slug: true } });
+  const types = group ? typesForGroupSlug(group.slug) : [];
+  const byCategory = { category: { groupId } };
+  return types.length ? { OR: [byCategory, { type: { in: types } }] } : byCategory;
+}
+
+async function searchWhere(filters: BusinessSearchFilters): Promise<Prisma.BusinessWhereInput> {
   const and: Prisma.BusinessWhereInput[] = [];
 
-  if (filters.groupId) and.push({ category: { groupId: filters.groupId } });
+  if (filters.groupId) and.push(await groupWhere(filters.groupId));
 
   // Every word has to appear somewhere, so "פיצה חיפה" finds a pizzeria in Haifa
   const terms = (filters.q ?? "").split(/\s+/).filter(Boolean).slice(0, MAX_QUERY_TERMS);
@@ -130,7 +140,7 @@ function searchWhere(filters: BusinessSearchFilters): Prisma.BusinessWhereInput 
 }
 
 export async function searchBusinesses(filters: BusinessSearchFilters) {
-  const where = searchWhere(filters);
+  const where = await searchWhere(filters);
 
   if (filters.sort === "profit_desc") {
     // Sorted here, not in SQL: only public profits may decide the order (sorting on
@@ -173,7 +183,7 @@ export async function searchBusinesses(filters: BusinessSearchFilters) {
 }
 
 export async function countBusinesses(filters: BusinessSearchFilters) {
-  return prisma.business.count({ where: searchWhere(filters) });
+  return prisma.business.count({ where: await searchWhere(filters) });
 }
 
 const CONTACT_SELECT = {
@@ -242,11 +252,13 @@ export async function getBusinessById(id: string) {
     where: { id },
     select: {
       id: true,
+      listingNumber: true,
       title: true,
       type: true,
       status: true,
       price: true,
       address: true,
+      addressPrivate: true,
       reasonForSale: true,
       description: true,
       mainImageUrl: true,
@@ -254,7 +266,8 @@ export async function getBusinessById(id: string) {
       isFeatured: true,
       sellerId: true,
       categoryId: true,
-      category: { select: { name: true } },
+      cityId: true,
+      category: { select: { name: true, slug: true, groupId: true } },
       city: { select: { name: true } },
       images: { select: { id: true, url: true }, orderBy: { order: "asc" } },
       financials: { select: FINANCIALS_SELECT },
@@ -311,6 +324,15 @@ export async function getSimilarBusinesses(business: { id: string; categoryId: s
     take: 20,
   });
   return [...picked, ...similarPrice.sort(byCloseness)].slice(0, limit);
+}
+
+/** The canonical listing path behind a short /l/<number> link, if it exists. */
+export async function getListingPathByNumber(listingNumber: number) {
+  const row = await prisma.business.findUnique({
+    where: { listingNumber },
+    select: { id: true, category: { select: { slug: true } }, city: { select: { name: true } } },
+  });
+  return row ? getListingPath(row) : null;
 }
 
 // Pending or rejected listings stay favorited but aren't shown until they're public again

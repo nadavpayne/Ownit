@@ -14,6 +14,7 @@ import { appendTrafficSource } from "@/lib/trafficSource";
 /** Plain values only: props of a client component can't carry Prisma Decimals. */
 export type SimilarListing = {
   id: string;
+  href: string;
   title: string;
   price: string | null;
   mainImageUrl: string | null;
@@ -52,7 +53,7 @@ export function InquiryForm({
               {similar.map((b) => (
                 <li key={b.id}>
                   <Link
-                    href={`/businesses/${b.id}`}
+                    href={b.href}
                     className="flex items-center gap-3 rounded-xl border border-slate-200 p-2 transition-colors hover:border-brand-500 hover:bg-brand-50"
                   >
                     <span className="relative h-14 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">

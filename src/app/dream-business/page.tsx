@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { getCategoryGroups, getCities, getUserSavedSearches } from "@/lib/queries";
@@ -6,6 +8,16 @@ import { BUSINESS_TYPE_LABELS } from "@/lib/validations/business";
 import { DreamBusinessForm } from "@/components/business/DreamBusinessForm";
 import { DeleteSavedSearchButton } from "@/components/business/DeleteSavedSearchButton";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
+
+const TITLE = "התראה על עסק חדש";
+const DESCRIPTION = "ספרו לנו איזה עסק אתם מחפשים ונעדכן אתכם במייל כשיתווסף עסק מתאים.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  ...socialMetadata({ title: `${TITLE} | Ownit`, description: DESCRIPTION, url: "/dream-business" }),
+  alternates: { canonical: "/dream-business" },
+};
 
 export default async function DreamBusinessPage() {
   const session = await auth();

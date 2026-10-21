@@ -6,7 +6,7 @@ import { safeCallbackUrl } from "@/lib/safeRedirect";
 import { needsSignupCompletion } from "@/lib/socialAuth";
 import { CompleteSignupForm } from "@/components/auth/CompleteSignupForm";
 
-export const metadata: Metadata = { title: "השלמת ההרשמה - Ownit", robots: { index: false } };
+export const metadata: Metadata = { title: "השלמת ההרשמה", robots: { index: false } };
 
 // Where a Google / Apple sign-up lands (the proxy sends it here until it's done):
 // accept the terms and add a mobile number, and for a new account pick a name and

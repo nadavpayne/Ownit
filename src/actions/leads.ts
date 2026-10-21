@@ -59,7 +59,15 @@ export async function createLead(listingId: string, formData: FormData): Promise
 
   const listing = await prisma.business.findUnique({
     where: { id: listingId },
-    select: { id: true, title: true, price: true, status: true },
+    select: {
+      id: true,
+      listingNumber: true,
+      title: true,
+      price: true,
+      status: true,
+      category: { select: { slug: true } },
+      city: { select: { name: true } },
+    },
   });
   if (!listing || listing.status !== "PUBLISHED") {
     return { success: false, error: "העסק הזה לא זמין כרגע לפניות" };

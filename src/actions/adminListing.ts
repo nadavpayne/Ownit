@@ -30,7 +30,7 @@ export async function setListingStatus(businessId: string, status: QuickStatus):
     select: { id: true },
   });
 
-  revalidatePath(`/businesses/${businessId}`);
+  revalidatePath("/businesses/[id]", "page");
   revalidatePath("/businesses");
   revalidatePath("/my-businesses");
   revalidatePath("/");

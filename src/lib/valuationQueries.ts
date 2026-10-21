@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
+import { getListingPath } from "@/lib/seo/slugs";
 
-export type Comparable = { id: string; title: string; city: string; price: number };
+export type Comparable = { id: string; href: string; title: string; city: string; price: number };
 
 export type GroupComparables = {
   count: number;
@@ -31,7 +32,7 @@ export async function getComparablesByGroup(): Promise<Record<string, GroupCompa
       title: true,
       price: true,
       city: { select: { name: true } },
-      category: { select: { groupId: true } },
+      category: { select: { groupId: true, slug: true } },
     },
     orderBy: { createdAt: "desc" },
   });
@@ -39,7 +40,7 @@ export async function getComparablesByGroup(): Promise<Record<string, GroupCompa
   const byGroup = new Map<string, Comparable[]>();
   for (const row of rows) {
     const list = byGroup.get(row.category.groupId) ?? [];
-    list.push({ id: row.id, title: row.title, city: row.city.name, price: Number(row.price) });
+    list.push({ id: row.id, href: getListingPath(row), title: row.title, city: row.city.name, price: Number(row.price) });
     byGroup.set(row.category.groupId, list);
   }
 

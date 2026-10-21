@@ -1,6 +1,18 @@
+import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social";
 import { auth } from "@/lib/auth";
 import { AskQuestionForm } from "@/components/faq/AskQuestionForm";
 import { FaqList } from "@/components/faq/FaqList";
+
+const TITLE = "שאלות ותשובות";
+const DESCRIPTION = "כל מה שרציתם לדעת על קנייה ומכירה של עסקים ב-Ownit.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  ...socialMetadata({ title: `${TITLE} | Ownit`, description: DESCRIPTION, url: "/faq" }),
+  alternates: { canonical: "/faq" },
+};
 
 export default async function FaqPage() {
   const session = await auth();

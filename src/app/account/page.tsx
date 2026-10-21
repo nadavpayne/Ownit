@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { DeleteAccountForm } from "@/components/auth/DeleteAccountForm";
 
-export const metadata: Metadata = { title: "החשבון שלי - Ownit" };
+export const metadata: Metadata = { title: "החשבון שלי", robots: { index: false } };
 
 const ROLE_LABELS = { BUYER: "קונה", SELLER: "מוכר/ת", ADMIN: "מנהל/ת" } as const;
 

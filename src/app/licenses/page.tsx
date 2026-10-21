@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { allImageCredits } from "@/lib/images";
 
-export const metadata: Metadata = { title: "רישיונות וקרדיטים - Ownit" };
+export const metadata: Metadata = { title: "רישיונות וקרדיטים" };
 
 // Third-party material used on the site and the license each one is used under.
 // When adding a font, icon set, photo or library, add it here too.

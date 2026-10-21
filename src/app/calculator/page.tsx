@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
+import { socialMetadata } from "@/lib/seo/social";
 import { getCategoryGroups, getCities } from "@/lib/queries";
 import { getComparablesByGroup } from "@/lib/valuationQueries";
 import { ValuationCalculator } from "@/components/calculator/ValuationCalculator";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
 
+const TITLE = "מחשבון שווי עסק";
+const DESCRIPTION = "כמה שווה העסק שלכם? הערכת שווי חינמית תוך דקה לפי תחום, מחזור ורווח.";
+
 export const metadata: Metadata = {
-  title: "מחשבון שווי עסק | Ownit",
-  description: "הערכת שווי מהירה וחינמית לעסק שלכם, לפי תחום, עיר, מחזור ורווח.",
+  title: TITLE,
+  description: DESCRIPTION,
+  ...socialMetadata({ title: `${TITLE} | Ownit`, description: DESCRIPTION, url: "/calculator" }),
 };
 
 // Open to everyone, no account needed. An account is asked for only when a visitor

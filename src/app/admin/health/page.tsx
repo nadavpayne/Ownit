@@ -5,6 +5,8 @@ import type { HealthIssue } from "@/lib/healthCheck";
 import { RunHealthCheckButton } from "@/components/admin/RunHealthCheckButton";
 import { requireAdminPage } from "@/lib/adminGuard";
 
+export const metadata = { title: "בדיקת תקינות" };
+
 export default async function AdminHealthPage() {
   await requireAdminPage();
 
@@ -64,6 +66,7 @@ export default async function AdminHealthPage() {
             <section className="mt-6 flex flex-col gap-3">
               {[...groups.values()].map((group) => (
                 <div key={group.businessId ?? "site"} className="rounded-2xl border border-slate-200 bg-white p-4">
+                  {/* Stored issues keep only the id: /businesses/{id} redirects to the listing's canonical URL */}
                   {group.businessId ? (
                     <Link href={`/businesses/${group.businessId}`} className="font-bold text-slate-900 hover:text-brand-700 hover:underline">
                       {group.title}

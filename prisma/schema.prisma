@@ -61,33 +61,33 @@ enum VerificationStatus {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  fullName     String
-  email        String   @unique
-  phone        String?
+  id               String    @id @default(cuid())
+  fullName         String
+  email            String    @unique
+  phone            String?
   // Null for accounts created with Google / Apple that never set a password
-  passwordHash String?
-  role         UserRole @default(BUYER)
+  passwordHash     String?
+  role             UserRole  @default(BUYER)
   // Set when the user clicks the link in the confirmation email (double opt-in).
   // Accounts from before confirmation existed were marked confirmed by the migration.
   emailVerifiedAt  DateTime?
   // Sign-up checkbox: 18+, terms and privacy policy. Versions come from content/legal/config.ts.
   // Null for accounts from before the checkbox existed.
-  termsAcceptedAt DateTime?
-  termsVersion    String?
-  privacyVersion  String?
+  termsAcceptedAt  DateTime?
+  termsVersion     String?
+  privacyVersion   String?
   // Newsletter / marketing email, asked separately and unchecked by default (never implied by sign-in)
   marketingOptIn   Boolean   @default(false)
   marketingOptInAt DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
-  businesses      Business[]       @relation("SellerBusinesses")
+  businesses      Business[]               @relation("SellerBusinesses")
   favorites       Favorite[]
   contactMessages ContactMessage[]
   savedSearches   SavedSearch[]
-  leads           Lead[]           @relation("LeadBuyer")
-  forwardedLeads  Lead[]           @relation("LeadForwardedBy")
+  leads           Lead[]                   @relation("LeadBuyer")
+  forwardedLeads  Lead[]                   @relation("LeadForwardedBy")
   leadActivities  LeadActivity[]
   emailTokens     EmailVerificationToken[]
   passwordResets  PasswordResetToken[]
@@ -186,6 +186,9 @@ model City {
 
 model Business {
   id            String       @id @default(cuid())
+  // Human-readable listing number ("מס' מודעה"), shown on the page and in lead emails.
+  // Starts at 1001; existing listings were numbered in createdAt order by the migration.
+  listingNumber Int          @unique @default(autoincrement())
   title         String
   type          BusinessType
   categoryId    String
@@ -193,6 +196,8 @@ model Business {
   cityId        String
   city          City         @relation(fields: [cityId], references: [id])
   address       String?
+  // The seller ticked "only the Ownit team sees the address": hidden from the public listing
+  addressPrivate Boolean     @default(false)
   // Null when the seller chose "לא ניתן לחשוף את המחיר": shown as "מחיר לפי פנייה",
   // left out of price filters and the valuation comparables, sorted last by price
   price         Decimal?     @db.Decimal(12, 2)
@@ -231,6 +236,8 @@ model Business {
   @@index([type])
   @@index([categoryId])
   @@index([cityId])
+  // Related listings on the listing page: published listings in the same category
+  @@index([status, categoryId])
 }
 
 model BusinessImage {
@@ -433,13 +440,13 @@ model Lead {
   // Privacy policy version in force when the consent was given (content/legal/config.ts)
   privacyVersion  String?
 
-  status              LeadStatus           @default(NEW)
-  score               Int                  @default(0) // 0–100, see lib/leadScoring.ts
-  isBroker            Boolean              @default(false) // derived from inquirerType
-  internalNotes       String?              @db.Text // admin only
-  rejectionReason     LeadRejectionReason?
-  rejectionNote       String?              @db.Text
-  suggestedListingIds String[]             @default([])
+  status               LeadStatus           @default(NEW)
+  score                Int                  @default(0) // 0–100, see lib/leadScoring.ts
+  isBroker             Boolean              @default(false) // derived from inquirerType
+  internalNotes        String?              @db.Text // admin only
+  rejectionReason      LeadRejectionReason?
+  rejectionNote        String?              @db.Text
+  suggestedListingIds  String[]             @default([])
   // Latest send to the seller (first forward or a re-send)
   forwardedAt          DateTime?
   forwardedById        String?
@@ -447,8 +454,8 @@ model Lead {
   forwardedWithContact Boolean?
 
   // Source metadata. userAgent is kept raw; the admin screen shows a parsed summary.
-  userAgent String?
-  referrer  String? // page the form was sent from
+  userAgent       String?
+  referrer        String? // page the form was sent from
   // Traffic source captured on landing (sessionStorage). "" = captured, nothing there
   // (direct visit); null = not captured (leads from before tracking existed).
   trafficReferrer String?

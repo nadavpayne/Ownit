@@ -36,7 +36,7 @@ export function PublishAuthStep({
     <div>
       <h2 className="text-xl font-extrabold text-slate-900 md:text-2xl">כמעט סיימנו! נשאר רק לפרסם</h2>
       <p className="mt-2 text-slate-600">
-        כל הפרטים שמילאתם נשמרו. כדי לפרסם את העסק, צרו חשבון חינמי או התחברו — והמודעה תישלח מיד.
+        כל הפרטים שמילאתם נשמרו. כדי לפרסם את העסק, צרו חשבון חינמי או התחברו — ומיד אחר כך תבחרו מסלול פרסום.
       </p>
 
       <div role="tablist" className="mt-6 flex gap-1 rounded-xl bg-slate-100 p-1">

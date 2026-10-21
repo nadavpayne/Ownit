@@ -21,6 +21,7 @@ import {
 } from "@/lib/valuation";
 import type { GroupComparables } from "@/lib/valuationQueries";
 import { CalculatorIcon } from "@/components/calculator/CalculatorIcon";
+import { categoryPagePath } from "@/lib/seo/slugs";
 
 type Group = { id: string; slug: string; name: string };
 
@@ -499,7 +500,7 @@ function ComparablesCard({
             {comps.samples.map((c) => (
               <li key={c.id}>
                 <Link
-                  href={`/businesses/${c.id}`}
+                  href={c.href}
                   {...linkTarget}
                   className="flex items-center justify-between gap-3 py-2.5 hover:text-brand-700"
                 >
@@ -513,7 +514,7 @@ function ComparablesCard({
             ))}
           </ul>
           {comps.count > comps.samples.length && (
-            <Link href={`/businesses?groupId=${groupId}`} {...linkTarget} className="mt-2 inline-block text-sm font-semibold text-brand-700 hover:underline">
+            <Link href={categoryPagePath(groupId)} {...linkTarget} className="mt-2 inline-block text-sm font-semibold text-brand-700 hover:underline">
               לכל העסקים בתחום
             </Link>
           )}
