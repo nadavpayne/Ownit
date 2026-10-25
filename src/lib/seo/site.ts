@@ -1,3 +1,5 @@
+import { LEGAL_DETAILS } from "@/content/legal/config";
+
 // Site-wide SEO constants. Canonical, Open Graph, sitemap and JSON-LD URLs are built
 // from SITE_URL: always the real domain on the live site, NEXT_PUBLIC_SITE_URL elsewhere
 // (localhost in dev, a preview URL on Vercel previews).
@@ -25,3 +27,17 @@ export function absoluteUrl(path: string): string {
 
 /** Base URL for robots.txt and the sitemap: the same as SITE_URL. */
 export const CRAWL_BASE_URL = SITE_URL;
+
+/**
+ * Public contact channels, shown in the footer and in the Organization structured data.
+ * Email and phone are the ones already published on the legal pages (content/legal/config).
+ * TODO(owner): fill in Instagram and WhatsApp. An empty value is simply left out everywhere.
+ */
+export const CONTACT = {
+  /** e.g. "https://www.instagram.com/<handle>" */
+  instagramUrl: "",
+  /** International format without "+" or spaces, e.g. "9725XXXXXXXX" (used for a wa.me link) */
+  whatsappNumber: "",
+  email: LEGAL_DETAILS.privacyEmail,
+  phone: LEGAL_DETAILS.phone,
+};

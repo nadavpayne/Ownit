@@ -11,8 +11,9 @@ import {
   clearFilters,
   countActiveFilters,
   rangeChipLabel,
-  toQueryString,
+  searchPath,
   type SearchState,
+  type SlugLookup,
   type SortValue,
 } from "@/lib/businessSearch";
 import { PRICE_RANGES } from "@/lib/priceRanges";
@@ -86,6 +87,10 @@ export function BusinessSearch({
   categoryGroups,
   resultCount,
   saveFilters,
+  groupSlugs,
+  citySlugs,
+  heading = "עסקים למכירה",
+  intro,
   children,
 }: {
   state: SearchState;
@@ -94,6 +99,13 @@ export function BusinessSearch({
   resultCount: number;
   /** Set when the current search can be saved as-is (see the page for when it can't) */
   saveFilters: { cityId?: string; categoryId?: string; groupId?: string; type?: string; priceRange?: string } | null;
+  /** id → slug, so a category / city-only search goes to its clean page */
+  groupSlugs: SlugLookup;
+  citySlugs: SlugLookup;
+  /** The page's H1 (category / city pages have their own) */
+  heading?: string;
+  /** Short text under the results count, on category / city pages */
+  intro?: ReactNode;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -120,10 +132,10 @@ export function BusinessSearch({
       setSyncedQ(next.q);
       startTransition(() => {
         setOptimisticState(next);
-        router[mode](`/businesses${toQueryString(next)}`, { scroll: false });
+        router[mode](searchPath(next, groupSlugs, citySlugs), { scroll: false });
       });
     },
-    [router, setOptimisticState]
+    [router, setOptimisticState, groupSlugs, citySlugs]
   );
 
   /** A filter change, keeping whatever is typed in the box right now */
@@ -178,7 +190,7 @@ export function BusinessSearch({
       </div>
 
       <div ref={titleRef} className="relative px-4 pb-1 pt-5 text-center text-white md:pb-2 md:pt-10">
-        <h1 className={`text-[26px] font-extrabold leading-tight md:text-4xl ${HERO_TITLE_SHADOW}`}>עסקים למכירה</h1>
+        <h1 className={`text-[26px] font-extrabold leading-tight md:text-4xl ${HERO_TITLE_SHADOW}`}>{heading}</h1>
       </div>
 
       {/* Scrolls away with the page (only the site header stays pinned). z-30 keeps
@@ -343,6 +355,7 @@ export function BusinessSearch({
       </div>
 
       <div className="mx-auto max-w-6xl px-4 pb-8 pt-3 md:pt-6">
+        {intro && <div className="mb-4 max-w-3xl text-sm leading-relaxed text-slate-600 md:text-base">{intro}</div>}
         <div className="mb-3 flex items-center justify-between gap-2 md:mb-4">
           <p className="text-sm font-medium text-slate-600" aria-live="polite">
             {resultsCountLabel(resultCount)}

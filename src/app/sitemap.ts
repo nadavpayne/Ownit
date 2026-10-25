@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
+import { PUBLISHED_GUIDES } from "@/content/guides";
 import { CRAWL_BASE_URL } from "@/lib/seo/site";
-import { categoryPagePath, getListingPath } from "@/lib/seo/slugs";
-import { getSitemapCategoryGroups, getSitemapListings } from "@/lib/seo/sitemapQueries";
+import { CITY_SLUGS, browsePath, getListingPath } from "@/lib/seo/slugs";
+import { getSitemapListings } from "@/lib/seo/sitemapQueries";
 
 // Rebuilt at most hourly, so new listings appear without a deploy
 export const revalidate = 3600;
@@ -22,12 +23,33 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: Entry["ch
 
 const url = (path: string) => `${CRAWL_BASE_URL}${path}`;
 
-/** /sitemap.xml: public pages, non-empty category pages and every public listing at its canonical URL. */
+/**
+ * /sitemap.xml: public pages, the category / city / category+city pages that have live
+ * listings, reviewed guides, and every public listing at its canonical URL.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [listings, groups] = await Promise.all([getSitemapListings(), getSitemapCategoryGroups()]);
+  const listings = await getSitemapListings();
+
+  // Browse pages exist in the sitemap only while they have live listings (same rule as their pages)
+  const browse = new Set<string>();
+  for (const l of listings) {
+    if (l.status !== "PUBLISHED") continue;
+    const category = l.category.group.slug;
+    const city = CITY_SLUGS[l.city.name];
+    browse.add(browsePath({ category }));
+    if (city) browse.add(browsePath({ city })).add(browsePath({ category, city }));
+  }
+
   return [
     ...STATIC_PAGES.map((p) => ({ url: url(p.path), changeFrequency: p.changeFrequency, priority: p.priority })),
-    ...groups.map((g) => ({ url: url(categoryPagePath(g.id)), changeFrequency: "daily" as const, priority: 0.6 })),
+    ...[...browse].sort().map((path) => ({
+      url: url(path),
+      changeFrequency: "daily" as const,
+      // Category+city pages are narrower than a whole category or city
+      priority: path.split("/").length > 4 ? 0.5 : 0.6,
+    })),
+    ...(PUBLISHED_GUIDES.length ? [{ url: url("/guides"), changeFrequency: "monthly" as const, priority: 0.6 }] : []),
+    ...PUBLISHED_GUIDES.map((g) => ({ url: url(`/guides/${g.slug}`), lastModified: new Date(g.modified), changeFrequency: "monthly" as const, priority: 0.6 })),
     ...listings.map((l) => ({
       url: url(getListingPath(l)),
       lastModified: l.updatedAt,

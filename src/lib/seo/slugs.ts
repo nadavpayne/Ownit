@@ -90,9 +90,22 @@ export function listingSegment(listing: ListingPathData): string {
   return [category, city, listing.id].filter(Boolean).join("-");
 }
 
-/** A category group's results page, e.g. "/businesses?category={groupId}". Use for every link to one. */
-export function categoryPagePath(groupId: string): string {
-  return `/businesses?category=${encodeURIComponent(groupId)}`;
+/** City.name for a city URL slug ("tel-aviv" → "תל אביב-יפו"), or undefined. */
+export function cityNameFromSlug(slug: string): string | undefined {
+  return Object.keys(CITY_SLUGS).find((name) => CITY_SLUGS[name] === slug);
+}
+
+/**
+ * Clean browse URL for a category group and/or city (by their English slugs):
+ * /businesses/category/{group}, /businesses/city/{city}, /businesses/category/{group}/{city}.
+ * The fixed "category" / "city" segment can't collide with a listing URL, which always ends in an id.
+ * Use for every link to a category or city page.
+ */
+export function browsePath({ category, city }: { category?: string; city?: string }): string {
+  if (category && city) return `/businesses/category/${category}/${city}`;
+  if (category) return `/businesses/category/${category}`;
+  if (city) return `/businesses/city/${city}`;
+  return "/businesses";
 }
 
 /** Site-relative listing path, e.g. "/businesses/kiosk-ramat-gan-{id}". Use for every internal link. */

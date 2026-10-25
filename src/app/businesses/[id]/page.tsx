@@ -154,7 +154,7 @@ export default async function BusinessDetailPage({
         <JsonLd
           data={[
             listingBreadcrumbJsonLd(business, listingUrl(business)),
-            business.status === "PUBLISHED" ? listingProductJsonLd(business, listingUrl(business), listingMetaDescription(business)) : null,
+            listingProductJsonLd(business, listingUrl(business), listingMetaDescription(business)),
           ]}
         />
       )}

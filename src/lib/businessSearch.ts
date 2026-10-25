@@ -10,6 +10,7 @@ import type { BusinessSearchFilters } from "@/lib/queries";
 import { PRICE_RANGES, parsePriceRange } from "@/lib/priceRanges";
 import { PROFIT_RANGES, parseProfitRange } from "@/lib/profitRanges";
 import { isRegionValue, type RegionValue } from "@/lib/regions";
+import { browsePath } from "@/lib/seo/slugs";
 
 export const SORT_OPTIONS = [
   { value: "newest", label: "חדש ביותר", short: "חדש ביותר" },
@@ -86,6 +87,23 @@ export function toQueryString(state: SearchState): string {
   if (state.sort !== "newest") params.set("sort", state.sort);
   const query = params.toString();
   return query ? `?${query}` : "";
+}
+
+/** id → English slug, for category groups and cities */
+export type SlugLookup = Record<string, string>;
+
+/**
+ * Where a search lives: the clean category / city page when that's all it filters on,
+ * otherwise /businesses with the query string. Both forms show the same results.
+ */
+export function searchPath(state: SearchState, groupSlugs: SlugLookup, citySlugs: SlugLookup): string {
+  const category = state.category ? groupSlugs[state.category] : undefined;
+  const city = state.city ? citySlugs[state.city] : undefined;
+  const browseOnly =
+    !state.q && !state.region && !state.price && !state.profit && !state.categoryId && !state.type && state.sort === "newest";
+  const slugsKnown = (!state.category || category) && (!state.city || city);
+  if (browseOnly && slugsKnown) return browsePath({ category, city });
+  return `/businesses${toQueryString(state)}`;
 }
 
 export function toParamsRecord(state: SearchState): Record<string, string> {

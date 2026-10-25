@@ -267,7 +267,7 @@ export async function getBusinessById(id: string) {
       sellerId: true,
       categoryId: true,
       cityId: true,
-      category: { select: { name: true, slug: true, groupId: true } },
+      category: { select: { name: true, slug: true, groupId: true, group: { select: { name: true, slug: true } } } },
       city: { select: { name: true } },
       images: { select: { id: true, url: true }, orderBy: { order: "asc" } },
       financials: { select: FINANCIALS_SELECT },
@@ -351,4 +351,19 @@ export async function getUserSavedSearches(userId: string) {
     include: { city: true, category: true, group: true },
     orderBy: { createdAt: "desc" },
   });
+}
+
+/** The category groups with the most live listings (footer links), most first. */
+export async function getTopCategoryGroups(limit = 6) {
+  const rows = await prisma.business.findMany({
+    where: { status: "PUBLISHED" },
+    select: { category: { select: { group: { select: { name: true, slug: true } } } } },
+  });
+  const counts = new Map<string, { name: string; slug: string; count: number }>();
+  for (const { category } of rows) {
+    const g = counts.get(category.group.slug) ?? { ...category.group, count: 0 };
+    g.count += 1;
+    counts.set(g.slug, g);
+  }
+  return [...counts.values()].sort((a, b) => b.count - a.count).slice(0, limit);
 }

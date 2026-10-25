@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { categoryPagePath } from "@/lib/seo/slugs";
+import { browsePath } from "@/lib/seo/slugs";
 
 /**
  * One scrollable row of category pills on every screen size.
@@ -75,7 +75,7 @@ export function CategoryCarousel({
           {groups.map((group) => (
             <Link
               key={group.id}
-              href={categoryPagePath(group.id)}
+              href={browsePath({ category: group.slug })}
               className="flex min-w-[calc((100vw-2.5rem)/2.5)] shrink-0 items-center justify-center rounded-full border border-brand-500 bg-white px-5 py-2.5 text-sm font-semibold whitespace-nowrap text-brand-600 transition-colors hover:bg-brand-50 sm:min-w-0"
             >
               {group.name}

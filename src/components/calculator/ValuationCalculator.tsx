@@ -21,7 +21,7 @@ import {
 } from "@/lib/valuation";
 import type { GroupComparables } from "@/lib/valuationQueries";
 import { CalculatorIcon } from "@/components/calculator/CalculatorIcon";
-import { categoryPagePath } from "@/lib/seo/slugs";
+import { browsePath } from "@/lib/seo/slugs";
 
 type Group = { id: string; slug: string; name: string };
 
@@ -289,7 +289,7 @@ export function ValuationCalculator({
 
           {group && (
             <ComparablesCard
-              groupId={group.id}
+              groupSlug={group.slug}
               groupName={group.name}
               comps={comps}
               // Inside the wizard a listing opens in a new tab, so the draft stays put
@@ -476,12 +476,12 @@ function EstimateDetails({
 }
 
 function ComparablesCard({
-  groupId,
+  groupSlug,
   groupName,
   comps,
   newTab,
 }: {
-  groupId: string;
+  groupSlug: string;
   groupName: string;
   comps: GroupComparables | undefined;
   newTab: boolean;
@@ -514,7 +514,7 @@ function ComparablesCard({
             ))}
           </ul>
           {comps.count > comps.samples.length && (
-            <Link href={categoryPagePath(groupId)} {...linkTarget} className="mt-2 inline-block text-sm font-semibold text-brand-700 hover:underline">
+            <Link href={browsePath({ category: groupSlug })} {...linkTarget} className="mt-2 inline-block text-sm font-semibold text-brand-700 hover:underline">
               לכל העסקים בתחום
             </Link>
           )}

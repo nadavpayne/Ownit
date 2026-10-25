@@ -1,25 +1,78 @@
 import Link from "next/link";
 import { Logo } from "@/components/layout/Logo";
+import { GUIDES } from "@/content/guides";
+import { getTopCategoryGroups } from "@/lib/queries";
+import { CONTACT } from "@/lib/seo/site";
+import { browsePath } from "@/lib/seo/slugs";
 
-export function Footer() {
+const LINK = "hover:text-brand-600";
+
+function Column({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <h2 className="mb-3 text-sm font-bold text-slate-900">{title}</h2>
+      <ul className="space-y-2">{children}</ul>
+    </div>
+  );
+}
+
+/** Site footer: top categories, tools, help, contact and the legal links. */
+export async function Footer() {
+  const categories = await getTopCategoryGroups();
+  const whatsapp = CONTACT.whatsappNumber && `https://wa.me/${CONTACT.whatsappNumber}`;
+
   return (
     <footer className="mt-16 border-t border-slate-200 bg-white">
       <div className="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-500">
-        <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-          <Logo height={26} />
-          <p>המרקטפלייס לקנייה ומכירה של עסקים בישראל</p>
-          <div className="flex gap-4">
-            <Link href="/" className="hover:text-brand-600">דף הבית</Link>
-            <Link href="/add-business" className="hover:text-brand-600">פרסום עסק</Link>
-            <Link href="/faq" className="hover:text-brand-600">שאלות ותשובות</Link>
+        <div className="flex flex-col gap-8 md:flex-row md:justify-between">
+          <div className="max-w-xs">
+            <Logo height={26} />
+            <p className="mt-3">המרקטפלייס לקנייה ומכירה של עסקים בישראל</p>
           </div>
+
+          <nav aria-label="קישורים באתר" className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+            {categories.length > 0 && (
+              <Column title="עסקים למכירה">
+                {categories.map((c) => (
+                  <li key={c.slug}>
+                    <Link href={browsePath({ category: c.slug })} className={LINK}>{c.name}</Link>
+                  </li>
+                ))}
+                <li>
+                  <Link href="/businesses" className="font-semibold text-brand-700 hover:underline">כל העסקים ←</Link>
+                </li>
+              </Column>
+            )}
+            <Column title="כלים ומידע">
+              <li><Link href="/add-business" className={LINK}>פרסום עסק</Link></li>
+              <li><Link href="/calculator" className={LINK}>מחשבון שווי עסק</Link></li>
+              <li><Link href="/dream-business" className={LINK}>עסק החלומות</Link></li>
+              {GUIDES.length > 0 && <li><Link href="/guides" className={LINK}>מדריכים</Link></li>}
+              <li><Link href="/faq" className={LINK}>שאלות ותשובות</Link></li>
+            </Column>
+            <Column title="יצירת קשר">
+              {CONTACT.email && (
+                <li><a href={`mailto:${CONTACT.email}`} className={LINK} dir="ltr">{CONTACT.email}</a></li>
+              )}
+              {CONTACT.phone && (
+                <li><a href={`tel:${CONTACT.phone.replace(/-/g, "")}`} className={LINK} dir="ltr">{CONTACT.phone}</a></li>
+              )}
+              {whatsapp && (
+                <li><a href={whatsapp} target="_blank" rel="noopener" className={LINK}>וואטסאפ</a></li>
+              )}
+              {CONTACT.instagramUrl && (
+                <li><a href={CONTACT.instagramUrl} target="_blank" rel="noopener" className={LINK}>אינסטגרם</a></li>
+              )}
+            </Column>
+          </nav>
         </div>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-slate-500">
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-slate-100 pt-6 text-xs text-slate-500">
           <p>© {new Date().getFullYear()} Ownit. כל הזכויות שמורות.</p>
-          <Link href="/terms" className="hover:text-brand-600">תקנון</Link>
-          <Link href="/privacy" className="hover:text-brand-600">מדיניות פרטיות</Link>
-          <Link href="/accessibility" className="hover:text-brand-600">הצהרת נגישות</Link>
-          <Link href="/licenses" className="hover:text-brand-600">רישיונות וקרדיטים</Link>
+          <Link href="/terms" className={LINK}>תקנון</Link>
+          <Link href="/privacy" className={LINK}>מדיניות פרטיות</Link>
+          <Link href="/accessibility" className={LINK}>הצהרת נגישות</Link>
+          <Link href="/licenses" className={LINK}>רישיונות וקרדיטים</Link>
         </div>
       </div>
     </footer>
