@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { ListingPrice } from "@/lib/format";
 import type { Prisma } from "@/generated/prisma/client";
@@ -353,8 +354,13 @@ export async function getUserSavedSearches(userId: string) {
   });
 }
 
-/** The category groups with the most live listings (footer links), most first. */
-export async function getTopCategoryGroups(limit = 6) {
+/**
+ * The category groups with the most live listings (footer links), most first.
+ * The footer is on every page, so the count runs at most hourly, not per request.
+ */
+export const getTopCategoryGroups = unstable_cache(countTopCategoryGroups, ["top-category-groups"], { revalidate: 3600 });
+
+async function countTopCategoryGroups(limit = 6) {
   const rows = await prisma.business.findMany({
     where: { status: "PUBLISHED" },
     select: { category: { select: { group: { select: { name: true, slug: true } } } } },
