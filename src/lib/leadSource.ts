@@ -87,3 +87,18 @@ export function trafficSourceLabel(lead: {
   if (lead.trafficReferrer === "") return lead.utmCampaign ? lead.utmCampaign : "ישיר";
   return lead.utmCampaign ?? "לא ידוע";
 }
+
+/**
+ * Traffic source a form sent from sessionStorage (lib/trafficSource appendTrafficSource), for a Lead or a Business, (captured on the visitor's
+ * landing page). trafficReferrer is "" for a captured direct visit and null when
+ * the browser sent nothing (e.g. storage blocked).
+ */
+export function trafficSourceFromForm(formData: FormData) {
+  const clip = (key: string, max: number) => String(formData.get(key) ?? "").trim().slice(0, max) || null;
+  return {
+    trafficReferrer: formData.get("src_captured") === "1" ? String(formData.get("src_ref") ?? "").trim().slice(0, 500) : null,
+    utmSource: clip("utm_source", 100),
+    utmMedium: clip("utm_medium", 100),
+    utmCampaign: clip("utm_campaign", 150),
+  };
+}

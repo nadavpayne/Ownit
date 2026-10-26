@@ -185,31 +185,38 @@ model City {
 }
 
 model Business {
-  id            String       @id @default(cuid())
+  id             String       @id @default(cuid())
   // Human-readable listing number ("מס' מודעה"), shown on the page and in lead emails.
   // Starts at 1001; existing listings were numbered in createdAt order by the migration.
-  listingNumber Int          @unique @default(autoincrement())
-  title         String
-  type          BusinessType
-  categoryId    String
-  category      Category     @relation(fields: [categoryId], references: [id])
-  cityId        String
-  city          City         @relation(fields: [cityId], references: [id])
-  address       String?
+  listingNumber  Int          @unique @default(autoincrement())
+  title          String
+  type           BusinessType
+  categoryId     String
+  category       Category     @relation(fields: [categoryId], references: [id])
+  cityId         String
+  city           City         @relation(fields: [cityId], references: [id])
+  address        String?
   // The seller ticked "only the Ownit team sees the address": hidden from the public listing
-  addressPrivate Boolean     @default(false)
+  addressPrivate Boolean      @default(false)
   // Null when the seller chose "לא ניתן לחשוף את המחיר": shown as "מחיר לפי פנייה",
   // left out of price filters and the valuation comparables, sorted last by price
-  price         Decimal?     @db.Decimal(12, 2)
-  reasonForSale String?
-  description   String       @db.Text
-  mainImageUrl  String?
+  price          Decimal?     @db.Decimal(12, 2)
+  reasonForSale  String?
+  description    String       @db.Text
+  mainImageUrl   String?
 
   // Private contact details — never selected by public queries (owner/admin only)
   contactName      String?
   contactEmail     String?
   contactPhone     String?
   useCustomContact Boolean @default(false)
+
+  // Where the seller came from, captured on their landing page (lib/trafficSource), as on Lead.
+  // "" = captured, nothing there (direct visit); null = not captured (listings from before tracking).
+  trafficReferrer String?
+  utmSource       String?
+  utmMedium       String?
+  utmCampaign     String?
 
   status             BusinessStatus     @default(PENDING)
   // Set to PENDING once the seller uploads at least one verification document

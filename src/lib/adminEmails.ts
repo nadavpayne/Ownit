@@ -1,6 +1,7 @@
 import { escapeHtml } from "@/lib/html";
 import { formatPhone, formatPrice, type ListingPrice } from "@/lib/format";
 import { button, layout, row, siteUrl, table } from "@/lib/leadEmails";
+import { trafficSourceLabel } from "@/lib/leadSource";
 import { getListingPath, type ListingPathData } from "@/lib/seo/slugs";
 
 const TYPE_LABELS: Record<string, string> = {
@@ -56,6 +57,9 @@ export function adminNewListingEmail(listing: {
   city: { name: string };
   seller: { fullName: string; email: string; phone: string | null };
   documentCount: number;
+  trafficReferrer: string | null;
+  utmSource: string | null;
+  utmCampaign: string | null;
 }): { subject: string; html: string } {
   const base = siteUrl();
   const { seller } = listing;
@@ -69,6 +73,7 @@ export function adminNewListingEmail(listing: {
     row("אימייל", `<a href="mailto:${escapeHtml(seller.email)}" style="color:#c2410c" dir="ltr">${escapeHtml(seller.email)}</a>`),
     ...(seller.phone ? [row("טלפון", `<span dir="ltr">${formatPhone(seller.phone)}</span>`)] : []),
     row("מסמכים לאימות מחזור", listing.documentCount > 0 ? `${listing.documentCount} — ממתינים לבדיקה` : "לא צורפו"),
+    row("מקור הגעה", escapeHtml(trafficSourceLabel(listing))),
   ];
 
   return {

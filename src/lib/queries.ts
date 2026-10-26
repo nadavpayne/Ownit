@@ -205,6 +205,9 @@ export async function getPendingBusinesses() {
     select: {
       ...CARD_SELECT,
       ...CONTACT_SELECT,
+      trafficReferrer: true,
+      utmSource: true,
+      utmCampaign: true,
       verificationStatus: true,
       verificationDocuments: {
         select: { id: true, fileName: true, uploadedAt: true },

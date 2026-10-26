@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { auth } from "@/lib/auth";
 import { adminEmail, sendEmail } from "@/lib/email";
 import { adminNewListingEmail } from "@/lib/adminEmails";
+import { trafficSourceFromForm } from "@/lib/leadSource";
 import { prisma } from "@/lib/prisma";
 import { saveImage, saveImages } from "@/lib/storage";
 import { deleteVerificationDocuments, saveVerificationDocument, verifyUploadedDocument } from "@/lib/privateStorage";
@@ -141,6 +142,8 @@ export async function createBusiness(
       contactPhone: data.contactPhone,
       useCustomContact: data.useCustomContact,
       sellerId: session.user.id,
+      // Where the seller came from (Google, Instagram, a campaign…), shown to the admin
+      ...trafficSourceFromForm(formData),
       images: galleryUrls.length
         ? { create: galleryUrls.map((url, order) => ({ url, order })) }
         : undefined,
@@ -174,6 +177,9 @@ export async function createBusiness(
       category: { select: { name: true, slug: true } },
       city: { select: { name: true } },
       seller: { select: { fullName: true, email: true, phone: true } },
+      trafficReferrer: true,
+      utmSource: true,
+      utmCampaign: true,
     },
   }).catch(async (error: unknown) => {
     // Don't leave orphaned private files behind if the listing wasn't created

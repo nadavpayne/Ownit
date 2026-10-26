@@ -1,5 +1,6 @@
 import { getPendingBusinesses, resolveContact } from "@/lib/queries";
 import { BusinessCard } from "@/components/business/BusinessCard";
+import { trafficSourceLabel } from "@/lib/leadSource";
 import { requireAdminPage } from "@/lib/adminGuard";
 
 export const metadata = { title: "מודעות לאישור" };
@@ -28,6 +29,7 @@ export default async function AdminPage() {
                   <p>
                     פורסם ע&quot;י {business.seller.fullName} ({business.seller.email})
                   </p>
+                  <p>מקור הגעה: {trafficSourceLabel(business)}</p>
                   <p>
                     איש קשר{contact.isCustom ? " (פרטים ייעודיים למודעה)" : ""}: {contact.name} ·{" "}
                     <span dir="ltr">{contact.email}</span>

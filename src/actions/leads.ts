@@ -11,26 +11,12 @@ import { leadSchema } from "@/lib/validations/lead";
 import { BOT_CHECK_ERROR, passesBotCheck } from "@/lib/botCheck";
 import { clientIp, hashIp } from "@/lib/rateLimit";
 import { PRIVACY_VERSION } from "@/content/legal/config";
+import { trafficSourceFromForm } from "@/lib/leadSource";
 
 export type CreateLeadResult = { success: true } | { success: false; error: string };
 
 const RATE_LIMIT_PER_HOUR = 5;
 const DUPLICATE_WINDOW_MS = 24 * 60 * 60 * 1000;
-
-/**
- * Traffic source the form read from sessionStorage (captured on the visitor's
- * landing page). trafficReferrer is "" for a captured direct visit and null when
- * the browser sent nothing (e.g. storage blocked).
- */
-function trafficSource(formData: FormData) {
-  const clip = (key: string, max: number) => String(formData.get(key) ?? "").trim().slice(0, max) || null;
-  return {
-    trafficReferrer: formData.get("src_captured") === "1" ? String(formData.get("src_ref") ?? "").trim().slice(0, 500) : null,
-    utmSource: clip("utm_source", 100),
-    utmMedium: clip("utm_medium", 100),
-    utmCampaign: clip("utm_campaign", 150),
-  };
-}
 
 /**
  * Public inquiry form on a listing page. The lead goes to the admin only —
@@ -93,7 +79,7 @@ export async function createLead(listingId: string, formData: FormData): Promise
     userAgent: h.get("user-agent")?.slice(0, 500) ?? null,
     referrer: h.get("referer")?.slice(0, 500) ?? null,
   };
-  const traffic = trafficSource(formData);
+  const traffic = trafficSourceFromForm(formData);
   const consent = { shareConsent: true, shareConsentAt: new Date(), privacyVersion: PRIVACY_VERSION };
 
   // Same phone on the same listing within 24h: update that lead instead of

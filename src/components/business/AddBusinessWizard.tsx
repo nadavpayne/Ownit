@@ -29,6 +29,7 @@ import { formatNumber } from "@/lib/format";
 import { ageOptionForYears } from "@/lib/valuation";
 import type { GroupComparables } from "@/lib/valuationQueries";
 import { digitsWithCommasKeepingCaret } from "@/lib/numberInput";
+import { appendTrafficSource } from "@/lib/trafficSource";
 import {
   MAX_AMOUNT_DIGITS,
   MAX_VERIFICATION_FILES,
@@ -445,6 +446,7 @@ export function AddBusinessWizard({
   /** The listing's fields and files as FormData, with photos uploaded first when needed; an error message if that failed. */
   async function listingFormData(): Promise<FormData | string> {
     const formData = new FormData();
+    appendTrafficSource(formData);
     formData.set("type", state.type);
     formData.set("categoryId", state.categoryId);
     formData.set("title", state.title);
