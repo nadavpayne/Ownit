@@ -31,13 +31,13 @@ export const CRAWL_BASE_URL = SITE_URL;
 /**
  * Public contact channels, shown in the footer and in the Organization structured data.
  * Email and phone are the ones already published on the legal pages (content/legal/config).
- * TODO(owner): fill in Instagram and WhatsApp. An empty value is simply left out everywhere.
+ * An empty value is simply left out everywhere.
  */
 export const CONTACT = {
   /** e.g. "https://www.instagram.com/<handle>" */
-  instagramUrl: "",
+  instagramUrl: "https://www.instagram.com/ownit.il/",
   /** International format without "+" or spaces, e.g. "9725XXXXXXXX" (used for a wa.me link) */
-  whatsappNumber: "",
+  whatsappNumber: "972535322209",
   email: LEGAL_DETAILS.privacyEmail,
   phone: LEGAL_DETAILS.phone,
 };
