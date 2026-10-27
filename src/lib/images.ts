@@ -14,6 +14,12 @@ export type ImageCredit = { author: string; license: string; licenseUrl: string;
 
 // Photos whose license (CC BY / BY-SA) requires crediting the photographer
 const IMAGE_CREDITS: Record<string, ImageCredit> = {
+  [`${ILLUSTRATIVE_IMAGE_PREFIX}aluminium-extrusion-line.jpg`]: {
+    author: "Swoolverton",
+    license: "CC BY-SA 3.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Al_extrusion_machine_with_dies.jpg",
+  },
   [`${ILLUSTRATIVE_IMAGE_PREFIX}shop-packing-parcel.jpg`]: {
     author: "Meanwell Packaging",
     license: "CC BY 2.0",
