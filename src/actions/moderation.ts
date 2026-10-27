@@ -7,6 +7,7 @@ import { adminEmail, sendEmail } from "@/lib/email";
 import { sellerListingApprovedEmail } from "@/lib/listingEmails";
 import { prisma } from "@/lib/prisma";
 import { notifyMatchingSavedSearches } from "@/lib/savedSearchAlerts";
+import { notifyIndexNow } from "@/lib/indexNow";
 
 export type ActionResult = { success: true } | { success: false; error: string };
 
@@ -55,6 +56,9 @@ export async function moderateBusiness(
       seller: { select: { fullName: true, email: true } },
     },
   });
+
+  // Approved: the page goes live. Rejected: a live page may come down. Either way, tell the engines.
+  notifyIndexNow(businessId);
 
   if (decision === "approve") {
     await notifyMatchingSavedSearches(business);

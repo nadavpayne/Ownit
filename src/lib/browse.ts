@@ -2,6 +2,8 @@ import { cache } from "react";
 import { getCategoryGroups, getCities } from "@/lib/queries";
 import { CITY_SLUGS, cityNameFromSlug } from "@/lib/seo/slugs";
 import type { SlugLookup } from "@/lib/businessSearch";
+import { formatPrice } from "@/lib/format";
+import { priceStats } from "@/lib/priceStats";
 
 // Category / city browse pages (/businesses/category/…, /businesses/city/…): resolving
 // their URL slugs, and the Hebrew heading, description and intro they show. No UI.
@@ -50,13 +52,27 @@ export function browseDescription(scope: Scope, count: number): string {
   return `${lead} – קונים עסק ישירות מהבעלים, בלי עמלת תיווך. סננו לפי מחיר, אזור ומחזור.`;
 }
 
-/** The short paragraph above the results. */
-export function browseIntro(scope: Scope, count: number): string {
+/**
+ * Real asking-price facts for the listings shown: the kind of concrete line search and AI
+ * engines quote. Hidden prices and rentals are left out (and said so when some are hidden).
+ */
+function priceSentence(listings: { price: { toString(): string } | null; type: string }[]): string {
+  const stats = priceStats(listings);
+  if (!stats) return "";
+  const partial = stats.priced < listings.length ? " (בעסקים שהמחיר שלהם מפורסם)" : "";
+  if (stats.priced === 1) return `המחיר המבוקש${partial}: ${formatPrice(stats.min)}. `;
+  return `המחירים המבוקשים${partial} נעים בין ${formatPrice(stats.min)} ל-${formatPrice(stats.max)}, והמחיר החציוני הוא ${formatPrice(stats.median)}. `;
+}
+
+/** The short paragraph above the results, from the listings shown. */
+export function browseIntro(scope: Scope, listings: { price: { toString(): string } | null; type: string }[]): string {
+  const count = listings.length;
   if (count === 0) {
     return `כרגע אין עסקים למכירה ${scopePhrase(scope)}. עסקים חדשים מתווספים כל הזמן – שמרו את החיפוש וקבלו התראה כשיעלה עסק מתאים.`;
   }
   return (
     `ב-Ownit ${count === 1 ? "מוצע" : "מוצעים"} כרגע ${countLabel(count)} למכירה ${scopePhrase(scope)}. ` +
+    priceSentence(listings) +
     "כל המודעות מתפרסמות על ידי בעלי העסקים עצמם, בלי מתווך, ופניות של קונים מגיעות לצוות Ownit, שמעביר אותן למוכר. " +
     "אפשר לצמצם את הרשימה לפי מחיר, אזור ומחזור."
   );

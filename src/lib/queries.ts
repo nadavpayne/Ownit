@@ -376,3 +376,20 @@ async function countTopCategoryGroups(limit = 6) {
   }
   return [...counts.values()].sort((a, b) => b.count - a.count).slice(0, limit);
 }
+
+/** Live listing numbers for the about page and llms.txt: listings, and how many cities and category groups they span. */
+export const getSiteStats = unstable_cache(
+  async () => {
+    const rows = await prisma.business.findMany({
+      where: { status: "PUBLISHED" },
+      select: { cityId: true, category: { select: { groupId: true } } },
+    });
+    return {
+      listings: rows.length,
+      cities: new Set(rows.map((r) => r.cityId)).size,
+      categories: new Set(rows.map((r) => r.category.groupId)).size,
+    };
+  },
+  ["site-stats"],
+  { revalidate: 3600 }
+);

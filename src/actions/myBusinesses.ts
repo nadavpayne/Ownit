@@ -9,6 +9,7 @@ import { adminListingEditedEmail, type ListingChange } from "@/lib/adminEmails";
 import { deleteImages, saveImages } from "@/lib/storage";
 import { deleteVerificationDocuments } from "@/lib/privateStorage";
 import { isOwnBlobImageUrl } from "@/lib/blobConfig";
+import { notifyIndexNow } from "@/lib/indexNow";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, TREND_LABELS, VISIBILITY_OPTIONS } from "@/lib/financials";
 import { adminListingSchema, parseListingEdit, PARTNER_TYPE_LABELS, type AdminListingInput } from "@/lib/validations/business";
@@ -47,6 +48,7 @@ async function findOwnListing(businessId: string) {
 }
 
 function refreshListingPages(businessId: string) {
+  notifyIndexNow(businessId);
   revalidatePath("/businesses/[id]", "page");
   revalidatePath("/my-businesses");
   // Search results and the prerendered home page (recent / featured / sold lists) may show it

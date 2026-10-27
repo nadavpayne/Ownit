@@ -49,6 +49,7 @@ export async function Footer() {
               <li><Link href="/dream-business" className={LINK}>עסק החלומות</Link></li>
               {GUIDES.length > 0 && <li><Link href="/guides" className={LINK}>מדריכים</Link></li>}
               <li><Link href="/faq" className={LINK}>שאלות ותשובות</Link></li>
+              <li><Link href="/about" className={LINK}>אודות Ownit</Link></li>
             </Column>
             <Column title="יצירת קשר">
               {CONTACT.email && (

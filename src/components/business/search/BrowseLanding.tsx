@@ -49,7 +49,7 @@ export async function BrowseLanding({ slugs }: { slugs: Slugs }) {
     <BrowseView
       state={state}
       heading={browseHeading(scope)}
-      intro={(count) => <p>{browseIntro(scope, count)}</p>}
+      intro={(listings) => <p>{browseIntro(scope, listings)}</p>}
       crumbs={crumbs}
     />
   );

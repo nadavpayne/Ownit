@@ -38,7 +38,7 @@ export async function BrowseView({
 }: {
   state: SearchState;
   heading?: string;
-  intro?: (count: number) => ReactNode;
+  intro?: (businesses: Awaited<ReturnType<typeof searchBusinesses>>) => ReactNode;
   /** Category / city pages: BreadcrumbList + ItemList JSON-LD */
   crumbs?: Crumb[];
 }) {
@@ -61,7 +61,7 @@ export async function BrowseView({
         groupSlugs={groupSlugs}
         citySlugs={citySlugs}
         heading={heading}
-        intro={intro?.(businesses.length)}
+        intro={intro?.(businesses)}
         resultCount={businesses.length}
         saveFilters={savableFilters(state)}
       >

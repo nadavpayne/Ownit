@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { notifyIndexNow } from "@/lib/indexNow";
 import { ADMIN_STATUS_OPTIONS } from "@/lib/validations/business";
 
 export type AdminListingResult = { success: true } | { success: false; error: string };
@@ -30,6 +31,7 @@ export async function setListingStatus(businessId: string, status: QuickStatus):
     select: { id: true },
   });
 
+  notifyIndexNow(businessId);
   revalidatePath("/businesses/[id]", "page");
   revalidatePath("/businesses");
   revalidatePath("/my-businesses");
