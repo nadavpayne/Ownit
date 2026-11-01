@@ -25,7 +25,7 @@ export function FeaturedToggleButton({ businessId, isFeatured }: { businessId: s
 
   return (
     <div>
-      <Button variant={isFeatured ? "outline" : "primary"} disabled={isPending} onClick={toggle}>
+      <Button variant={isFeatured ? "outline" : "primary"} loading={isPending} onClick={toggle}>
         {isPending ? "שומר..." : isFeatured ? "הסר מעסקים נבחרים" : "העבר עסק לעסקים נבחרים"}
       </Button>
       {error && <p role="alert" className="mt-2 text-sm text-red-700">{error}</p>}

@@ -67,6 +67,16 @@ body {
   }
 }
 
+/* Page-load bar (NavigationProgress): crosses the top of the page, right to left */
+@keyframes nav-progress {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-400%);
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;

@@ -48,7 +48,7 @@ export function MyBusinessActions({
           לאחרונה&quot; באתר.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button disabled={isPending} onClick={() => run(() => setBusinessSold(businessId, true))}>
+          <Button loading={isPending} onClick={() => run(() => setBusinessSold(businessId, true))}>
             {isPending ? "שומר..." : "כן, העסק נמכר"}
           </Button>
           <Button variant="ghost" disabled={isPending} onClick={() => setConfirmingSold(false)}>
@@ -66,7 +66,7 @@ export function MyBusinessActions({
         <p className="text-sm font-semibold text-red-800">למחוק את &quot;{title}&quot;?</p>
         <p className="mt-1 text-sm text-slate-700">המודעה תוסר מהאתר יחד עם התמונות והמסמכים. אי אפשר לבטל את המחיקה.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <Button variant="danger" disabled={isPending} onClick={() => run(() => deleteBusiness(businessId))}>
+          <Button variant="danger" loading={isPending} onClick={() => run(() => deleteBusiness(businessId))}>
             {isPending ? "מוחק..." : "כן, למחוק"}
           </Button>
           <Button variant="ghost" disabled={isPending} onClick={() => setConfirmingDelete(false)}>
@@ -99,7 +99,7 @@ export function MyBusinessActions({
           </Button>
         )}
         {status === "SOLD" && (
-          <Button variant="outline" className="py-2.5" disabled={isPending} onClick={() => run(() => setBusinessSold(businessId, false))}>
+          <Button variant="outline" className="py-2.5" loading={isPending} onClick={() => run(() => setBusinessSold(businessId, false))}>
             {isPending ? "שומר..." : "החזרה למכירה"}
           </Button>
         )}

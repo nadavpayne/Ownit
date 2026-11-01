@@ -135,7 +135,7 @@ export function CompleteSignupForm({
       <ErrorText>{error}</ErrorText>
 
       <div className="flex flex-col gap-3">
-        <Button type="submit" disabled={isPending}>
+        <Button type="submit" loading={isPending}>
           {isPending ? "שומר..." : "המשך"}
         </Button>
         <Button

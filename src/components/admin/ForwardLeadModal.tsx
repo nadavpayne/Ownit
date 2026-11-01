@@ -161,7 +161,7 @@ export function ForwardLeadModal({
           <ErrorText>{error}</ErrorText>
 
           <div className="flex gap-2">
-            <Button onClick={send} disabled={isPending || !!blocked}>
+            <Button onClick={send} loading={isPending} disabled={!!blocked}>
               {isPending ? "שולח..." : isResend ? "שליחה חוזרת" : "שליחה למוכר"}
             </Button>
             <Button variant="ghost" onClick={onClose} disabled={isPending}>

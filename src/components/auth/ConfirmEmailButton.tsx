@@ -43,7 +43,7 @@ export function ConfirmEmailButton({ token }: { token: string }) {
       <p className="text-slate-600">לחצו על הכפתור כדי להפעיל את החשבון שלכם ב-Ownit.</p>
       <Button
         className="mt-6 w-full"
-        disabled={isPending}
+        loading={isPending}
         onClick={() => startTransition(async () => setResult(await confirmEmail(token)))}
       >
         {isPending ? "מאשר..." : "אישור החשבון"}

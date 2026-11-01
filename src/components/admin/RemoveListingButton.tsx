@@ -33,7 +33,7 @@ export function RemoveListingButton({ businessId }: { businessId: string }) {
       {confirming ? (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-semibold text-red-800">להסיר את המודעה מהאתר?</span>
-          <Button variant="danger" disabled={isPending} onClick={remove}>
+          <Button variant="danger" loading={isPending} onClick={remove}>
             {isPending ? "מסיר..." : "כן, להסיר"}
           </Button>
           <Button variant="ghost" disabled={isPending} onClick={() => setConfirming(false)}>

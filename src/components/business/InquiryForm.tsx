@@ -183,7 +183,7 @@ export function InquiryForm({
       <ErrorText>{error}</ErrorText>
 
       <div>
-        <Button type="submit" disabled={isPending} className="w-full">
+        <Button type="submit" loading={isPending} className="w-full">
           {isPending ? "שולח..." : "שליחת פנייה"}
         </Button>
         <p className="mt-2 text-center text-xs leading-relaxed text-slate-500">

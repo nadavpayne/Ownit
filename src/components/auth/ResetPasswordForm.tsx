@@ -71,7 +71,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
       <ErrorText>{error}</ErrorText>
 
-      <Button type="submit" disabled={isPending} className="mt-2">
+      <Button type="submit" loading={isPending} className="mt-2">
         {isPending ? "שומר..." : "שמירת הסיסמה החדשה"}
       </Button>
     </form>

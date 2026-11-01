@@ -89,7 +89,7 @@ export function AskQuestionForm({ defaultName, defaultEmail }: { defaultName: st
             <Link href="/privacy" className="font-semibold text-brand-700 underline underline-offset-2">מדיניות הפרטיות</Link>.
           </p>
 
-          <Button type="submit" disabled={isPending} className="self-start">
+          <Button type="submit" loading={isPending} className="self-start">
             {isPending ? "שולח..." : "שליחת שאלה"}
           </Button>
         </form>

@@ -58,7 +58,7 @@ export function DeleteAccountForm({ confirmEmail = null }: { confirmEmail?: stri
       )}
       <ErrorText>{error}</ErrorText>
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" variant="danger" disabled={isPending}>
+        <Button type="submit" variant="danger" loading={isPending}>
           {isPending ? "מוחק..." : "מחיקה סופית של החשבון"}
         </Button>
         <Button type="button" variant="ghost" disabled={isPending} onClick={() => setOpen(false)}>

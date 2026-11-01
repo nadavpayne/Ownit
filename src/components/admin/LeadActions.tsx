@@ -124,7 +124,7 @@ export function LeadActions({
             ))}
           </ul>
           <div className="flex gap-2">
-            <Button onClick={() => run(() => suggestListings(leadId, picked), "ההצעה נשלחה לקונה")} disabled={isPending || picked.length === 0}>
+            <Button onClick={() => run(() => suggestListings(leadId, picked), "ההצעה נשלחה לקונה")} loading={isPending} disabled={picked.length === 0}>
               {isPending ? "שולח..." : `שליחה לקונה (${picked.length})`}
             </Button>
             <Button variant="ghost" onClick={() => setSuggestOpen(false)} disabled={isPending}>
@@ -189,7 +189,7 @@ export function LeadNotes({ leadId, initialNotes }: { leadId: string; initialNot
       <div className="flex items-center gap-3">
         <Button
           variant="outline"
-          disabled={!dirty || isPending}
+          loading={isPending} disabled={!dirty}
           onClick={() =>
             startTransition(async () => {
               setError(null);

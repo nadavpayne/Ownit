@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Heebo } from "next/font/google";
 import { AuthSessionProvider } from "@/components/providers/AuthSessionProvider";
@@ -5,6 +6,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DevStylesheetRefresh } from "@/components/layout/DevStylesheetRefresh";
 import { TrafficSourceTracker } from "@/components/layout/TrafficSourceTracker";
+import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { AccessibilityWidget } from "@/components/accessibility/AccessibilityWidget";
 import { A11Y_BOOT_SCRIPT } from "@/components/accessibility/a11ySettings";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL } from "@/lib/seo/site";
@@ -36,6 +38,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <DevStylesheetRefresh />
         <TrafficSourceTracker />
+        <Suspense fallback={null}>
+          <NavigationProgress />
+        </Suspense>
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-brand-700 focus:shadow-lg focus:ring-2 focus:ring-brand-500"

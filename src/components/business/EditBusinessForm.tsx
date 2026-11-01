@@ -523,7 +523,7 @@ export function EditBusinessForm({
         <Button type="button" variant="ghost" onClick={cancel} disabled={isPending}>
           ביטול
         </Button>
-        <Button type="submit" disabled={isPending} className="sm:min-w-48">
+        <Button type="submit" loading={isPending} className="sm:min-w-48">
           {uploading ? `מעלה תמונות... ${overallProgress}%` : isPending ? "שומר..." : "שמור"}
         </Button>
       </div>

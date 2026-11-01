@@ -40,7 +40,7 @@ export function ForgotPasswordForm() {
         <Label htmlFor="email" required>אימייל</Label>
         <Input id="email" name="email" type="email" required autoComplete="email" maxLength={200} />
       </div>
-      <Button type="submit" disabled={isPending} className="mt-2">
+      <Button type="submit" loading={isPending} className="mt-2">
         {isPending ? "שולח..." : "שלחו לי קישור לאיפוס"}
       </Button>
     </form>

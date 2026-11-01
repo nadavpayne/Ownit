@@ -183,7 +183,7 @@ export function RegisterForm({
         </p>
       )}
 
-      <Button type="submit" disabled={isPending} className="mt-2">
+      <Button type="submit" loading={isPending} className="mt-2">
         {isPending ? "נרשם..." : "הרשמה"}
       </Button>
     </form>

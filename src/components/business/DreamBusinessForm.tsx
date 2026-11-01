@@ -167,7 +167,7 @@ export function DreamBusinessForm({
       </div>
 
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={isPending} className="w-full sm:w-auto">
+        <Button type="submit" loading={isPending} className="w-full sm:w-auto">
           {isPending ? "שומר..." : "עדכנו אותי כשיש התאמה"}
         </Button>
       </div>

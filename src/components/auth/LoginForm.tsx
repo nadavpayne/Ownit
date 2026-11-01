@@ -119,7 +119,7 @@ export function LoginForm({ onSuccess, defaultEmail }: { onSuccess?: () => void;
         </Button>
       )}
 
-      <Button type="submit" disabled={isPending} className="mt-2">
+      <Button type="submit" loading={isPending} className="mt-2">
         {isPending ? "מתחבר..." : "התחברות"}
       </Button>
     </form>

@@ -80,7 +80,7 @@ export function EmailCodeForm({ email, onVerified }: { email: string; onVerified
 
       <ErrorText>{error}</ErrorText>
 
-      <Button type="submit" disabled={isPending || code.length !== 5}>
+      <Button type="submit" loading={isPending} disabled={code.length !== 5}>
         {isPending ? "בודק..." : "אישור"}
       </Button>
 
