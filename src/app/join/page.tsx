@@ -14,20 +14,21 @@ export default async function JoinPage() {
       <h1 className="text-2xl font-extrabold text-slate-900">ברוכים הבאים ל-Ownit</h1>
       <p className="mt-2 text-sm text-slate-500">התחברו או הירשמו כדי לפרסם עסק, לשמור מועדפים וליצור קשר עם מוכרים</p>
 
-      <div className="mt-10 flex flex-col gap-4">
-        <Link
-          href="/login"
-          className="flex flex-col items-center rounded-2xl border-2 border-brand-600 px-6 py-5 text-brand-700 transition-colors hover:bg-brand-50"
-        >
-          <span className="text-lg font-bold">התחברות</span>
-          <span className="mt-1 text-sm text-slate-500">כבר יש לי חשבון</span>
-        </Link>
+      <div className="mt-8 flex flex-col gap-3">
         <Link
           href="/register"
-          className="flex flex-col items-center rounded-2xl bg-brand-600 px-6 py-5 text-white transition-colors hover:bg-brand-700"
+          className="flex min-h-13 items-center justify-between gap-3 rounded-xl bg-brand-600 px-5 py-3 text-white transition-colors hover:bg-brand-700 active:bg-brand-700"
         >
-          <span className="text-lg font-bold">הרשמה</span>
-          <span className="mt-1 text-sm text-white/85">אני חדש/ה כאן</span>
+          <span className="text-base font-bold">הרשמה</span>
+          {/* Bold, not just white: 13px on brand-600 is only 3.56:1 */}
+          <span className="text-[13px] font-bold">אני חדש/ה כאן</span>
+        </Link>
+        <Link
+          href="/login"
+          className="flex min-h-13 items-center justify-between gap-3 rounded-xl bg-navy-50 px-5 py-3 text-navy-900 transition-colors hover:bg-navy-100 active:bg-navy-100"
+        >
+          <span className="text-base font-bold">התחברות</span>
+          <span className="text-[13px] font-medium text-navy-500">כבר יש לי חשבון</span>
         </Link>
       </div>
     </div>
