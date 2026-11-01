@@ -20,6 +20,14 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
 export type UserFilters = { role: string; q: string };
 
+// Enough of a listing to link to it
+const listingLinkSelect = {
+  id: true,
+  title: true,
+  category: { select: { slug: true } },
+  city: { select: { name: true } },
+} as const;
+
 function whereFor({ role, q }: UserFilters): Prisma.UserWhereInput {
   const digits = q.replace(/\D/g, "");
   return {
@@ -56,21 +64,24 @@ export async function getUsers(filters: UserFilters) {
       trafficReferrer: true,
       utmSource: true,
       utmCampaign: true,
-      businesses: { select: { status: true } },
-      _count: { select: { leads: true, savedSearches: true, favorites: true } },
+      businesses: { select: { status: true, ...listingLinkSelect }, orderBy: { createdAt: "desc" } },
+      favorites: { select: { business: { select: listingLinkSelect } }, orderBy: { createdAt: "desc" } },
+      _count: { select: { leads: true, savedSearches: true } },
     },
   });
 
-  return users.map(({ businesses, _count, ...user }) => ({
+  return users.map(({ businesses, favorites, _count, ...user }) => ({
     ...user,
     listings: {
       total: businesses.length,
       published: businesses.filter((b) => b.status === "PUBLISHED").length,
       pending: businesses.filter((b) => b.status === "PENDING").length,
+      items: businesses,
     },
     inquiries: _count.leads,
     savedSearches: _count.savedSearches,
-    favorites: _count.favorites,
+    favorites: favorites.length,
+    favoriteListings: favorites.map((f) => f.business),
   }));
 }
 

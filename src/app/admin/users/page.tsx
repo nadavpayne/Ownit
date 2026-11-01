@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { formatDateTime, formatPhone, whatsappUrl } from "@/lib/format";
 import { trafficSourceLabel } from "@/lib/leadSource";
+import { getListingPath, type ListingPathData } from "@/lib/seo/slugs";
 import { getUserCounts, getUsers, USER_ROLE_COLORS, USER_ROLE_LABELS, USER_ROLES, type AdminUser } from "@/lib/userQueries";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { MailIcon, WhatsAppIcon } from "@/components/admin/ContactIcons";
 import { CopyPhoneButton, DeleteUserButton } from "@/components/admin/UserActions";
 import { requireAdminPage } from "@/lib/adminGuard";
+
+type Activity = { text: string; color: string; listings?: (ListingPathData & { title: string })[] };
 
 function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -91,11 +94,12 @@ function UserCard({ user }: { user: AdminUser }) {
     user.listings.total > 0 && {
       text: `פרסם ${user.listings.total === 1 ? "עסק אחד" : `${user.listings.total} עסקים`}${user.listings.pending ? ` (${user.listings.pending} ממתינים לאישור)` : ""}`,
       color: "bg-emerald-50 text-emerald-700",
+      listings: user.listings.items,
     },
     user.inquiries > 0 && { text: `פנה על ${user.inquiries === 1 ? "עסק אחד" : `${user.inquiries} עסקים`}`, color: "bg-violet-50 text-violet-700" },
     user.savedSearches > 0 && { text: `${user.savedSearches} חיפושי "עסק החלומות"`, color: "bg-sky-50 text-sky-700" },
-    user.favorites > 0 && { text: `${user.favorites} במועדפים`, color: "bg-amber-50 text-amber-800" },
-  ].filter((a): a is { text: string; color: string } => Boolean(a));
+    user.favorites > 0 && { text: `${user.favorites} במועדפים`, color: "bg-amber-50 text-amber-800", listings: user.favoriteListings },
+  ].filter((a): a is Activity => Boolean(a));
 
   return (
     <li className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5">
@@ -132,9 +136,7 @@ function UserCard({ user }: { user: AdminUser }) {
       {activity.length > 0 ? (
         <div className="flex flex-wrap gap-2 text-xs font-semibold">
           {activity.map((a) => (
-            <span key={a.text} className={`rounded-full px-2.5 py-1 ${a.color}`}>
-              {a.text}
-            </span>
+            <ActivityChip key={a.text} {...a} />
           ))}
         </div>
       ) : (
@@ -147,6 +149,26 @@ function UserCard({ user }: { user: AdminUser }) {
         </div>
       )}
     </li>
+  );
+}
+
+/** An activity badge. One that counts businesses opens a list of links to them. */
+function ActivityChip({ text, color, listings }: Activity) {
+  const chip = `rounded-full px-2.5 py-1 ${color}`;
+  if (!listings?.length) return <span className={chip}>{text}</span>;
+  return (
+    <details className="open:w-full">
+      <summary className={`inline-block cursor-pointer list-none [&::-webkit-details-marker]:hidden ${chip}`}>{text} ▾</summary>
+      <ul className="mt-2 flex flex-col gap-1 ps-1 text-sm font-medium">
+        {listings.map((listing) => (
+          <li key={listing.id}>
+            <Link href={getListingPath(listing)} className="text-brand-700 hover:underline">
+              {listing.title}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 
