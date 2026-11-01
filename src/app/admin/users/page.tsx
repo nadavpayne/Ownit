@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatDateTime, formatPhone, whatsappUrl } from "@/lib/format";
+import { trafficSourceLabel } from "@/lib/leadSource";
 import { getUserCounts, getUsers, USER_ROLE_COLORS, USER_ROLE_LABELS, USER_ROLES, type AdminUser } from "@/lib/userQueries";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
@@ -102,6 +103,7 @@ function UserCard({ user }: { user: AdminUser }) {
         <div className="min-w-0">
           <h2 className="text-lg font-bold text-slate-900">{user.fullName}</h2>
           <p className="mt-0.5 text-xs text-slate-400">הצטרף/ה {formatDateTime(user.createdAt)}</p>
+          <p className="mt-0.5 text-xs text-slate-400">מקור הגעה: {trafficSourceLabel(user)}</p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
           <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${USER_ROLE_COLORS[user.role]}`}>

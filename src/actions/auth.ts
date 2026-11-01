@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { registerSchema, resetPasswordSchema } from "@/lib/validations/auth";
 import { PRIVACY_VERSION, TERMS_VERSION } from "@/content/legal/config";
 import { linkedProviders } from "@/lib/socialAuth";
+import { trafficSourceFromForm } from "@/lib/leadSource";
 import { BOT_CHECK_ERROR, passesBotCheck } from "@/lib/botCheck";
 import { clientIp, hashIp, HOUR, isRateLimited } from "@/lib/rateLimit";
 import {
@@ -72,6 +73,7 @@ export async function registerUser(
       termsAcceptedAt: new Date(),
       termsVersion: TERMS_VERSION,
       privacyVersion: PRIVACY_VERSION,
+      ...trafficSourceFromForm(formData),
     },
   });
 

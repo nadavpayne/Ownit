@@ -4,6 +4,7 @@ import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { needsSignupCompletion } from "@/lib/socialAuth";
+import { trafficSourceFromForm } from "@/lib/leadSource";
 import { isValidIsraeliPhone, normalizeIsraeliPhone } from "@/lib/validations/business";
 import { PRIVACY_VERSION, TERMS_VERSION } from "@/content/legal/config";
 
@@ -58,7 +59,7 @@ export async function completeSocialSignup(formData: FormData): Promise<Complete
       ...(needsPhone ? { phone: parsed.data.phone } : {}),
       ...(needsTerms
         ? {
-            ...(isNew ? { fullName: parsed.data.fullName, role: parsed.data.role } : {}),
+            ...(isNew ? { fullName: parsed.data.fullName, role: parsed.data.role, ...trafficSourceFromForm(formData) } : {}),
             termsAcceptedAt: now,
             termsVersion: TERMS_VERSION,
             privacyVersion: PRIVACY_VERSION,

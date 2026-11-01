@@ -1,5 +1,5 @@
 // Browser-side traffic source: captured on the visitor's landing page and kept in
-// sessionStorage so it survives navigation until they send an inquiry.
+// sessionStorage so it survives navigation until they send an inquiry, add a business or sign up.
 // Every storage access is guarded — it can throw (private mode, blocked storage).
 
 const STORAGE_KEY = "ownit:traffic";
@@ -34,7 +34,7 @@ export function captureTrafficSource(): void {
   }
 }
 
-/** Adds the stored source to an inquiry's form data (src_captured=1 marks it as read). */
+/** Adds the stored source to a form's data (src_captured=1 marks it as read). */
 export function appendTrafficSource(formData: FormData): void {
   try {
     const raw = sessionStorage.getItem(STORAGE_KEY);

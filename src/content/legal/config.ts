@@ -3,11 +3,11 @@
 // version they agreed to (User.termsVersion / privacyVersion, Lead.privacyVersion).
 // Anything in [square brackets] is a placeholder still to be filled in.
 
-export const PRIVACY_VERSION = "2026-10.2";
+export const PRIVACY_VERSION = "2026-11";
 export const TERMS_VERSION = "2026-10";
 
 /** Shown as "עודכן לאחרונה" on each page */
-export const PRIVACY_UPDATED = "17.10.2026";
+export const PRIVACY_UPDATED = "01.11.2026";
 export const TERMS_UPDATED = "15.10.2026";
 
 export const LEGAL_DETAILS = {

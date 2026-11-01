@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { BotCheck } from "@/components/ui/BotCheck";
 import { EmailCodeForm } from "@/components/auth/EmailCodeForm";
 import { safeCallbackUrl } from "@/lib/safeRedirect";
+import { appendTrafficSource } from "@/lib/trafficSource";
 
 const ROLE_OPTIONS = [
   { value: "BUYER", title: "אני מחפש/ת לקנות עסק", desc: "אשמור עסקים במועדפים ואצור קשר עם מוכרים" },
@@ -77,6 +78,7 @@ export function RegisterForm({
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
         formData.set("role", role);
+        appendTrafficSource(formData);
         setError(null);
 
         startTransition(async () => {

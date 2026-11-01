@@ -79,6 +79,12 @@ model User {
   // Newsletter / marketing email, asked separately and unchecked by default (never implied by sign-in)
   marketingOptIn   Boolean   @default(false)
   marketingOptInAt DateTime?
+  // Where the user came from, captured on their landing page (lib/trafficSource), as on Lead.
+  // "" = captured, nothing there (direct visit); null = not captured (accounts from before tracking).
+  trafficReferrer  String?
+  utmSource        String?
+  utmMedium        String?
+  utmCampaign      String?
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 

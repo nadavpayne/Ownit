@@ -89,7 +89,7 @@ export function trafficSourceLabel(lead: {
 }
 
 /**
- * Traffic source a form sent from sessionStorage (lib/trafficSource appendTrafficSource), for a Lead or a Business, (captured on the visitor's
+ * Traffic source a form sent from sessionStorage (lib/trafficSource appendTrafficSource), for a Lead, a Business or a User (captured on the visitor's
  * landing page). trafficReferrer is "" for a captured direct visit and null when
  * the browser sent nothing (e.g. storage blocked).
  */

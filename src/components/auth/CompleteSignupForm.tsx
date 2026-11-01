@@ -7,6 +7,7 @@ import { cancelSocialSignup, completeSocialSignup } from "@/actions/socialSignup
 import { Button } from "@/components/ui/Button";
 import { ErrorText, Input, Label } from "@/components/ui/Field";
 import { SKIP_SESSION_PING_ATTR } from "@/components/providers/SessionActivity";
+import { appendTrafficSource } from "@/lib/trafficSource";
 
 const ROLE_OPTIONS = [
   { value: "BUYER", title: "אני מחפש/ת לקנות עסק" },
@@ -40,6 +41,7 @@ export function CompleteSignupForm({
         e.preventDefault();
         const formData = new FormData(e.currentTarget);
         formData.set("role", role);
+        appendTrafficSource(formData);
         setError(null);
         startTransition(async () => {
           const result = await completeSocialSignup(formData);
