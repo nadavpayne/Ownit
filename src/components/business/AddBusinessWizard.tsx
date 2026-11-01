@@ -20,6 +20,7 @@ import { CategoryPicker } from "@/components/ui/CategoryPicker";
 import { LocationPicker } from "@/components/ui/LocationPicker";
 import { AddressAutocomplete } from "@/components/ui/AddressAutocomplete";
 import { DescriptionMeter } from "@/components/business/DescriptionMeter";
+import { MainImageTip } from "@/components/business/MainImageTip";
 import { StepIndicator } from "@/components/business/StepIndicator";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import { PublishAuthStep } from "@/components/business/PublishAuthStep";
@@ -831,11 +832,14 @@ export function AddBusinessWizard({
                     className="aspect-[4/3] w-full sm:w-72"
                   />
                 ) : (
-                  <AddImageTile
-                    label="הוספת תמונה ראשית"
-                    onFiles={(files) => update("mainImage", files[0])}
-                    className="aspect-[4/3] w-full sm:w-72"
-                  />
+                  <div className="flex flex-col items-center gap-4 sm:flex-row">
+                    <AddImageTile
+                      label="הוספת תמונה ראשית"
+                      onFiles={(files) => update("mainImage", files[0])}
+                      className="aspect-[4/3] w-full sm:w-72"
+                    />
+                    <MainImageTip />
+                  </div>
                 )}
               </div>
               <div>
