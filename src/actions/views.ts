@@ -4,7 +4,7 @@ import { randomUUID } from "crypto";
 import { cookies, headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getBusinessViewCounts, todayInIsrael, type ViewCounts } from "@/lib/views";
+import { getBusinessViewCounts, incrementViewCount, todayInIsrael, type ViewCounts } from "@/lib/views";
 
 const VISITOR_COOKIE = "ownit_vid";
 const UUID_RE = /^[0-9a-f-]{36}$/;
@@ -35,7 +35,7 @@ export async function recordBusinessView(businessId: string): Promise<ViewCounts
     });
     // Lifetime total, counted the same way (once per visitor per day)
     if (count > 0) {
-      await prisma.business.update({ where: { id: businessId }, data: { viewCount: { increment: 1 } } });
+      await incrementViewCount(businessId);
     }
   }
 

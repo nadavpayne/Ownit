@@ -11,7 +11,7 @@ import { formatNumber, formatPrice } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, TREND_LABELS } from "@/lib/financials";
 import { isPublicListing, listingMetaDescription, listingMetaTitle, listingUrl } from "@/lib/listingMeta";
 import { getListingPath, listingIdFromParam } from "@/lib/seo/slugs";
-import { listingBreadcrumbJsonLd, listingProductJsonLd } from "@/lib/seo/jsonLd";
+import { listingBreadcrumbJsonLd, listingPageJsonLd, listingProductJsonLd } from "@/lib/seo/jsonLd";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { socialMetadata } from "@/lib/seo/social";
 import { listingShareDescription, listingShareImage } from "@/lib/seo/listingShare";
@@ -154,6 +154,7 @@ export default async function BusinessDetailPage({
         <JsonLd
           data={[
             listingBreadcrumbJsonLd(business, listingUrl(business)),
+            listingPageJsonLd(business, listingUrl(business)),
             listingProductJsonLd(business, listingUrl(business), listingMetaDescription(business)),
           ]}
         />

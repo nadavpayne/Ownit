@@ -1,5 +1,11 @@
 import { prisma } from "@/lib/prisma";
 
+/** When a public listing last changed: the home page's real "last modified" date. */
+export async function getLastListingUpdate() {
+  const { _max } = await prisma.business.aggregate({ where: { status: { in: ["PUBLISHED", "SOLD"] } }, _max: { updatedAt: true } });
+  return _max.updatedAt;
+}
+
 /**
  * Every listing with a public page (live and sold), with what its canonical URL, lastModified
  * and the category / city pages need. The browse pages are derived from the live ones.

@@ -271,6 +271,8 @@ export async function getBusinessById(id: string) {
       sellerId: true,
       categoryId: true,
       cityId: true,
+      createdAt: true,
+      updatedAt: true,
       category: { select: { name: true, slug: true, groupId: true, group: { select: { name: true, slug: true } } } },
       city: { select: { name: true } },
       images: { select: { id: true, url: true }, orderBy: { order: "asc" } },

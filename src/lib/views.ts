@@ -2,6 +2,11 @@ import { prisma } from "@/lib/prisma";
 
 export type ViewCounts = { today: number; month: number };
 
+/** Adds one to a listing's lifetime views. Raw SQL so updatedAt, the listing's real last change, stays put. */
+export async function incrementViewCount(businessId: string) {
+  await prisma.$executeRaw`UPDATE "Business" SET "viewCount" = "viewCount" + 1 WHERE "id" = ${businessId}`;
+}
+
 // Days and months follow Israel time, so "today" resets at midnight here and
 // "this month" on the 1st — not at UTC midnight.
 export function israelDate(now = new Date()): string {

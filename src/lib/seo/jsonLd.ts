@@ -32,6 +32,23 @@ export function browseJsonLd(crumbs: Crumb[], listingPaths: string[]) {
   ];
 }
 
+/**
+ * WebPage with its real dates. The dates live here because schema.org's Product has no
+ * datePublished / dateModified. `mainEntityId` points at the page's Product, when it has one.
+ */
+export function webPageJsonLd(page: { url: string; name: string; datePublished?: Date; dateModified?: Date | null; mainEntityId?: string }) {
+  return {
+    "@context": CONTEXT,
+    "@type": "WebPage",
+    url: page.url,
+    name: page.name,
+    inLanguage: "he-IL",
+    ...(page.datePublished ? { datePublished: page.datePublished.toISOString() } : {}),
+    ...(page.dateModified ? { dateModified: page.dateModified.toISOString() } : {}),
+    ...(page.mainEntityId ? { mainEntity: { "@id": page.mainEntityId } } : {}),
+  };
+}
+
 type JsonLdListing = {
   title: string;
   status: string;
@@ -39,7 +56,20 @@ type JsonLdListing = {
   price: ListingPrice;
   mainImageUrl: string | null;
   images: { url: string }[];
+  createdAt: Date;
+  updatedAt: Date;
 };
+
+/** The listing page's WebPage node. createdAt is the closest real publish date: approval isn't stored. */
+export function listingPageJsonLd(listing: JsonLdListing, url: string) {
+  return webPageJsonLd({
+    url,
+    name: listing.title,
+    datePublished: listing.createdAt,
+    dateModified: listing.updatedAt,
+    ...(listing.price != null ? { mainEntityId: `${url}#product` } : {}),
+  });
+}
 
 /** דף הבית › עסקים למכירה › {category group} › {listing title} */
 export function listingBreadcrumbJsonLd(listing: JsonLdListing, url: string) {
@@ -64,6 +94,7 @@ export function listingProductJsonLd(listing: JsonLdListing, url: string, descri
   return {
     "@context": CONTEXT,
     "@type": "Product",
+    "@id": `${url}#product`,
     name: listing.title,
     description,
     ...(images.length ? { image: [...new Set(images)] } : {}),

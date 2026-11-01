@@ -14,9 +14,11 @@ import {
   getRecentBusinesses,
   getRecentlySoldBusinesses,
 } from "@/lib/queries";
-import { siteJsonLd } from "@/lib/seo/jsonLd";
+import { FAQ_ITEMS } from "@/components/faq/faqItems";
+import { faqJsonLd, siteJsonLd, webPageJsonLd } from "@/lib/seo/jsonLd";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { DEFAULT_TITLE } from "@/lib/seo/site";
+import { getLastListingUpdate } from "@/lib/seo/sitemapQueries";
+import { DEFAULT_TITLE, SITE_URL } from "@/lib/seo/site";
 import { socialMetadata } from "@/lib/seo/social";
 
 export const metadata: Metadata = {
@@ -31,17 +33,18 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [categoryGroups, cities, featured, recent, sold] = await Promise.all([
+  const [categoryGroups, cities, featured, recent, sold, lastUpdate] = await Promise.all([
     getCategoryGroups(),
     getCities(),
     getFeaturedBusinesses(),
     getRecentBusinesses(20),
     getRecentlySoldBusinesses(),
+    getLastListingUpdate(),
   ]);
 
   return (
     <>
-      <JsonLd data={siteJsonLd()} />
+      <JsonLd data={[...siteJsonLd(), webPageJsonLd({ url: SITE_URL, name: DEFAULT_TITLE, dateModified: lastUpdate }), faqJsonLd(FAQ_ITEMS)]} />
       {/* No overflow-hidden: the location picker's list must be able to drop below the hero */}
       {/* Phones: everything ~30% smaller so the first listings peek above the fold */}
       <section className="relative px-4 pb-10 pt-11 text-center text-white md:pb-28 md:pt-16">

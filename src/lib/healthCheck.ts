@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { formatNumber, PRICE_ON_REQUEST } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, type RevenueRangeValue } from "@/lib/financials";
-import { israelDate, todayInIsrael } from "@/lib/views";
+import { incrementViewCount, israelDate, todayInIsrael } from "@/lib/views";
 import { getListingPath } from "@/lib/seo/slugs";
 
 /**
@@ -237,7 +237,7 @@ async function recordQaBusinessView(businessId: string) {
     data: [{ businessId, visitorId: "qa-agent:github-actions", day: todayInIsrael() }],
     skipDuplicates: true,
   });
-  if (count > 0) await prisma.business.update({ where: { id: businessId }, data: { viewCount: { increment: 1 } } });
+  if (count > 0) await incrementViewCount(businessId);
 }
 
 /** The page's readable text: scripts, styles and tags removed, common entities decoded. */
