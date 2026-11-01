@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type 
 import { useRouter } from "next/navigation";
 import { updateBusiness } from "@/actions/myBusinesses";
 import { Button } from "@/components/ui/Button";
+import { DescriptionMeter } from "@/components/business/DescriptionMeter";
 import { ErrorText, Input, Label, Select, Textarea, fieldBaseClass } from "@/components/ui/Field";
 import { CategoryPicker } from "@/components/ui/CategoryPicker";
 import { LocationPicker } from "@/components/ui/LocationPicker";
@@ -276,6 +277,7 @@ export function EditBusinessForm({
         )}
         <div>
           <Label htmlFor="description" required>תיאור העסק</Label>
+          <DescriptionMeter text={values.description} />
           <Textarea
             id="description"
             maxLength={10000}

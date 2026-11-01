@@ -19,6 +19,7 @@ import { Input, Label, Select, Textarea, ErrorText, fieldBaseClass } from "@/com
 import { CategoryPicker } from "@/components/ui/CategoryPicker";
 import { LocationPicker } from "@/components/ui/LocationPicker";
 import { AddressAutocomplete } from "@/components/ui/AddressAutocomplete";
+import { DescriptionMeter } from "@/components/business/DescriptionMeter";
 import { StepIndicator } from "@/components/business/StepIndicator";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import { PublishAuthStep } from "@/components/business/PublishAuthStep";
@@ -793,6 +794,7 @@ export function AddBusinessWizard({
 
         {stepId === "description" && (
           <StepShell title="ספרו על העסק במילים שלכם">
+            <DescriptionMeter text={state.description} />
             <Textarea
               value={state.description}
               onChange={(e) => update("description", e.target.value)}
