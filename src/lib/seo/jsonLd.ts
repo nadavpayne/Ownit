@@ -111,7 +111,7 @@ export function listingProductJsonLd(listing: JsonLdListing, url: string, descri
 
 /** Organization + WebSite (with the site search) for the home page. */
 export function siteJsonLd() {
-  const sameAs = [CONTACT.instagramUrl].filter(Boolean);
+  const sameAs = [CONTACT.instagramUrl, CONTACT.facebookUrl, CONTACT.linkedinUrl].filter(Boolean);
   return [
     {
       "@context": CONTEXT,

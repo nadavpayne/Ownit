@@ -58,6 +58,7 @@ const CATEGORIES: { name: string; slug: string; group: string }[] = [
   { name: "אתר תוכן", slug: "content-site", group: "דיגיטל ותוכנה" },
   { name: "עמוד אינסטגרם עם קהל פעיל", slug: "instagram-page", group: "דיגיטל ותוכנה" },
   { name: "עמוד טיקטוק", slug: "tiktok-page", group: "דיגיטל ותוכנה" },
+  { name: "עמוד יוטיוב", slug: "youtube-page", group: "דיגיטל ותוכנה" },
   { name: "אפליקציה", slug: "mobile-app", group: "דיגיטל ותוכנה" },
   { name: "פלטפורמת SaaS", slug: "saas-platform", group: "דיגיטל ותוכנה" },
 

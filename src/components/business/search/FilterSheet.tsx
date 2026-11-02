@@ -8,7 +8,6 @@ import { PillGroup, type Option } from "@/components/business/search/FilterOptio
 import { countSearchResults } from "@/actions/businessSearch";
 import { clearFilters, toParamsRecord, type SearchState } from "@/lib/businessSearch";
 import { PRICE_RANGES } from "@/lib/priceRanges";
-import { PROFIT_RANGES } from "@/lib/profitRanges";
 
 const COUNT_DELAY_MS = 250;
 // A downward swipe past this many pixels closes the sheet
@@ -145,7 +144,6 @@ export function FilterSheet({
   }
 
   const priceOptions: Option[] = [{ value: "", label: "הכול" }, ...PRICE_RANGES];
-  const profitOptions: Option[] = [{ value: "", label: "הכול" }, ...PROFIT_RANGES];
 
   return createPortal(
     <div className="fixed inset-0 z-50 md:hidden">
@@ -215,14 +213,6 @@ export function FilterSheet({
           />
 
           <PillGroup legend="טווח מחיר" options={priceOptions} value={draft.price} onChange={(price) => update({ ...draft, price })} />
-
-          <PillGroup
-            legend="רווח חודשי לבעלים"
-            hint="מוצגים רק עסקים שפרסמו את הרווח החודשי"
-            options={profitOptions}
-            value={draft.profit}
-            onChange={(profit) => update({ ...draft, profit })}
-          />
         </div>
 
         <div className="flex shrink-0 gap-3 border-t border-slate-200 bg-white px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

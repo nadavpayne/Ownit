@@ -10,28 +10,20 @@ export type Option = { value: string; label: string };
  */
 export function PillGroup({
   legend,
-  hint,
   options,
   value,
   onChange,
 }: {
   legend: string;
-  hint?: string;
   options: Option[];
   value: string;
   onChange: (value: string) => void;
 }) {
   const name = useId();
-  const hintId = useId();
 
   return (
-    <fieldset aria-describedby={hint ? hintId : undefined}>
+    <fieldset>
       <legend className="text-base font-bold text-slate-900">{legend}</legend>
-      {hint && (
-        <p id={hintId} className="mt-0.5 text-xs text-slate-500">
-          {hint}
-        </p>
-      )}
       <div className="mt-2.5 flex flex-wrap gap-2">
         {options.map((option) => (
           <label key={option.value} className="relative cursor-pointer">

@@ -17,7 +17,6 @@ import {
   type SortValue,
 } from "@/lib/businessSearch";
 import { PRICE_RANGES } from "@/lib/priceRanges";
-import { PROFIT_RANGES } from "@/lib/profitRanges";
 import { REGIONS } from "@/lib/regions";
 import { BUSINESS_TYPE_LABELS } from "@/lib/validations/business";
 
@@ -245,7 +244,7 @@ export function BusinessSearch({
           </form>
 
           {/* Desktop: the filters inline */}
-          <div className="mx-auto mt-3 hidden max-w-4xl grid-cols-4 gap-2 md:grid">
+          <div className="mx-auto mt-3 hidden max-w-4xl grid-cols-3 gap-2 md:grid">
             <LocationPicker
               cities={cities}
               value={{ region: state.region, cityId: state.city }}
@@ -284,24 +283,6 @@ export function BusinessSearch({
               >
                 <option value="">כל טווחי המחיר</option>
                 {PRICE_RANGES.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-              <span className="absolute end-3.5 top-1/2 -translate-y-1/2">
-                <Caret />
-              </span>
-            </div>
-            <div className="relative">
-              <select
-                aria-label="רווח חודשי לבעלים"
-                value={state.profit}
-                onChange={(e) => applyFilters({ ...state, profit: e.target.value })}
-                className={DESKTOP_SELECT}
-              >
-                <option value="">רווח חודשי לבעלים</option>
-                {PROFIT_RANGES.map((o) => (
                   <option key={o.value} value={o.value}>
                     {o.label}
                   </option>

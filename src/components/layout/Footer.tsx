@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/layout/Logo";
+import { SocialLinks } from "@/components/layout/SocialLinks";
 import { GUIDES } from "@/content/guides";
 import { getTopCategoryGroups } from "@/lib/queries";
 import { CONTACT } from "@/lib/seo/site";
@@ -28,6 +29,7 @@ export async function Footer() {
           <div className="max-w-xs">
             <Logo height={26} />
             <p className="mt-3">המרקטפלייס לקנייה ומכירה של עסקים בישראל</p>
+            <SocialLinks />
           </div>
 
           <nav aria-label="קישורים באתר" className="grid grid-cols-2 gap-8 sm:grid-cols-3">

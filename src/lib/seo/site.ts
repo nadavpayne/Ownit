@@ -36,6 +36,9 @@ export const CRAWL_BASE_URL = SITE_URL;
 export const CONTACT = {
   /** e.g. "https://www.instagram.com/<handle>" */
   instagramUrl: "https://www.instagram.com/ownit.il/",
+  /** Leave empty until the page exists: the footer icon and sameAs skip empty URLs */
+  facebookUrl: "",
+  linkedinUrl: "",
   /** International format without "+" or spaces, e.g. "9725XXXXXXXX" (used for a wa.me link) */
   whatsappNumber: "972535322209",
   email: LEGAL_DETAILS.privacyEmail,
