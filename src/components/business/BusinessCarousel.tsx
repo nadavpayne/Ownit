@@ -117,20 +117,23 @@ export function BusinessCarousel({
 }
 
 /** Width of one column plus the gap: how far the track moves per card. */
-function columnStep(el: HTMLElement): number {
+export function columnStep(el: HTMLElement): number {
   const first = el.firstElementChild;
   if (!first) return 0;
   return first.getBoundingClientRect().width + (parseFloat(getComputedStyle(el).columnGap) || 0);
 }
 
-function ArrowButton({
+/** A round side arrow, shown from sm up. `hidden` fades it out; `disabled` keeps it visible but dimmed. */
+export function ArrowButton({
   side,
-  hidden,
+  hidden = false,
+  disabled = false,
   onClick,
   label,
 }: {
   side: "start" | "end";
-  hidden: boolean;
+  hidden?: boolean;
+  disabled?: boolean;
   onClick: () => void;
   label: string;
 }) {
@@ -140,8 +143,9 @@ function ArrowButton({
       onClick={onClick}
       aria-label={label}
       tabIndex={hidden ? -1 : 0}
+      disabled={disabled}
       // Phones swipe (and use the dots) instead
-      className={`absolute top-1/2 z-10 hidden h-11 w-11 sm:flex -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-lg transition-opacity hover:text-brand-600 ${
+      className={`absolute top-1/2 z-10 hidden h-11 w-11 sm:flex -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-lg transition-opacity hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-slate-700 ${
         side === "start" ? "right-1 xl:-right-5" : "left-1 xl:-left-5"
       } ${hidden ? "pointer-events-none opacity-0" : "opacity-100"}`}
     >

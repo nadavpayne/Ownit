@@ -100,6 +100,7 @@ export default async function HomePage() {
         subtitle="דוגמאות להצלחה — כאן זה עובד"
         businesses={sold}
         emptyText="עדיין אין עסקים שנמכרו"
+        layout="peek"
       />
 
       <CalculatorPromo />
