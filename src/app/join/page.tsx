@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 
 export const metadata = { title: "התחברות או הרשמה" };
 
-// Where the mobile header's single "התחברות / הרשמה" button leads
+// Where the mobile header's account icon leads for signed-out visitors
 export default async function JoinPage() {
   const session = await auth();
   if (session?.user) redirect("/");

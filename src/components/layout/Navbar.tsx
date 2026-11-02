@@ -33,7 +33,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       {/* A faint shade along the bottom edge, fading upward */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-7 bg-gradient-to-t from-slate-200/40 to-transparent" />
-      {/* Phones and tablets: menu on the right, logo centred, one action button on the left */}
+      {/* Phones and tablets: menu on the right, logo centred, account icon on the left */}
       <nav className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-4 lg:hidden">
         <button
           className="justify-self-start rounded-lg p-2 text-slate-700"
@@ -48,17 +48,16 @@ export function Navbar() {
         <Link href="/" aria-label="Ownit — דף הבית">
           <Logo height={28} />
         </Link>
-        <div className="justify-self-end">
-          {status === "authenticated" ? (
-            <Link href="/add-business" className="rounded-lg bg-brand-600 px-2.5 py-2 text-xs font-semibold text-white hover:bg-brand-700">
-              פרסום עסק
-            </Link>
-          ) : status === "unauthenticated" ? (
-            <Link href="/join" className="whitespace-nowrap rounded-md bg-brand-600 px-2 py-1.5 text-[10px] font-semibold text-white hover:bg-brand-700">
-              התחברות / הרשמה
-            </Link>
-          ) : null}
-        </div>
+        <Link
+          href={status === "authenticated" ? "/account" : "/join"}
+          aria-label={status === "authenticated" ? "החשבון שלי" : "התחברות או הרשמה"}
+          className="justify-self-end rounded-lg p-2 text-slate-700"
+        >
+          <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="8" r="4.5" />
+            <path d="M3.5 21.5c0-4.7 3.8-7.5 8.5-7.5s8.5 2.8 8.5 7.5z" />
+          </svg>
+        </Link>
       </nav>
 
       <nav className="mx-auto hidden h-16 max-w-6xl items-center justify-between px-4 lg:flex">

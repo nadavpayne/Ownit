@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SearchBar } from "@/components/home/SearchBar";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
 import { CategoryCarousel } from "@/components/home/CategoryCarousel";
+import { SellBusinessCta } from "@/components/home/SellBusinessCta";
 import { BusinessSection } from "@/components/business/BusinessSection";
 import { CalculatorPromo } from "@/components/home/CalculatorPromo";
 import { FaqSection } from "@/components/home/FaqSection";
@@ -68,7 +69,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="px-4 pb-2 pt-8 md:pb-8">
+      <SellBusinessCta />
+
+      {/* Phones get the card above instead: the search box already picks a category */}
+      <section className="hidden px-4 pb-8 pt-8 md:block">
         <div className="mx-auto max-w-6xl">
           <h2 className="mb-4 text-lg font-bold text-slate-800">חיפוש לפי תחום</h2>
           <CategoryCarousel groups={categoryGroups} />
