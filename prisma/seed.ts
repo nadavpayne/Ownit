@@ -111,6 +111,7 @@ const CATEGORIES: { name: string; slug: string; group: string }[] = [
   { name: "מספרת כלבים", slug: "dog-grooming", group: "הזדמנויות עסקיות" },
   { name: "מאלף כלבים", slug: "dog-trainer", group: "הזדמנויות עסקיות" },
   { name: "חנות ציוד לבעלי חיים", slug: "pet-supplies-store", group: "הזדמנויות עסקיות" },
+  { name: "חנות צעצועים", slug: "toy-store", group: "הזדמנויות עסקיות" },
   { name: "יועץ עסקי", slug: "business-consultant", group: "הזדמנויות עסקיות" },
   { name: "יועץ פיננסי", slug: "financial-advisor", group: "הזדמנויות עסקיות" },
   { name: "רואה חשבון", slug: "accountant", group: "הזדמנויות עסקיות" },
