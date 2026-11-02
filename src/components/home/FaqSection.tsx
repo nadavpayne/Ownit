@@ -10,9 +10,10 @@ export function FaqSection() {
   const { data: session, status } = useSession();
 
   return (
-    <section id="faq" className="mx-auto max-w-3xl scroll-mt-20 px-4 pb-16">
+    // -mb-8 offsets the footer's site-wide mt-16, so the gap below matches the 32px above
+    <section id="faq" className="mx-auto -mb-8 max-w-4xl scroll-mt-20 px-4">
       {/* Collapsed by default; tapping the heading opens the questions and the ask form. */}
-      <details className="group/faq">
+      <details className="group/faq rounded-2xl border-2 border-brand-500 bg-white p-5 transition-colors hover:border-brand-700 md:p-7">
         <summary className="cursor-pointer list-none marker:content-none">
           <span className="flex items-center justify-between gap-3">
             <h2 className="text-2xl font-extrabold text-slate-900">שאלות ותשובות</h2>

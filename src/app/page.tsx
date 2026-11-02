@@ -105,7 +105,7 @@ export default async function HomePage() {
 
       <CalculatorPromo />
 
-      <section className="mx-auto max-w-4xl px-4 py-16 text-center">
+      <section className="mx-auto max-w-4xl px-4 pb-8 text-center">
         <div className="rounded-3xl bg-navy-900 px-6 py-12 text-white">
           <h2 className="text-2xl font-extrabold">רוצה לקנות או למכור עסק?</h2>
           <p className="mx-auto mt-3 max-w-md text-balance text-white/70">
