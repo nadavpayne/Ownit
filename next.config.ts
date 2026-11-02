@@ -9,13 +9,14 @@ const isDev = process.env.NODE_ENV === "development";
 // - challenges.cloudflare.com: the Turnstile bot check on public forms
 // - Google Maps (maps.googleapis.com, places.googleapis.com, gstatic, fonts): the address
 //   suggestions and map on the add-business / edit forms (lib/googleMaps)
+// - googletagmanager, google-analytics: Google Analytics (components/layout/GoogleAnalytics)
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://maps.googleapis.com https://*.gstatic.com${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://maps.googleapis.com https://*.gstatic.com https://*.googletagmanager.com${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://*.googleapis.com https://*.gstatic.com https://*.google.com",
+  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://challenges.cloudflare.com https://maps.googleapis.com https://places.googleapis.com",
+  "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://challenges.cloudflare.com https://maps.googleapis.com https://places.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
   "frame-src https://challenges.cloudflare.com",
   "object-src 'none'",
   "base-uri 'self'",
@@ -37,6 +38,10 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   // Don't advertise the framework in an X-Powered-By header
   poweredByHeader: false,
+  env: {
+    // Public by design. Production builds only, so dev and previews stay out of GA's numbers
+    NEXT_PUBLIC_GA_ID: process.env.VERCEL_ENV === "production" ? "G-T3WLJ0Y186" : "",
+  },
   // Lets the dev server be opened from a phone on the same Wi-Fi (the computer's
   // LAN address). Without it Next.js blocks the page's JS, nothing hydrates, and
   // forms like login submit as plain GETs. Wildcards cover the private ranges, since

@@ -6,6 +6,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { DevStylesheetRefresh } from "@/components/layout/DevStylesheetRefresh";
 import { TrafficSourceTracker } from "@/components/layout/TrafficSourceTracker";
+import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics";
+import { CookieBanner } from "@/components/layout/CookieBanner";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { AccessibilityWidget } from "@/components/accessibility/AccessibilityWidget";
 import { A11Y_BOOT_SCRIPT } from "@/components/accessibility/a11ySettings";
@@ -38,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <DevStylesheetRefresh />
         <TrafficSourceTracker />
+        <GoogleAnalytics />
         <Suspense fallback={null}>
           <NavigationProgress />
         </Suspense>
@@ -52,6 +55,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
           <Footer />
         </AuthSessionProvider>
+        <CookieBanner />
         <AccessibilityWidget />
       </body>
     </html>

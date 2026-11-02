@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/layout/CookieSettingsButton";
 import { Logo } from "@/components/layout/Logo";
 import { SocialLinks } from "@/components/layout/SocialLinks";
 import { GUIDES } from "@/content/guides";
@@ -74,6 +75,7 @@ export async function Footer() {
           <p>© {new Date().getFullYear()} Ownit. כל הזכויות שמורות.</p>
           <Link href="/terms" className={LINK}>תקנון</Link>
           <Link href="/privacy" className={LINK}>מדיניות פרטיות</Link>
+          <CookieSettingsButton className={LINK} />
           <Link href="/accessibility" className={LINK}>הצהרת נגישות</Link>
           <Link href="/licenses" className={LINK}>רישיונות וקרדיטים</Link>
         </div>
