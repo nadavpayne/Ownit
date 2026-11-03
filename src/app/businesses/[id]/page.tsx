@@ -124,7 +124,10 @@ export default async function BusinessDetailPage({
   const financials = business.financials;
   const financialItems: { label: string; value: string }[] = [];
   if (financials) {
-    if (financials.revenueRange) {
+    // annualRevenue is only set when the seller chose exact numbers
+    if (financials.annualRevenue != null) {
+      financialItems.push({ label: "מחזור שנתי", value: formatPrice(financials.annualRevenue) });
+    } else if (financials.revenueRange) {
       financialItems.push({ label: "טווח מחזור שנתי", value: REVENUE_RANGE_LABELS[financials.revenueRange] });
     }
     if (financials.ownerMonthlyProfit != null) {

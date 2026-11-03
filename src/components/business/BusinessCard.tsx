@@ -20,7 +20,11 @@ export type BusinessCardData = {
   category: { name: string; slug: string };
   city: { name: string };
   // Turnover is shown publicly only as a range
-  financials?: { revenueRange: RevenueRangeValue | null } | null;
+  financials?: {
+    revenueRange: RevenueRangeValue | null;
+    annualRevenue?: number | null;
+    financialsVisibility?: "EXACT" | "RANGE";
+  } | null;
 };
 
 /**
@@ -40,9 +44,14 @@ export function BusinessCard({
 }) {
   const isVerified = business.verificationStatus === "VERIFIED";
   const isSold = business.status === "SOLD";
-  const revenue = business.financials?.revenueRange
-    ? REVENUE_RANGE_LABELS[business.financials.revenueRange]
-    : null;
+  // The exact figure where the seller chose exact numbers, otherwise the range
+  const f = business.financials;
+  const revenue =
+    f?.financialsVisibility === "EXACT" && f.annualRevenue != null
+      ? formatPrice(f.annualRevenue)
+      : f?.revenueRange
+        ? REVENUE_RANGE_LABELS[f.revenueRange]
+        : null;
 
   return (
     <Link

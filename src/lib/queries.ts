@@ -18,8 +18,9 @@ export const CARD_SELECT = {
   verificationStatus: true,
   category: { select: { name: true, slug: true } },
   city: { select: { name: true } },
-  // Turnover is only ever shown publicly as a range
-  financials: { select: { revenueRange: true } },
+  // The exact turnover only shows where the seller chose exact numbers (BusinessCard checks).
+  // Card rows stay on the server: cards are server components, never props of client ones.
+  financials: { select: { revenueRange: true, annualRevenue: true, financialsVisibility: true } },
 } as const;
 
 /** How far a listing's price is from `target`; listings without a price come last */
@@ -239,10 +240,9 @@ type FinancialsRow = Prisma.BusinessFinancialsGetPayload<{ select: typeof FINANC
  * page — so they can't leak through rendering or serialization.
  */
 function toPublicFinancials(row: FinancialsRow) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- dropped on purpose: turnover is public only as a range
   const { annualRevenue, ownerMonthlyProfit, monthlyRent, otherMonthlyCosts, ...rest } = row;
   if (row.financialsVisibility === "EXACT") {
-    return { ...rest, annualRevenue: null, ownerMonthlyProfit, monthlyRent, otherMonthlyCosts };
+    return { ...rest, annualRevenue, ownerMonthlyProfit, monthlyRent, otherMonthlyCosts };
   }
   return { ...rest, annualRevenue: null, ownerMonthlyProfit: null, monthlyRent: null, otherMonthlyCosts: null };
 }
