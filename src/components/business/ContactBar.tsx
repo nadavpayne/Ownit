@@ -53,7 +53,7 @@ export function ContactBar({
           href={whatsappHref}
           target="_blank"
           rel="noopener"
-          aria-label="וואטסאפ ל-Ownit על העסק הזה"
+          aria-label="שיתוף העסק בוואטסאפ (נפתח בחלון חדש)"
           className="flex h-12 w-12 items-center justify-center rounded-xl border-[1.5px] border-emerald-700 text-emerald-700 active:bg-emerald-50"
         >
           <WhatsAppGlyph />

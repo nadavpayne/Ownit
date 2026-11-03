@@ -3,22 +3,12 @@
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/useToast";
-import { PRICE_ON_REQUEST } from "@/lib/format";
-
-type Channel = "whatsapp" | "copy_link" | "web_share";
+import { sharedUrl, shareSummary, whatsappShareHref } from "@/lib/listingContact";
 
 const noSubscribe = () => () => {};
 /** The phone's own share sheet: touch devices with the Web Share API. */
 const phoneCanWebShare = () =>
   typeof navigator.share === "function" && window.matchMedia("(pointer: coarse)").matches;
-
-/** The listing URL tagged with where it was shared from, so a resulting lead shows that source. */
-function sharedUrl(url: string, channel: Channel) {
-  const u = new URL(url);
-  u.searchParams.set("utm_source", channel);
-  u.searchParams.set("utm_medium", "share");
-  return u.toString();
-}
 
 async function copyText(text: string) {
   try {
@@ -60,11 +50,8 @@ export function ShareButtons({
   // False on the server and during hydration, so both renders match; the real value after that
   const canWebShare = useSyncExternalStore(noSubscribe, phoneCanWebShare, () => false);
 
-  // U+200F (RLM) keeps the number and ₪ in the right order inside the Hebrew line
-  const summary = `${title} | ${city} | ${priceText == null ? PRICE_ON_REQUEST : `‏${priceText} ₪`}`;
-  const whatsappHref = `https://wa.me/?text=${encodeURIComponent(
-    `${summary} – ראיתי את העסק הזה ב-Ownit: ${sharedUrl(url, "whatsapp")}`
-  )}`;
+  const summary = shareSummary({ title, city, priceText });
+  const whatsappHref = whatsappShareHref({ url, title, city, priceText });
 
   async function onCopy() {
     const ok = await copyText(sharedUrl(url, "copy_link"));
@@ -114,7 +101,7 @@ export function ShareButtons({
  */
 export function ShareChip({ url, title, city, priceText }: { url: string; title: string; city: string; priceText: string | null }) {
   const toast = useToast();
-  const summary = `${title} | ${city} | ${priceText == null ? PRICE_ON_REQUEST : `‏${priceText} ₪`}`;
+  const summary = shareSummary({ title, city, priceText });
 
   async function onClick() {
     if (typeof navigator.share === "function") {

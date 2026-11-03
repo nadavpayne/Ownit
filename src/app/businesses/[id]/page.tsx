@@ -24,7 +24,7 @@ import { BusinessHealthLine } from "@/components/admin/BusinessHealthLine";
 import { VerificationBadgeControl } from "@/components/admin/VerificationBadgeControl";
 import { FavoriteButton } from "@/components/business/FavoriteButton";
 import { ListingInquiry } from "@/components/business/ListingInquiry";
-import { ownitWhatsAppHref } from "@/lib/listingContact";
+import { whatsappShareHref } from "@/lib/listingContact";
 import { ModerationActions } from "@/components/business/ModerationActions";
 import { RemoveListingButton } from "@/components/admin/RemoveListingButton";
 import { FeaturedToggleButton } from "@/components/admin/FeaturedToggleButton";
@@ -152,9 +152,14 @@ export default async function BusinessDetailPage({
 
   const isOwner = session?.user?.id === business.sellerId;
 
-  // For the phone contact bar and its WhatsApp button
+  // For the phone contact bar and its WhatsApp share button
   const priceLabel = business.type === "RENT" ? "שכירות חודשית" : "מחיר";
-  const whatsappHref = ownitWhatsAppHref({ title: business.title, listingNumber: business.listingNumber, url: listingUrl(business) });
+  const whatsappHref = whatsappShareHref({
+    url: listingUrl(business),
+    title: business.title,
+    city: business.city.name,
+    priceText: business.price == null ? null : formatNumber(business.price.toString()),
+  });
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
