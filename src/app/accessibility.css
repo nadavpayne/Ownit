@@ -15,6 +15,16 @@
   z-index: var(--a11y-z);
 }
 
+/* A listing's contact bar (components/business/ContactBar) marks <html> while it covers the bottom on phones */
+.a11y-widget-button {
+  transition: bottom 0.2s;
+}
+@media (max-width: 1023.98px) {
+  html[data-contact-bar] .a11y-widget-button {
+    bottom: 92px;
+  }
+}
+
 /* ---------- 1. Text size: scales the root font-size, so every rem-based size follows ---------- */
 html.a11y-text-1 {
   font-size: 110%;

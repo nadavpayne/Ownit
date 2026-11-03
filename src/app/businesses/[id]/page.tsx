@@ -23,7 +23,8 @@ import { BusinessViewCounter } from "@/components/business/BusinessViewCounter";
 import { BusinessHealthLine } from "@/components/admin/BusinessHealthLine";
 import { VerificationBadgeControl } from "@/components/admin/VerificationBadgeControl";
 import { FavoriteButton } from "@/components/business/FavoriteButton";
-import { InquiryForm } from "@/components/business/InquiryForm";
+import { ListingInquiry } from "@/components/business/ListingInquiry";
+import { ownitWhatsAppHref } from "@/lib/listingContact";
 import { ModerationActions } from "@/components/business/ModerationActions";
 import { RemoveListingButton } from "@/components/admin/RemoveListingButton";
 import { FeaturedToggleButton } from "@/components/admin/FeaturedToggleButton";
@@ -147,6 +148,10 @@ export default async function BusinessDetailPage({
   }
 
   const isOwner = session?.user?.id === business.sellerId;
+
+  // For the phone contact bar and its WhatsApp button
+  const priceLabel = business.type === "RENT" ? "שכירות חודשית" : "מחיר";
+  const whatsappHref = ownitWhatsAppHref({ title: business.title, listingNumber: business.listingNumber, url: listingUrl(business) });
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -340,18 +345,24 @@ export default async function BusinessDetailPage({
 
           <div className="mt-6 border-t border-slate-200 pt-6">
             {business.status === "PUBLISHED" ? (
-              <InquiryForm
-                listingId={business.id}
-                defaultName={session?.user?.name ?? ""}
-                defaultEmail={session?.user?.email ?? ""}
-                similar={similar.map((b) => ({
-                  id: b.id,
-                  href: getListingPath(b),
-                  title: b.title,
-                  price: b.price?.toString() ?? null,
-                  mainImageUrl: b.mainImageUrl,
-                  city: { name: b.city.name },
-                }))}
+              <ListingInquiry
+                priceLabel={priceLabel}
+                price={formatPrice(business.price)}
+                listingNumber={business.listingNumber}
+                whatsappHref={whatsappHref}
+                form={{
+                  listingId: business.id,
+                  defaultName: session?.user?.name ?? "",
+                  defaultEmail: session?.user?.email ?? "",
+                  similar: similar.map((b) => ({
+                    id: b.id,
+                    href: getListingPath(b),
+                    title: b.title,
+                    price: b.price?.toString() ?? null,
+                    mainImageUrl: b.mainImageUrl,
+                    city: { name: b.city.name },
+                  })),
+                }}
               />
             ) : (
               <p className="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600">

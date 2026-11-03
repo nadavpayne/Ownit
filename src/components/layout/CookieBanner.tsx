@@ -19,8 +19,9 @@ export function CookieBanner() {
 
   if (!GA_ID || !open) return null;
 
-  // Stays above the accessibility button, which the calculator's result bar pushes up on phones
-  const bottom = pathname.startsWith("/calculator") ? "bottom-36 lg:bottom-4" : "bottom-12 sm:bottom-4";
+  // Stays above the accessibility button, which the calculator's result bar and a listing's contact bar push up on phones
+  const raised = pathname.startsWith("/calculator") || pathname.startsWith("/businesses/");
+  const bottom = raised ? "bottom-36 lg:bottom-4" : "bottom-12 sm:bottom-4";
 
   return (
     <section
