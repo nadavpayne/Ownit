@@ -45,7 +45,7 @@ export default async function MyBusinessesPage({ searchParams }: PageProps<"/my-
       createdAt: true,
       soldAt: true,
       city: { select: { name: true } },
-      category: { select: { name: true, slug: true } },
+      listingNumber: true, category: { select: { name: true, slug: true } },
       _count: { select: { leads: true, favorites: true } },
     },
   });

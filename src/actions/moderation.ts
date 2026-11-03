@@ -51,7 +51,7 @@ export async function moderateBusiness(
       cityId: true,
       categoryId: true,
       type: true,
-      category: { select: { groupId: true, slug: true } },
+      listingNumber: true, category: { select: { groupId: true, slug: true } },
       city: { select: { name: true } },
       seller: { select: { fullName: true, email: true } },
     },

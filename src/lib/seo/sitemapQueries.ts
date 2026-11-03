@@ -17,7 +17,7 @@ export function getSitemapListings() {
       id: true,
       status: true,
       updatedAt: true,
-      category: { select: { slug: true, group: { select: { slug: true } } } },
+      listingNumber: true, category: { select: { slug: true, group: { select: { slug: true } } } },
       city: { select: { name: true } },
     },
     orderBy: { updatedAt: "desc" },

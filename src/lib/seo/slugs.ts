@@ -80,15 +80,16 @@ export const CITY_SLUGS: Record<string, string> = {
 /** What a listing needs for its URL: Category.slug is already English in the DB. */
 export type ListingPathData = {
   id: string;
+  listingNumber: number;
   category: { slug: string };
   city: { name: string };
 };
 
-/** "warehouses-petah-tikva-{id}": the last path segment of a listing URL. */
+/** "warehouses-petah-tikva-1047": the last path segment of a listing URL, ending in the listing number. */
 export function listingSegment(listing: ListingPathData): string {
   const category = /^[a-z0-9-]+$/.test(listing.category.slug) ? listing.category.slug : "business";
   const city = CITY_SLUGS[listing.city.name];
-  return [category, city, listing.id].filter(Boolean).join("-");
+  return [category, city, listing.listingNumber].filter(Boolean).join("-");
 }
 
 /** City.name for a city URL slug ("tel-aviv" → "תל אביב-יפו"), or undefined. */
@@ -109,12 +110,16 @@ export function browsePath({ category, city }: { category?: string; city?: strin
   return "/businesses";
 }
 
-/** Site-relative listing path, e.g. "/businesses/kiosk-ramat-gan-{id}". Use for every internal link. */
+/** Site-relative listing path, e.g. "/businesses/kiosk-ramat-gan-1047". Use for every internal link. */
 export function getListingPath(listing: ListingPathData): string {
   return `/businesses/${listingSegment(listing)}`;
 }
 
-/** The listing id from a URL segment: everything after the last hyphen (cuids have none). */
-export function listingIdFromParam(param: string): string {
-  return decodeURIComponent(param).split("-").pop() ?? "";
+/**
+ * Which listing a URL segment names, from what follows its last hyphen: a listing number
+ * ("kiosk-ramat-gan-1047"), or the cuid of links made before URLs used the number.
+ */
+export function listingWhereFromParam(param: string): { listingNumber: number } | { id: string } {
+  const key = decodeURIComponent(param).split("-").pop() ?? "";
+  return /^\d{1,9}$/.test(key) ? { listingNumber: Number(key) } : { id: key };
 }

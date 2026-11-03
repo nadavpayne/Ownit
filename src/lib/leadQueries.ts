@@ -119,7 +119,7 @@ export async function getLeadById(id: string) {
           price: true,
           status: true,
           city: { select: { name: true } },
-          category: { select: { name: true, slug: true } },
+          listingNumber: true, category: { select: { name: true, slug: true } },
           // Seller contact — admin only
           contactName: true,
           contactEmail: true,

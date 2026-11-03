@@ -10,7 +10,7 @@ import { BusinessCard, type BusinessCardData } from "@/components/business/Busin
 export function WizardListingPreview({
   mainImage,
   ...listing
-}: Omit<BusinessCardData, "id" | "mainImageUrl" | "status"> & { mainImage: File | null }) {
+}: Omit<BusinessCardData, "id" | "listingNumber" | "mainImageUrl" | "status"> & { mainImage: File | null }) {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -24,5 +24,5 @@ export function WizardListingPreview({
     };
   }, [mainImage]);
 
-  return <BusinessCard business={{ ...listing, id: "preview", status: "PUBLISHED", mainImageUrl: imageUrl }} />;
+  return <BusinessCard business={{ ...listing, id: "preview", listingNumber: 0, status: "PUBLISHED", mainImageUrl: imageUrl }} />;
 }

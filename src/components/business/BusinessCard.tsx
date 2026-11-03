@@ -10,6 +10,7 @@ import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import { getListingPath } from "@/lib/seo/slugs";
 
 export type BusinessCardData = {
+  listingNumber: number;
   id: string;
   title: string;
   price: ListingPrice;

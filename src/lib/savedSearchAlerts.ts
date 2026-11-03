@@ -5,6 +5,7 @@ import { formatPrice, type ListingPrice } from "@/lib/format";
 import { getListingPath } from "@/lib/seo/slugs";
 
 type PublishedBusiness = {
+  listingNumber: number;
   id: string;
   title: string;
   price: ListingPrice;

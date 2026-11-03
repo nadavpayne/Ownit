@@ -21,7 +21,7 @@ export function notifyIndexNow(businessId: string) {
   after(async () => {
     const listing = await prisma.business.findUnique({
       where: { id: businessId },
-      select: { id: true, category: { select: { slug: true } }, city: { select: { name: true } } },
+      select: { id: true, listingNumber: true, category: { select: { slug: true } }, city: { select: { name: true } } },
     });
     // Deleted: its page is gone, which the next crawl picks up
     if (!listing) return;

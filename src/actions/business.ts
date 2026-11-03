@@ -171,6 +171,7 @@ export async function createBusiness(
     },
     select: {
       id: true,
+      listingNumber: true,
       title: true,
       type: true,
       price: true,

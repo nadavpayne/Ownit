@@ -52,7 +52,7 @@ const businessSelect = {
   soldAt: true,
   createdAt: true,
   mainImageUrl: true,
-  category: { select: { slug: true } },
+  listingNumber: true, category: { select: { slug: true } },
   city: { select: { name: true } },
   images: { select: { url: true } },
   financials: { select: { revenueRange: true, annualRevenue: true, ownerMonthlyProfit: true, monthlyRent: true, otherMonthlyCosts: true } },

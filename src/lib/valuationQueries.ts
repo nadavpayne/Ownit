@@ -32,7 +32,7 @@ export async function getComparablesByGroup(): Promise<Record<string, GroupCompa
       title: true,
       price: true,
       city: { select: { name: true } },
-      category: { select: { groupId: true, slug: true } },
+      listingNumber: true, category: { select: { groupId: true, slug: true } },
     },
     orderBy: { createdAt: "desc" },
   });

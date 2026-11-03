@@ -16,7 +16,7 @@ export const CARD_SELECT = {
   status: true,
   type: true,
   verificationStatus: true,
-  category: { select: { name: true, slug: true } },
+  listingNumber: true, category: { select: { name: true, slug: true } },
   city: { select: { name: true } },
   // The exact turnover only shows where the seller chose exact numbers (BusinessCard checks).
   // Card rows stay on the server: cards are server components, never props of client ones.
@@ -251,9 +251,9 @@ function toPublicFinancials(row: FinancialsRow) {
  * Public business page — deliberately excludes the private contact details and
  * the verification documents, and applies the seller's financials visibility.
  */
-export async function getBusinessById(id: string) {
+export async function getBusinessById(where: Prisma.BusinessWhereUniqueInput) {
   const business = await prisma.business.findUnique({
-    where: { id },
+    where,
     select: {
       id: true,
       listingNumber: true,
@@ -336,7 +336,7 @@ export async function getSimilarBusinesses(business: { id: string; categoryId: s
 export async function getListingPathByNumber(listingNumber: number) {
   const row = await prisma.business.findUnique({
     where: { listingNumber },
-    select: { id: true, category: { select: { slug: true } }, city: { select: { name: true } } },
+    select: { id: true, listingNumber: true, category: { select: { slug: true } }, city: { select: { name: true } } },
   });
   return row ? getListingPath(row) : null;
 }

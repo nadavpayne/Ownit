@@ -10,7 +10,7 @@ import { getBusinessHealthSummary } from "@/lib/healthCheck";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, TREND_LABELS } from "@/lib/financials";
 import { isPublicListing, listingMetaDescription, listingMetaTitle, listingUrl } from "@/lib/listingMeta";
-import { getListingPath, listingIdFromParam } from "@/lib/seo/slugs";
+import { getListingPath, listingWhereFromParam } from "@/lib/seo/slugs";
 import { listingBreadcrumbJsonLd, listingPageJsonLd, listingProductJsonLd } from "@/lib/seo/jsonLd";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { socialMetadata } from "@/lib/seo/social";
@@ -38,11 +38,11 @@ import {
 } from "@/lib/validations/business";
 
 // generateMetadata and the page share one fetch per request
-const getListing = cache(getBusinessById);
+const getListing = cache((param: string) => getBusinessById(listingWhereFromParam(param)));
 
-// The [id] param is "{category}-{city}-{id}" (or a bare id from old links); lookup is by the id at the end
+// The [id] param is "{category}-{city}-{number}" (or an old link ending in the cuid); lookup is by what follows the last hyphen
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const business = await getListing(listingIdFromParam((await params).id));
+  const business = await getListing((await params).id);
   // Pending / rejected listings are visible to their owner and admins only
   // Missing (or hidden from this visitor): the page calls notFound(), and not-found.tsx sets the title
   if (!business || !isPublicListing(business.status)) {
@@ -78,11 +78,11 @@ export default async function BusinessDetailPage({
   const asVisitor = signedIn?.user?.role === "ADMIN" && view === "visitor";
   const session = asVisitor ? null : signedIn;
 
-  const id = listingIdFromParam(param);
-  const business = await getListing(id);
+  const business = await getListing(param);
   if (!business) notFound();
+  const { id } = business;
 
-  // Old /businesses/{id} links and outdated slugs (category or city changed) → 308 to the canonical path, keeping the query
+  // Old links ending in the cuid and outdated slugs (category or city changed) → 308 to the canonical path, keeping the query
   const path = getListingPath(business);
   if (decodeURIComponent(param) !== path.slice("/businesses/".length)) {
     const qs = new URLSearchParams(

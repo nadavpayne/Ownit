@@ -6,7 +6,6 @@ export type ShareChannel = "whatsapp" | "copy_link" | "web_share";
 export function sharedUrl(url: string, channel: ShareChannel): string {
   const u = new URL(url);
   u.searchParams.set("utm_source", channel);
-  u.searchParams.set("utm_medium", "share");
   return u.toString();
 }
 

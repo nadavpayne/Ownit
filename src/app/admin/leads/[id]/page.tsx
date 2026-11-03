@@ -93,7 +93,7 @@ export default async function AdminLeadPage({ params }: { params: Promise<{ id: 
               forward={
                 lead.listing && seller
                   ? {
-                      listing: { id: lead.listing.id, title: lead.listing.title, category: lead.listing.category, city: lead.listing.city },
+                      listing: { id: lead.listing.id, listingNumber: lead.listing.listingNumber, title: lead.listing.title, category: lead.listing.category, city: lead.listing.city },
                       buyer: { fullName: lead.fullName, phone: lead.phone, email: lead.email, message: lead.message ?? "" },
                       seller: { name: seller.name, email: seller.email || null },
                       adminEmail: adminEmail(),

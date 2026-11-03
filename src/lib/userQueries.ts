@@ -24,7 +24,7 @@ export type UserFilters = { role: string; q: string };
 const listingLinkSelect = {
   id: true,
   title: true,
-  category: { select: { slug: true } },
+  listingNumber: true, category: { select: { slug: true } },
   city: { select: { name: true } },
 } as const;
 

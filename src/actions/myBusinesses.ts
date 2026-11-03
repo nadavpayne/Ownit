@@ -212,7 +212,7 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
         ? { partnershipDetails: { upsert: { create: { partnerType: data.partnerType }, update: { partnerType: data.partnerType } } } }
         : {}),
     },
-    select: { category: { select: { name: true, slug: true } }, city: { select: { name: true } } },
+    select: { listingNumber: true, category: { select: { name: true, slug: true } }, city: { select: { name: true } } },
   });
 
   // Photos taken out of the listing: their files go too (after the database, so nothing is lost if it failed)
@@ -274,6 +274,7 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
         if (!admin) return;
         const { subject, html } = adminListingEditedEmail({
           id: businessId,
+          listingNumber: updated.listingNumber,
           category: updated.category,
           city: updated.city,
           title: data.title,

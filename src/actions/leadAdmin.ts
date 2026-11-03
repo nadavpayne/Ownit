@@ -46,7 +46,7 @@ export async function forwardLead(leadId: string, input: ForwardInput): Promise<
         select: {
           id: true,
           title: true,
-          category: { select: { slug: true } },
+          listingNumber: true, category: { select: { slug: true } },
           city: { select: { name: true } },
           contactName: true,
           contactEmail: true,
@@ -207,7 +207,7 @@ export async function suggestListings(leadId: string, listingIds: string[]): Pro
 
   const listings = await prisma.business.findMany({
     where: { id: { in: ids }, status: "PUBLISHED", NOT: lead.listingId ? { id: lead.listingId } : undefined },
-    select: { id: true, title: true, price: true, category: { select: { slug: true } }, city: { select: { name: true } } },
+    select: { id: true, title: true, price: true, listingNumber: true, category: { select: { slug: true } }, city: { select: { name: true } } },
   });
   if (listings.length !== ids.length) {
     return { success: false, error: "חלק מהעסקים שנבחרו כבר לא זמינים. רעננו ונסו שוב." };

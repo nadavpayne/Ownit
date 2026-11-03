@@ -50,6 +50,7 @@ export function adminListingEditedEmail(listing: ListingPathData & {
 /** To the Ownit admin, when someone submits a listing that's waiting for approval. */
 export function adminNewListingEmail(listing: {
   id: string;
+  listingNumber: number;
   title: string;
   type: string;
   price: ListingPrice;

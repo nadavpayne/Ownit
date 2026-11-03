@@ -3,15 +3,14 @@ import { isIllustrativeImage } from "@/lib/images";
 import { isPublicListing } from "@/lib/listingMeta";
 import { renderListingOgImage } from "@/lib/ogListingCard";
 import { absoluteUrl } from "@/lib/seo/site";
-import { listingIdFromParam } from "@/lib/seo/slugs";
+import { listingWhereFromParam } from "@/lib/seo/slugs";
 
 // Branded 1200×630 share card: the og:image of every listing, with the seller's photo in it
 // when there is one. Pending and rejected listings get the generic card, so this route can't
 // reveal what isn't public yet.
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const id = listingIdFromParam((await params).id);
   const b = await prisma.business.findUnique({
-    where: { id },
+    where: listingWhereFromParam((await params).id),
     select: {
       listingNumber: true,
       title: true,
