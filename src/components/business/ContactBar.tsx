@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect } from "react";
-import { WhatsAppGlyph } from "@/components/business/ShareButtons";
 
 /**
  * A listing's contact bar on phones: the price, "השאירו פרטים" and WhatsApp, fixed to the bottom
@@ -54,11 +53,22 @@ export function ContactBar({
           target="_blank"
           rel="noopener"
           aria-label="שיתוף העסק בוואטסאפ (נפתח בחלון חדש)"
-          className="flex h-12 w-12 items-center justify-center rounded-xl border-[1.5px] border-emerald-700 text-emerald-700 active:bg-emerald-50"
+          className="flex h-12 w-12 items-center justify-center rounded-xl border-[1.5px] border-slate-300 text-emerald-700 active:bg-emerald-50"
         >
-          <WhatsAppGlyph />
+          <ShareGlyph />
         </a>
       </div>
     </div>
+  );
+}
+
+/** A box with an arrow out of it, drawn as a vector so it stays sharp at any screen density. */
+function ShareGlyph() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
+      <path d="M12 3v12" />
+      <path d="M8 7l4-4 4 4" />
+      <path d="M8 10H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-1" />
+    </svg>
   );
 }
