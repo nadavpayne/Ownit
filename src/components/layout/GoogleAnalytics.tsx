@@ -1,23 +1,15 @@
-"use client";
-
 import Script from "next/script";
-import { useEffect } from "react";
-import { clearAnalyticsCookies, GA_ID, useAnalyticsConsent } from "@/lib/analyticsConsent";
+import { GA_ID } from "@/lib/analyticsConfig";
 
 /**
- * Google Analytics 4. Nothing loads until the visitor accepts in the cookie banner, and only where
- * NEXT_PUBLIC_GA_ID is set (Vercel Production), so dev and previews stay out of the numbers.
+ * Google Analytics 4 on every page, under Consent Mode v2. The root layout sets every consent to denied
+ * before this loads (CONSENT_BOOT_SCRIPT), so until a visitor accepts, GA sends only cookieless pings.
+ * Only where NEXT_PUBLIC_GA_ID is set (Vercel Production), so dev and previews stay out of the numbers.
  * Route changes are counted by GA's own enhanced measurement. It stays off on /reset-password,
- * whose URL carries a live token. A visitor who declined has any leftover GA cookies removed.
+ * whose URL carries a live token.
  */
 export function GoogleAnalytics() {
-  const consent = useAnalyticsConsent();
-
-  useEffect(() => {
-    if (consent === "denied") clearAnalyticsCookies();
-  }, [consent]);
-
-  if (!GA_ID || consent !== "granted") return null;
+  if (!GA_ID) return null;
 
   return (
     <>

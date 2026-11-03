@@ -1,11 +1,12 @@
 import { useSyncExternalStore } from "react";
+import { CONSENT_STORAGE_KEY as STORAGE_KEY, GA_ID } from "@/lib/analyticsConfig";
 
-/** GA's measurement ID. Without it GA, the consent banner and its footer link are all off. */
-export const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
+// Client components keep importing the ID from here
+export { GA_ID };
 
 export type AnalyticsConsent = "granted" | "denied";
 
-const STORAGE_KEY = "ownit-analytics-consent";
+type Gtag = (command: "consent", action: "update", settings: { analytics_storage: "granted" }) => void;
 
 // undefined until the browser's storage has been read
 let consent: AnalyticsConsent | null | undefined;
@@ -68,8 +69,8 @@ export function reopenConsentBanner() {
 }
 
 /**
- * Saves the visitor's choice. Withdrawing consent reloads the page, the only way to unload GA; its
- * cookies are cleared after that (GoogleAnalytics), since GA rewrites them as the page unloads.
+ * Saves the visitor's choice and tells GA when it is granted. Withdrawing reloads the page, so GA starts
+ * over from denied; its cookies are cleared after that (CookieBanner), since GA rewrites them on unload.
  */
 export function saveConsent(choice: AnalyticsConsent) {
   const withdrawn = getConsent() === "granted" && choice === "denied";
@@ -84,5 +85,7 @@ export function saveConsent(choice: AnalyticsConsent) {
     location.reload();
     return;
   }
+  // Only analytics: the banner asks about nothing else, so ad storage stays denied
+  if (choice === "granted") (window as unknown as { gtag?: Gtag }).gtag?.("consent", "update", { analytics_storage: "granted" });
   notify();
 }

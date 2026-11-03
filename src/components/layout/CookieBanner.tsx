@@ -1,14 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
-import { GA_ID, saveConsent, useConsentBannerOpen } from "@/lib/analyticsConsent";
+import { clearAnalyticsCookies, GA_ID, saveConsent, useAnalyticsConsent, useConsentBannerOpen } from "@/lib/analyticsConsent";
 
-/** Asks before Google Analytics may run. Doesn't block the page; both answers carry equal weight. */
+/** Asks before Google Analytics may use cookies. Doesn't block the page; both answers carry equal weight. */
 export function CookieBanner() {
   const open = useConsentBannerOpen();
+  const consent = useAnalyticsConsent();
   const pathname = usePathname();
+
+  // A visitor who declined has any leftover GA cookies removed
+  useEffect(() => {
+    if (consent === "denied") clearAnalyticsCookies();
+  }, [consent]);
 
   if (!GA_ID || !open) return null;
 

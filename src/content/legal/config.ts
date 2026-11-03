@@ -2,7 +2,7 @@
 // Bump a version whenever the text changes in substance: new sign-ups and inquiries record the
 // version they agreed to (User.termsVersion / privacyVersion, Lead.privacyVersion).
 
-export const PRIVACY_VERSION = "2026-11-03";
+export const PRIVACY_VERSION = "2026-11-03-2";
 export const TERMS_VERSION = "2026-11-03";
 
 /** Shown as "עודכן לאחרונה" on each page */

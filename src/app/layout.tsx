@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Heebo } from "next/font/google";
+import Script from "next/script";
 import { AuthSessionProvider } from "@/components/providers/AuthSessionProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -11,6 +12,7 @@ import { CookieBanner } from "@/components/layout/CookieBanner";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { AccessibilityWidget } from "@/components/accessibility/AccessibilityWidget";
 import { A11Y_BOOT_SCRIPT } from "@/components/accessibility/a11ySettings";
+import { CONSENT_BOOT_SCRIPT, GA_ID } from "@/lib/analyticsConfig";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL } from "@/lib/seo/site";
 import { socialMetadata } from "@/lib/seo/social";
 import "./globals.css";
@@ -40,6 +42,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <DevStylesheetRefresh />
         <TrafficSourceTracker />
+        {/* Consent Mode v2 defaults: must run before gtag.js, and beforeInteractive only works in this file */}
+        {GA_ID && (
+          <Script id="ga-consent-default" strategy="beforeInteractive">
+            {CONSENT_BOOT_SCRIPT}
+          </Script>
+        )}
         <GoogleAnalytics />
         <Suspense fallback={null}>
           <NavigationProgress />
