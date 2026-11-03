@@ -81,6 +81,7 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
       contactEmail: true,
       contactPhone: true,
       isFeatured: true,
+      featuredAt: true,
       soldAt: true,
       category: { select: { name: true } },
       city: { select: { name: true } },
@@ -180,6 +181,8 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
     ? {
         status: admin.status,
         isFeatured: admin.isFeatured,
+        // Keeps its place when it was already featured; newly featured goes first
+        featuredAt: admin.isFeatured ? (current.featuredAt ?? new Date()) : null,
         soldAt: admin.status === "SOLD" ? (current.soldAt ?? new Date()) : null,
       }
     : {};

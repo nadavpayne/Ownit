@@ -120,7 +120,7 @@ export async function setFeatured(businessId: string, featured: boolean): Promis
     return { success: false, error: "רק עסק שמפורסם באתר יכול להיות עסק נבחר" };
   }
 
-  await prisma.business.update({ where: { id: businessId }, data: { isFeatured: featured } });
+  await prisma.business.update({ where: { id: businessId }, data: { isFeatured: featured, featuredAt: featured ? new Date() : null } });
 
   revalidatePath("/businesses/[id]", "page");
   revalidatePath("/");

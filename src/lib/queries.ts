@@ -32,7 +32,7 @@ export async function getFeaturedBusinesses(limit = 6) {
   const rows = await prisma.business.findMany({
     where: { status: "PUBLISHED", isFeatured: true },
     select: CARD_SELECT,
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ featuredAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
     take: limit,
   });
   return rows;

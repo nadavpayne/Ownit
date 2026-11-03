@@ -228,6 +228,8 @@ model Business {
   // Set to PENDING once the seller uploads at least one verification document
   verificationStatus VerificationStatus @default(NONE)
   isFeatured         Boolean            @default(false)
+  // When it was last added to "עסקים נבחרים": the home page shows the most recent first
+  featuredAt         DateTime?
   viewCount          Int                @default(0)
   soldAt             DateTime?
   createdAt          DateTime           @default(now())
