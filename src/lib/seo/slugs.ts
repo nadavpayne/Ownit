@@ -29,6 +29,7 @@ export const CITY_SLUGS: Record<string, string> = {
   "טירת כרמל": "tirat-carmel",
   "יבנה": "yavne",
   "יהוד-מונוסון": "yehud-monosson",
+  "יישובי נתב״ג": "natbag-area",
   "יקנעם עילית": "yokneam-illit",
   "ירושלים": "jerusalem",
   "כפר יונה": "kfar-yona",
