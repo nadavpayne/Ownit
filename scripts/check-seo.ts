@@ -23,7 +23,7 @@ assert.equal(toPlainText("**קיוסק** 🔥 פעיל\n\n# מחזור [גבוה
 const desc = listingMetaDescription({ ...base, title: "x", description: "תיאור ארוך ".repeat(40), price: 420000 });
 assert.ok(desc.length <= 155 && desc.includes("420,000 ₪"), desc);
 
-// Share cards: city not repeated, "נמכר: " prefix, price first, stock photos → branded card
+// Share cards: city not repeated, "נמכר: " prefix, price first, always the 1200×630 card
 const share = { ...base, title: "חנות נוחות פעילה ומבוססת", description: "מילה ".repeat(60), price: 650000, mainImageUrl: "https://x.public.blob.vercel-storage.com/a.jpg", images: [], financials: { revenueRange: null } };
 assert.equal(listingMetaTitle(share), "חנות נוחות פעילה ומבוססת ברמת גן");
 assert.equal(listingMetaTitle({ ...share, title: "קיוסק ברמת גן", status: "SOLD" }), "נמכר: קיוסק ברמת גן");
@@ -31,8 +31,6 @@ assert.equal(listingMetaTitle({ ...share, title: "מסעדה בלב תל אבי�
 const shareDesc = listingShareDescription(share);
 assert.ok(shareDesc.startsWith("650,000 ₪ · קיוסק · ") && shareDesc.length <= 155, shareDesc);
 assert.ok(listingShareDescription({ ...share, price: null, description: "" }).startsWith("מחיר לפי פנייה"));
-assert.equal(listingShareImage(share, "https://s/p").url, "https://x.public.blob.vercel-storage.com/a.jpg");
-assert.equal(listingShareImage({ ...share, mainImageUrl: "/images/illustrative/cafe.jpg" }, "https://s/p").url, "https://s/p/share-image");
-assert.equal(listingShareImage({ ...share, mainImageUrl: null }, "https://s/p").url, "https://s/p/share-image");
+assert.deepEqual(listingShareImage(share, "https://s/p"), { url: "https://s/p/share-image", width: 1200, height: 630, alt: share.title });
 
 console.log("seo checks passed");

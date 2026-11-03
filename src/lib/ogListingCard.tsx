@@ -3,8 +3,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { formatNumber, PRICE_ON_REQUEST, type ListingPrice } from "@/lib/format";
 
-// Branded share image (1200×630) for a listing. Deliberately no listing photo:
-// many are illustrative ("תמונה להמחשה"), which would mislead in a share preview.
+// Branded share image (1200×630) for a listing, with the seller's own photo on the left when
+// there is one. Illustrative photos ("תמונה להמחשה") stay out: they'd mislead in a share preview.
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -21,7 +21,11 @@ export type OgListing = {
   price: ListingPrice;
   verified: boolean;
   sold: boolean;
+  /** Absolute URL of the seller's own photo, or null */
+  photo: string | null;
 };
+
+const PHOTO_WIDTH = 470;
 
 const assets = Promise.all([
   readFile(join(process.cwd(), "src/assets/fonts/Heebo-Regular.ttf")),
@@ -121,7 +125,9 @@ function Rtl({
 export async function renderListingOgImage(listing: OgListing | null) {
   const [regular, extraBold, logo] = await assets;
   const logoSrc = `data:image/png;base64,${logo.toString("base64")}`;
-  const titleSize = listing && listing.title.length > 34 ? 58 : 68;
+  const photo = listing?.photo ?? null;
+  // The text column is narrower next to a photo
+  const titleSize = listing && listing.title.length > (photo ? 24 : 34) ? (photo ? 48 : 58) : photo ? 58 : 68;
 
   return new ImageResponse(
     (
@@ -138,11 +144,22 @@ export async function renderListingOgImage(listing: OgListing | null) {
       >
         <div style={{ display: "flex", height: 14, background: ORANGE }} />
 
-        <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: "44px 72px 0" }}>
-          {/* row-reverse: the first child sits on the right, as in RTL */}
-          <div style={{ display: "flex", flexDirection: "row-reverse", justifyContent: "space-between", alignItems: "center" }}>
+        {/* row-reverse: the text sits on the right and the photo, when there is one, on the left */}
+        <div style={{ display: "flex", flexDirection: "row-reverse", flex: 1 }}>
+        <div style={{ display: "flex", flexDirection: "column", flex: 1, padding: photo ? "40px 56px 0 48px" : "44px 72px 0" }}>
+          {/* row-reverse: the first child sits on the right, as in RTL. Next to a photo there's
+              no room for the pills and the logo side by side, so the logo goes above them. */}
+          <div
+            style={{
+              display: "flex",
+              flexDirection: photo ? "column-reverse" : "row-reverse",
+              justifyContent: "space-between",
+              alignItems: photo ? "flex-end" : "center",
+              gap: photo ? 22 : 20,
+            }}
+          >
             {listing ? (
-              <div style={{ display: "flex", flexDirection: "row-reverse", gap: 14 }}>
+              <div style={{ display: "flex", flexDirection: "row-reverse", flexWrap: "wrap", gap: 14 }}>
                 <Pill text={listing.category} bg="#fff7ed" color="#c2410c" />
                 {listing.verified && <Pill text="מחזור מאומת" bg="#ecfdf5" color="#047857" icon />}
                 {listing.sold && <Pill text="נמכר" bg="#f1f5f9" color="#334155" />}
@@ -151,11 +168,11 @@ export async function renderListingOgImage(listing: OgListing | null) {
               <div style={{ display: "flex" }} />
             )}
             {/* eslint-disable-next-line @next/next/no-img-element -- next/og renders plain <img> */}
-            <img src={logoSrc} width={218} height={70} alt="" />
+            <img src={logoSrc} width={photo ? 174 : 218} height={photo ? 56 : 70} alt="" />
           </div>
 
           {listing ? (
-            <div style={{ display: "flex", flexDirection: "column", marginTop: 40 }}>
+            <div style={{ display: "flex", flexDirection: "column", marginTop: photo ? 26 : 40 }}>
               <Rtl text={listing.title} size={titleSize} weight={800} color={NAVY_DARK} lineHeight={1.15} maxLines={2} />
               <div style={{ display: "flex", flexDirection: "column", marginTop: 16 }}>
                 <Rtl text={listing.city} size={36} color={SLATE} />
@@ -166,7 +183,7 @@ export async function renderListingOgImage(listing: OgListing | null) {
                 ) : (
                   <>
                     <Rtl text="מחיר מבוקש" size={30} color={SLATE} />
-                    <Rtl text={`${formatNumber(listing.price.toString())} ₪`} size={66} weight={800} color={ORANGE} />
+                    <Rtl text={`${formatNumber(listing.price.toString())} ₪`} size={photo ? 60 : 66} weight={800} color={ORANGE} />
                   </>
                 )}
               </div>
@@ -179,6 +196,11 @@ export async function renderListingOgImage(listing: OgListing | null) {
               </div>
             </div>
           )}
+        </div>
+        {photo && (
+          // eslint-disable-next-line @next/next/no-img-element -- next/og renders plain <img>
+          <img src={photo} width={PHOTO_WIDTH} height={OG_SIZE.height - 14 - 84} alt="" style={{ objectFit: "cover" }} />
+        )}
         </div>
 
         <div
