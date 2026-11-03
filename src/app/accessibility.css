@@ -23,6 +23,10 @@
   html[data-contact-bar] .a11y-widget-button {
     bottom: 92px;
   }
+  /* The bar stays on screen, so the page's end (form, footer) scrolls clear of it */
+  html[data-contact-bar] body {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
 }
 
 /* ---------- 1. Text size: scales the root font-size, so every rem-based size follows ---------- */

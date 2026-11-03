@@ -1,26 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { WhatsAppGlyph } from "@/components/business/ShareButtons";
-import { INQUIRY_ANCHOR } from "@/lib/listingContact";
-
-/** True while the element with this id is on screen. */
-function useOnScreen(id: string): boolean {
-  const [onScreen, setOnScreen] = useState(false);
-  useEffect(() => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const observer = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [id]);
-  return onScreen;
-}
 
 /**
- * A listing's contact bar on phones: the price, "השאירו פרטים" and WhatsApp, fixed to the bottom.
- * It steps aside while the form itself is on screen or open in the sheet. While it shows, it marks
- * <html data-contact-bar> so the accessibility button and the cookie banner sit above it.
+ * A listing's contact bar on phones: the price, "השאירו פרטים" and WhatsApp, fixed to the bottom
+ * the whole time the page scrolls. It steps aside only while the form is open in the sheet. While it
+ * shows, it marks <html data-contact-bar> so the page ends above it and the accessibility button
+ * and the cookie banner sit above it.
  */
 export function ContactBar({
   priceLabel,
@@ -35,8 +22,7 @@ export function ContactBar({
   onContact: () => void;
   hidden: boolean;
 }) {
-  const formOnScreen = useOnScreen(INQUIRY_ANCHOR);
-  const shown = !hidden && !formOnScreen;
+  const shown = !hidden;
 
   useEffect(() => {
     document.documentElement.toggleAttribute("data-contact-bar", shown);
