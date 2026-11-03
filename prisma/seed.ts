@@ -45,6 +45,7 @@ const CATEGORIES: { name: string; slug: string; group: string }[] = [
   { name: "שירות קייטרינג", slug: "catering", group: "מסעדנות" },
   { name: "קונדיטוריה", slug: "patisserie", group: "מסעדנות" },
   { name: "מאפייה", slug: "bakery", group: "מסעדנות" },
+  { name: "בורקס", slug: "bourekas", group: "מסעדנות" },
 
   { name: "בר", slug: "bar", group: "מועדונים וברים" },
   { name: "מועדון", slug: "club", group: "מועדונים וברים" },
