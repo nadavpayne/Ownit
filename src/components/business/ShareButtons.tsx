@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/useToast";
-import { sharedUrl, shareSummary, whatsappShareHref } from "@/lib/listingContact";
+import { shareSummary, whatsappShareHref } from "@/lib/listingContact";
 
 const noSubscribe = () => () => {};
 /** The phone's own share sheet: touch devices with the Web Share API. */
@@ -54,13 +54,13 @@ export function ShareButtons({
   const whatsappHref = whatsappShareHref({ url, title, city, priceText });
 
   async function onCopy() {
-    const ok = await copyText(sharedUrl(url, "copy_link"));
+    const ok = await copyText(url);
     toast.show(ok ? { text: "הקישור הועתק", tone: "ok" } : { text: "לא הצלחנו להעתיק את הקישור", tone: "error" });
   }
 
   async function onWebShare() {
     try {
-      await navigator.share({ title, text: `${summary} – ראיתי את העסק הזה ב-Ownit`, url: sharedUrl(url, "web_share") });
+      await navigator.share({ title, text: `${summary} – ראיתי את העסק הזה ב-Ownit`, url: url });
     } catch {
       // Cancelled by the user, or the share sheet failed: nothing to do
     }
@@ -106,13 +106,13 @@ export function ShareChip({ url, title, city, priceText }: { url: string; title:
   async function onClick() {
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ title, text: `${summary} – ראיתי את העסק הזה ב-Ownit`, url: sharedUrl(url, "web_share") });
+        await navigator.share({ title, text: `${summary} – ראיתי את העסק הזה ב-Ownit`, url: url });
       } catch {
         // Cancelled by the user: nothing to do
       }
       return;
     }
-    const ok = await copyText(sharedUrl(url, "copy_link"));
+    const ok = await copyText(url);
     toast.show(ok ? { text: "הקישור הועתק", tone: "ok" } : { text: "לא הצלחנו להעתיק את הקישור", tone: "error" });
   }
 
