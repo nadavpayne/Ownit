@@ -32,7 +32,7 @@ export function ContactBar({
     <div
       aria-hidden={!shown}
       inert={!shown}
-      className={`fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-3.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-6px_20px_rgb(15_23_42/0.1)] transition-transform duration-200 motion-reduce:transition-none lg:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white px-3.5 pb-[calc(1.125rem+env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-6px_20px_rgb(15_23_42/0.1)] transition-transform duration-200 motion-reduce:transition-none lg:hidden ${
         shown ? "translate-y-0" : "translate-y-full"
       }`}
     >

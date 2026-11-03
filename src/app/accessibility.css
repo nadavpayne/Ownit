@@ -21,11 +21,11 @@
 }
 @media (max-width: 1023.98px) {
   html[data-contact-bar] .a11y-widget-button {
-    bottom: 92px;
+    bottom: 100px;
   }
   /* The bar stays on screen, so the page's end (form, footer) scrolls clear of it */
   html[data-contact-bar] body {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
   }
 }
 
