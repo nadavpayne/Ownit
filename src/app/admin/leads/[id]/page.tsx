@@ -12,6 +12,8 @@ import { LeadActions, LeadNotes } from "@/components/admin/LeadActions";
 import { MarkLeadOpened } from "@/components/admin/MarkLeadOpened";
 import { requireAdminPage } from "@/lib/adminGuard";
 import { getListingPath } from "@/lib/seo/slugs";
+import { absoluteUrl } from "@/lib/seo/site";
+import { buyerFollowUpWhatsapp, sellerForwardWhatsapp } from "@/lib/leadWhatsapp";
 
 const ACTIVITY_LABELS = {
   CREATED: "הפנייה התקבלה",
@@ -40,6 +42,23 @@ export default async function AdminLeadPage({ params }: { params: Promise<{ id: 
   const buyerWhatsapp = whatsappUrl(lead.phone);
   const seller = lead.listing ? resolveContact(lead.listing) : null;
   const sellerPhone = seller?.phone ? normalizeIsraeliPhoneAny(seller.phone) : null;
+  // Prepared WhatsApp messages; the seller one only when the buyer agreed to share their details
+  const buyerFollowUp = buyerFollowUpWhatsapp({
+    buyerPhone: lead.phone,
+    buyerName: lead.fullName,
+    listingTitle: lead.listing?.title ?? null,
+    forwarded: !!lead.forwardedAt,
+  });
+  const sellerForward =
+    lead.shareConsent && lead.listing && seller && sellerPhone
+      ? sellerForwardWhatsapp({
+          sellerPhone,
+          sellerName: seller.name,
+          listingTitle: lead.listing.title,
+          listingUrl: absoluteUrl(getListingPath(lead.listing)),
+          buyer: { fullName: lead.fullName, phone: lead.phone, email: lead.email, message: lead.message ?? "" },
+        })
+      : null;
   const device = describeUserAgent(lead.userAgent);
   const utm = [lead.utmSource, lead.utmMedium, lead.utmCampaign].filter(Boolean).join(" / ");
 
@@ -69,7 +88,8 @@ export default async function AdminLeadPage({ params }: { params: Promise<{ id: 
               status={lead.status}
               shareConsent={lead.shareConsent}
               forwardedAt={lead.forwardedAt?.toISOString() ?? null}
-              whatsapp={buyerWhatsapp}
+              whatsapp={buyerFollowUp}
+              sellerWhatsapp={sellerForward}
               forward={
                 lead.listing && seller
                   ? {

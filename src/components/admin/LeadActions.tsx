@@ -17,6 +17,7 @@ export function LeadActions({
   shareConsent,
   forwardedAt,
   whatsapp,
+  sellerWhatsapp,
   forward,
   suggestable,
   alreadySuggested,
@@ -25,7 +26,10 @@ export function LeadActions({
   status: LeadStatusValue;
   shareConsent: boolean;
   forwardedAt: string | null;
+  /** Chat with the buyer, with a prepared message */
   whatsapp: string | null;
+  /** Chat with the business owner carrying the buyer's details; null without consent or a mobile number */
+  sellerWhatsapp: string | null;
   /** Everything the forward modal needs; null when the listing was deleted */
   forward: Omit<ForwardModalProps, "leadId" | "isResend" | "onClose" | "onSent"> | null;
   suggestable: SuggestableListing[];
@@ -84,6 +88,16 @@ export function LeadActions({
                 העבר למוכר
               </Button>
             </span>
+          )}
+          {canForward && sellerWhatsapp && (
+            <a
+              href={sellerWhatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
+            >
+              העבר למוכר בוואטסאפ
+            </a>
           )}
           <Button variant="outline" onClick={() => setSuggestOpen((v) => !v)} disabled={isPending || suggestable.length === 0}>
             הצע עסק אחר
