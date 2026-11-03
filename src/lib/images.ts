@@ -56,6 +56,12 @@ const IMAGE_CREDITS: Record<string, ImageCredit> = {
     licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Hummus_plate.jpg",
   },
+  [`${ILLUSTRATIVE_IMAGE_PREFIX}dog-kennel-yard.jpg`]: {
+    author: "Kd rome",
+    license: "CC BY-SA 3.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Running_in_the_grass_yard@Affectionate_Pet_Care.JPG",
+  },
 };
 
 export function getImageCredit(url: string | null | undefined): ImageCredit | null {
