@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
@@ -240,6 +240,18 @@ export function AddBusinessWizard({
   const [state, setState] = useState<WizardState>(() => ({ ...INITIAL_STATE, ...accountContact }));
   const [contactTouched, setContactTouched] = useState<Partial<Record<ContactField, boolean>>>({});
   const [stepIndex, setStepIndex] = useState(0);
+  const formTopRef = useRef<HTMLDivElement>(null);
+  // Set by "הבא" / "חזרה" only, so restoring a draft never moves the page
+  const scrollOnStepChange = useRef(false);
+
+  // After the new step has rendered: scrolling before that is cut short when the page height changes
+  useEffect(() => {
+    if (!scrollOnStepChange.current) return;
+    scrollOnStepChange.current = false;
+    const top = formTopRef.current;
+    // Only when the visitor had scrolled past the top of the form
+    if (top && top.getBoundingClientRect().top < 0) top.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [stepIndex]);
   const [signedIn, setSignedIn] = useState(isSignedIn);
   const [showAuth, setShowAuth] = useState(false);
   // After the last details step: plan → payment → success (components/checkout/WizardCheckout)
@@ -358,11 +370,13 @@ export function AddBusinessWizard({
       window.scrollTo({ top: 0, behavior: "smooth" });
     } else {
       setStepIndex((i) => i + 1);
+      scrollOnStepChange.current = true;
     }
   }
 
   function goBack() {
     setStepIndex((i) => Math.max(0, i - 1));
+    scrollOnStepChange.current = true;
   }
 
   /** What the calculator can start from: everything the wizard already knows that maps to it. */
@@ -560,7 +574,7 @@ export function AddBusinessWizard({
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <div ref={formTopRef} className="mx-auto max-w-2xl scroll-mt-16 px-4 py-10">
       <StepIndicator current={stepIndex} total={steps.length} />
 
       {filesNotRestored &&
