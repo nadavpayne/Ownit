@@ -675,7 +675,9 @@ export function AddBusinessWizard({
                   cityName={cities.find((c) => c.id === state.cityId)?.name}
                   describedBy="address-help"
                 />
-                <p id="address-help" className="mt-1 text-xs text-slate-500">הכתובת תוצג במודעה לכל הגולשים</p>
+                <p id="address-help" className="mt-1 text-xs text-slate-500">
+                  {state.addressPrivate ? "הכתובת שלך לא תהיה חשופה לציבור" : "הכתובת תוצג במודעה לכל הגולשים"}
+                </p>
                 <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 px-4 py-3 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50">
                   <input
                     type="checkbox"
