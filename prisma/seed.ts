@@ -84,6 +84,7 @@ const CATEGORIES: { name: string; slug: string; group: string }[] = [
   { name: "סטודיו ליוגה", slug: "yoga-studio", group: "כושר/ספורט" },
   { name: "סטודיו לפילאטיס", slug: "pilates-studio", group: "כושר/ספורט" },
   { name: "חדר כושר", slug: "gym", group: "כושר/ספורט" },
+  { name: "סטודיו אימונים", slug: "training-studio", group: "כושר/ספורט" },
   { name: "מאמן כושר אישי", slug: "personal-trainer", group: "כושר/ספורט" },
   { name: "עסק לציוד כושר", slug: "fitness-equipment", group: "כושר/ספורט" },
   { name: "חנות תוספי תזונה", slug: "supplements-store", group: "כושר/ספורט" },
