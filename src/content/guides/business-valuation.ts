@@ -1,16 +1,17 @@
 import type { Guide } from "./types";
 
-// DRAFT for the owner's review: no statistics, multiples or prices are stated here on purpose.
+// Reviewed and approved by the owner on 2026-11-05: no statistics, multiples or prices are stated here on purpose.
 
 export const BUSINESS_VALUATION: Guide = {
   slug: "how-much-is-my-business-worth",
   title: "כמה שווה העסק שלי",
   description: "ממה מורכב השווי של עסק קטן, מה מעלה ומה מוריד אותו, ואיך מקבלים הערכה ראשונית בחינם עם מחשבון השווי של Ownit.",
-  updated: "25.10.2026",
-  published: "2026-10-25",
-  modified: "2026-10-25",
-  reviewed: false,
+  updated: "05.11.2026",
+  published: "2026-11-05",
+  modified: "2026-11-05",
+  reviewed: true,
   intro: [
+    "**בקצרה:** השווי של עסק קטן נקבע בעיקר לפי הרווח שהוא מכניס לבעלים – לא לפי המחזור – ולפי הסיכון שהקונה לוקח: המגמה, חוזה השכירות, התלות בבעלים והאם המספרים מתועדים. [מחשבון שווי העסק](/calculator) נותן טווח ראשוני תוך דקה.",
     "\"כמה שווה העסק שלי?\" היא השאלה הראשונה של כל מי ששוקל למכור. אין תשובה אחת נכונה – השווי הוא בסוף מה שקונה מוכן לשלם – אבל יש כמה דברים שקונים בודקים תמיד, והם אלה שקובעים את המחיר.",
   ],
   sections: [
@@ -46,6 +47,10 @@ export const BUSINESS_VALUATION: Guide = {
             "**מסמכים מסודרים** – דוחות מרו״ח וספרים מסודרים מקטינים את הסיכון של הקונה",
             "**הענף** – בכל ענף מקובל לתמחר עסקים קצת אחרת",
           ],
+        },
+        {
+          type: "p",
+          text: "החלק במחיר שמעבר לציוד ולמלאי נקרא מוניטין – ראו [איך מחשבים מוניטין של עסק](/guides/how-to-calculate-business-goodwill).",
         },
       ],
     },

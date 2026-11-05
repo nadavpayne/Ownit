@@ -1,16 +1,17 @@
 import type { Guide } from "./types";
 
-// DRAFT for the owner's review: no statistics, legal claims or prices beyond what Ownit itself states.
+// Reviewed and approved by the owner on 2026-11-05: no statistics, legal claims or prices beyond what Ownit itself states.
 
 export const SELL_WITHOUT_BROKER: Guide = {
   slug: "sell-business-without-broker",
   title: "איך מוכרים עסק בלי מתווך",
   description: "המדריך המעשי למכירת עסק ישירות מול קונים: הכנת המספרים, תמחור, כתיבת מודעה, אימות המחזור וניהול הפניות.",
-  updated: "25.10.2026",
-  published: "2026-10-25",
-  modified: "2026-10-25",
-  reviewed: false,
+  updated: "05.11.2026",
+  published: "2026-11-05",
+  modified: "2026-11-05",
+  reviewed: true,
   intro: [
+    "**בקצרה:** כדי למכור עסק בלי מתווך מכינים את המספרים והמסמכים, קובעים מחיר ריאלי, מפרסמים מודעה ברורה עם תמונות אמיתיות, מאמתים את המחזור ועונים מהר לפניות – ואת החוזה סוגרים עם עורך דין ורואה חשבון.",
     "למכור עסק בלי מתווך זה אפשרי, ובדרך כלל גם משתלם: אתם שומרים לעצמכם את העמלה ונמצאים בקשר ישיר עם הקונים. המחיר הוא שהעבודה עוברת אליכם – הכנת החומרים, התמחור והטיפול בפניות. המדריך הזה עובר על השלבים לפי הסדר.",
   ],
   sections: [

@@ -4,6 +4,10 @@ import { getCategoryGroups, getCities } from "@/lib/queries";
 import { getComparablesByGroup } from "@/lib/valuationQueries";
 import { ValuationCalculator } from "@/components/calculator/ValuationCalculator";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
+import { CalculatorExplainer } from "@/components/calculator/CalculatorExplainer";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { CALCULATOR_FAQ } from "@/content/calculator/faq";
+import { faqJsonLd } from "@/lib/seo/jsonLd";
 
 const TITLE = "מחשבון שווי עסק";
 const DESCRIPTION = "כמה שווה העסק שלכם? הערכת שווי חינמית תוך דקה לפי תחום, מחזור ורווח.";
@@ -11,6 +15,7 @@ const DESCRIPTION = "כמה שווה העסק שלכם? הערכת שווי חי
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  alternates: { canonical: "/calculator" },
   ...socialMetadata({ title: `${TITLE} | Ownit`, description: DESCRIPTION, url: "/calculator" }),
 };
 
@@ -25,6 +30,7 @@ export default async function CalculatorPage() {
 
   return (
     <div>
+      <JsonLd data={faqJsonLd(CALCULATOR_FAQ)} />
       {/* Same photo header as the home page and /businesses */}
       <div className="relative overflow-hidden py-8 text-center text-white md:py-10">
         <HeroBackground imageClassName="object-cover object-[center_62%]" />
@@ -40,6 +46,7 @@ export default async function CalculatorPage() {
         cities={cities.map((c) => ({ id: c.id, name: c.name }))}
         comparables={comparables}
       />
+      <CalculatorExplainer />
     </div>
   );
 }

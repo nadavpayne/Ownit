@@ -1,9 +1,9 @@
 import { FAQ_ITEMS } from "@/components/faq/faqItems";
 
-export function FaqList({ className = "" }: { className?: string }) {
+export function FaqList({ className = "", items = FAQ_ITEMS }: { className?: string; items?: { question: string; answer: string }[] }) {
   return (
     <div className={`flex flex-col gap-4 ${className}`}>
-      {FAQ_ITEMS.map((item) => (
+      {items.map((item) => (
         <details
           key={item.question}
           className="group rounded-xl border border-slate-200 bg-white p-5 open:border-brand-300"

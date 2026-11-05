@@ -1,16 +1,17 @@
 import type { Guide } from "./types";
 
-// DRAFT for the owner's review: the five checks are the owner's list; no statistics or legal claims added.
+// Reviewed and approved by the owner on 2026-11-05: the five checks are the owner's list; no statistics or legal claims added.
 
 export const BEFORE_BUYING: Guide = {
   slug: "5-things-to-check-before-buying-a-business",
   title: "5 דברים לבדוק לפני שקונים עסק",
   description: "רשימת בדיקה לקונים: מחזור, רווח, חוזה השכירות, הסיבה למכירה והאם העסק ממשיך לעבוד בלי הבעלים.",
-  updated: "25.10.2026",
-  published: "2026-10-25",
-  modified: "2026-10-25",
-  reviewed: false,
+  updated: "05.11.2026",
+  published: "2026-11-05",
+  modified: "2026-11-05",
+  reviewed: true,
   intro: [
+    "**בקצרה:** לפני שקונים עסק בודקים חמישה דברים – המחזור, הרווח לבעלים, חוזה השכירות, הסיבה למכירה, והאם העסק ממשיך לעבוד בלי הבעלים – ומקבלים על כל אחד תשובה בכתב, מגובה במסמכים.",
     "קניית עסק היא בדרך כלל אחת ההחלטות הכספיות הגדולות שעושים. לפני שחותמים, כדאי לעבור על חמשת הדברים האלה – ולקבל תשובות ברורות, בכתב, על כל אחד מהם.",
   ],
   sections: [
