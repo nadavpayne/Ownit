@@ -1,4 +1,4 @@
-import { absoluteUrl, CONTACT, DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/seo/site";
+import { absoluteUrl, CONTACT, DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL, WIKIDATA_URL } from "@/lib/seo/site";
 import { browsePath } from "@/lib/seo/slugs";
 import type { ListingPrice } from "@/lib/format";
 
@@ -111,7 +111,7 @@ export function listingProductJsonLd(listing: JsonLdListing, url: string, descri
 
 /** Organization + WebSite (with the site search) for the home page. */
 export function siteJsonLd() {
-  const sameAs = [CONTACT.instagramUrl, CONTACT.facebookUrl, CONTACT.linkedinUrl].filter(Boolean);
+  const sameAs = [CONTACT.instagramUrl, CONTACT.facebookUrl, CONTACT.linkedinUrl, WIKIDATA_URL].filter(Boolean);
   return [
     {
       "@context": CONTEXT,

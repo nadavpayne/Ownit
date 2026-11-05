@@ -33,6 +33,9 @@ export const CRAWL_BASE_URL = SITE_URL;
  * Email and phone are the ones already published on the legal pages (content/legal/config).
  * An empty value is simply left out everywhere.
  */
+/** Ownit's Wikidata item: tells search and AI engines which "Ownit" this site is (a Swedish ISP shares the name). */
+export const WIKIDATA_URL = "https://www.wikidata.org/wiki/Q142046351";
+
 export const CONTACT = {
   /** e.g. "https://www.instagram.com/<handle>" */
   instagramUrl: "https://www.instagram.com/ownit.il/",
