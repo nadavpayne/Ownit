@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/Button";
 import { BUSINESS_TYPE_LABELS } from "@/lib/validations/business";
 import { PRICE_RANGES } from "@/lib/priceRanges";
 
-const DRAFT_KEY = "dreamBusinessDraft";
+/** sessionStorage key for a search waiting for sign-in; the quiz result fills it too. */
+export const DRAFT_KEY = "dreamBusinessDraft";
 
 type CategoryGroup = {
   id: string;

@@ -12,6 +12,8 @@ import { LeadActions, LeadNotes } from "@/components/admin/LeadActions";
 import { MarkLeadOpened } from "@/components/admin/MarkLeadOpened";
 import { requireAdminPage } from "@/lib/adminGuard";
 import { getListingPath } from "@/lib/seo/slugs";
+import { asQuizRecord } from "@/lib/quiz/record";
+import { QuizLeadSummary } from "@/components/admin/QuizLeadSummary";
 import { absoluteUrl } from "@/lib/seo/site";
 import { buyerFollowUpWhatsapp, sellerForwardWhatsapp } from "@/lib/leadWhatsapp";
 
@@ -41,6 +43,7 @@ export default async function AdminLeadPage({ params }: { params: Promise<{ id: 
   ]);
   const buyerWhatsapp = whatsappUrl(lead.phone);
   const seller = lead.listing ? resolveContact(lead.listing) : null;
+  const quiz = asQuizRecord(lead.quizResult);
   const sellerPhone = seller?.phone ? normalizeIsraeliPhoneAny(seller.phone) : null;
   // Prepared WhatsApp messages; the seller one only when the buyer agreed to share their details
   const buyerFollowUp = buyerFollowUpWhatsapp({
@@ -159,7 +162,7 @@ export default async function AdminLeadPage({ params }: { params: Promise<{ id: 
         </div>
 
         <div className="flex flex-col gap-6">
-          <Card title="העסק">
+          <Card title={quiz && !lead.listing ? "מבחן התאמה" : "העסק"}>
             {lead.listing ? (
               <div className="flex flex-col gap-1 text-sm">
                 <Link href={getListingPath(lead.listing)} className="font-semibold text-brand-700 hover:underline">
@@ -195,6 +198,8 @@ export default async function AdminLeadPage({ params }: { params: Promise<{ id: 
                   )}
                 </div>
               </div>
+            ) : quiz ? (
+              <QuizLeadSummary record={quiz} />
             ) : (
               <p className="text-sm text-slate-500">העסק נמחק.</p>
             )}

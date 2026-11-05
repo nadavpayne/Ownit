@@ -478,6 +478,9 @@ model Lead {
   utmMedium       String?
   utmCampaign     String?
 
+  // Set on leads from the /quiz business matcher (no listing): answers, persona and matches, see lib/quiz
+  quizResult      Json?
+
   // Reserved for later (no implementation yet)
   ndaStatus       NdaStatus?
   isVerifiedBuyer Boolean    @default(false)

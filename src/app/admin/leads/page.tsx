@@ -7,6 +7,7 @@ import { Input, Select } from "@/components/ui/Field";
 import { MailIcon, PhoneIcon, WhatsAppIcon } from "@/components/admin/ContactIcons";
 import { requireAdminPage } from "@/lib/adminGuard";
 import { DeleteLeadButton } from "@/components/admin/LeadActions";
+import { asQuizRecord } from "@/lib/quiz/record";
 
 function firstValue(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -117,7 +118,7 @@ export default async function AdminLeadsPage({
                         {lead.fullName}
                       </Link>
                     </h2>
-                    <p className="mt-0.5 truncate text-sm text-slate-500">{lead.listing?.title ?? "עסק שנמחק"}</p>
+                    <p className="mt-0.5 truncate text-sm text-slate-500">{lead.listing?.title ?? (asQuizRecord(lead.quizResult) ? `מבחן התאמה · ${asQuizRecord(lead.quizResult)!.persona.name}` : "עסק שנמחק")}</p>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1.5">
                     <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${LEAD_STATUS_COLORS[lead.status]}`}>

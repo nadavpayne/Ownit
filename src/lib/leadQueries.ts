@@ -58,6 +58,7 @@ export async function getLeads(filters: LeadFilters) {
         status: true,
         forwardedAt: true,
         listing: { select: { id: true, title: true } },
+        quizResult: true,
         // Last status change, for the "no movement for 3 days" flag
         activities: {
           where: { toStatus: { not: null } },
