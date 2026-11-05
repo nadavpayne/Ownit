@@ -88,6 +88,18 @@ export function buyerConfirmationEmail(buyerName: string, listing: ListingPathDa
   return { subject, html: layout("פנייתך התקבלה", body) };
 }
 
+/** To the buyer, the first time the admin forwards their lead to the seller. */
+export function buyerLeadForwardedEmail(buyerName: string, listing: ListingPathData & { title: string }) {
+  const subject = "פנייתך הועברה למוכר — Ownit";
+  const body = `
+    <p style="margin:0 0 12px">שלום ${escapeHtml(buyerName)},</p>
+    <p style="margin:0 0 12px">הפנייה שלך לגבי <a href="${siteUrl()}${getListingPath(listing)}" style="color:#ea580c;font-weight:bold">${escapeHtml(listing.title)}</a> הועברה למוכר.</p>
+    <p style="margin:0 0 12px">צוות Ownit יחבר ביניכם בהקדם.</p>
+    <p style="margin:0 0 12px">יש שאלות? אפשר פשוט להשיב למייל הזה.</p>
+    <p style="margin:0">בהצלחה,<br>צוות Ownit</p>`;
+  return { subject, html: layout("פנייתך הועברה למוכר", body) };
+}
+
 export type ForwardEmailInput = {
   listing: ListingPathData & { title: string };
   sellerName: string;

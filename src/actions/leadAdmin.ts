@@ -1,10 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { adminEmail, isEmailConfigured, sendEmail } from "@/lib/email";
-import { buyerSuggestionsEmail, sellerForwardedLeadEmail } from "@/lib/leadEmails";
+import { buyerLeadForwardedEmail, buyerSuggestionsEmail, sellerForwardedLeadEmail } from "@/lib/leadEmails";
 import { resolveContact } from "@/lib/queries";
 import { LEAD_STATUS_LABELS, MANUAL_STATUSES, type LeadStatusValue } from "@/lib/leads";
 
@@ -106,6 +107,14 @@ export async function forwardLead(leadId: string, input: ForwardInput): Promise<
     },
   });
   refresh(leadId);
+  // Only on the first forward, after the response, so a slow or failed buyer email can't hold up or undo it
+  if (!isResend) {
+    const { listing } = lead;
+    after(async () => {
+      const toBuyer = buyerLeadForwardedEmail(lead.fullName, listing);
+      await sendEmail(lead.email, toBuyer.subject, toBuyer.html, admin ? { replyTo: admin } : {});
+    });
+  }
   return admin ? { success: true } : { success: true, warning: "המייל נשלח, אבל ADMIN_EMAIL לא מוגדר — לא נשלח אליך עותק" };
 }
 
