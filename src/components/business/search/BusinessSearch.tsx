@@ -32,8 +32,8 @@ function buildChips(state: SearchState, cities: { id: string; name: string }[], 
     const name = cities.find((c) => c.id === state.city)?.name ?? "עיר";
     chips.push({ key: "city", label: name, clear: (s) => ({ ...s, city: "" }) });
   } else if (state.region) {
-    const label = REGIONS.find((r) => r.value === state.region)?.label;
-    chips.push({ key: "region", label: `אזור ה${label}`, clear: (s) => ({ ...s, region: "" }) });
+    const label = REGIONS.find((r) => r.value === state.region)?.area ?? "אזור";
+    chips.push({ key: "region", label, clear: (s) => ({ ...s, region: "" }) });
   }
   if (state.category) {
     const name = groups.find((g) => g.id === state.category)?.name ?? "תחום";

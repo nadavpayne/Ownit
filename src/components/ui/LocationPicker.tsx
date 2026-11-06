@@ -5,7 +5,7 @@ import { REGIONS, type RegionValue } from "@/lib/regions";
 
 export type LocationValue = { region: RegionValue | ""; cityId: string };
 
-const regionLabel = (value: RegionValue) => REGIONS.find((r) => r.value === value)!.label;
+const regionArea = (value: RegionValue) => REGIONS.find((r) => r.value === value)!.area;
 
 function regionOfCity(name: string): RegionValue | null {
   return REGIONS.find((r) => (r.cities as readonly string[]).includes(name))?.value ?? null;
@@ -55,7 +55,7 @@ export function LocationPicker({
   const panelId = useId();
 
   const city = cities.find((c) => c.id === value.cityId);
-  const display = city ? city.name : value.region ? `אזור ה${regionLabel(value.region)}` : null;
+  const display = city ? city.name : value.region ? regionArea(value.region) : null;
 
   function openPanel() {
     // Reopen where the current choice is, so changing city is one tap
@@ -164,7 +164,7 @@ export function LocationPicker({
                 {allowRegion && (
                   <li>
                     <button type="button" className={`${item} font-semibold`} onClick={() => choose({ region: browsing, cityId: "" })}>
-                      כל אזור ה{regionLabel(browsing)}
+                      כל {regionArea(browsing)}
                       {value.region === browsing && !value.cityId && check}
                     </button>
                   </li>
