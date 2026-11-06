@@ -29,6 +29,7 @@ import { ModerationActions } from "@/components/business/ModerationActions";
 import { RemoveListingButton } from "@/components/admin/RemoveListingButton";
 import { FeaturedToggleButton } from "@/components/admin/FeaturedToggleButton";
 import { AdminListingTools } from "@/components/admin/AdminListingTools";
+import { trafficSourceLabel } from "@/lib/leadSource";
 import { OpenListingEditorButton } from "@/components/admin/AdminListingEditor";
 import { ShareButtons, ShareChip } from "@/components/business/ShareButtons";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
@@ -109,6 +110,10 @@ export default async function BusinessDetailPage({
         orderBy: { uploadedAt: "asc" },
       })
     : [];
+  // Where the seller came from, for the admin box (the public listing query leaves it out)
+  const trafficSource = isAdmin
+    ? await prisma.business.findUnique({ where: { id }, select: { trafficReferrer: true, utmSource: true, utmCampaign: true } })
+    : null;
 
   const favorite = session?.user
     ? await prisma.favorite.findUnique({
@@ -207,7 +212,10 @@ export default async function BusinessDetailPage({
       {/* Admin, on a listing the public can see: fix it or take it off the site */}
       {isAdmin && (business.status === "PUBLISHED" || business.status === "SOLD") && (
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-          <p className="text-sm font-medium text-slate-700">ניהול המודעה</p>
+          <div>
+            <p className="text-sm font-medium text-slate-700">ניהול המודעה</p>
+            {trafficSource && <p className="mt-0.5 text-xs text-slate-500">מקור הגעה: {trafficSourceLabel(trafficSource)}</p>}
+          </div>
           <div className="flex flex-wrap items-center gap-2">
             <OpenListingEditorButton className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50">
               עריכה
