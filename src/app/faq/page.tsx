@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { faqJsonLd } from "@/lib/seo/jsonLd";
 
 const TITLE = "שאלות ותשובות";
-const DESCRIPTION = "כל מה שרציתם לדעת על קנייה ומכירה של עסקים ב-Ownit.";
+const DESCRIPTION = "תשובות לשאלות נפוצות על קנייה ומכירה של עסקים ב-Ownit: איך מפרסמים, איך פונים למוכר ומה כדאי לבדוק לפני שקונים.";
 
 export const metadata: Metadata = {
   title: TITLE,

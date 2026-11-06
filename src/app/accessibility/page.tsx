@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import { LEGAL_DETAILS } from "@/content/legal/config";
+import { socialMetadata } from "@/lib/seo/social";
 
-export const metadata: Metadata = { title: "הצהרת נגישות" };
+const TITLE = "הצהרת נגישות";
+const DESCRIPTION = "הצהרת הנגישות של Ownit: מה עשינו כדי שהאתר יהיה נגיש לכולם, ואיך פונים אלינו אם משהו לא עובד.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  ...socialMetadata({ title: `${TITLE} | Ownit`, description: DESCRIPTION, url: "/accessibility" }),
+};
 
 // Accessibility statement, as required by the Equal Rights for Persons with
 // Disabilities (Service Accessibility Adjustments) Regulations, 2013, reg. 35.

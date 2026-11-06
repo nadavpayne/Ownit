@@ -10,7 +10,7 @@ import { DeleteSavedSearchButton } from "@/components/business/DeleteSavedSearch
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
 
 const TITLE = "התראה על עסק חדש";
-const DESCRIPTION = "ספרו לנו איזה עסק אתם מחפשים ונעדכן אתכם במייל כשיתווסף עסק מתאים.";
+const DESCRIPTION = "ספרו לנו איזה עסק אתם מחפשים: תחום, עיר ותקציב. נעדכן אתכם במייל כשעולה ב-Ownit עסק למכירה שמתאים לכם.";
 
 export const metadata: Metadata = {
   title: TITLE,

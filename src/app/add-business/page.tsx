@@ -7,9 +7,13 @@ import { getComparablesByGroup } from "@/lib/valuationQueries";
 import { AddBusinessWizard } from "@/components/business/AddBusinessWizard";
 import { isDirectUploadEnabled } from "@/lib/blobConfig";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
+import { SellExplainer } from "@/components/business/SellExplainer";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { faqJsonLd } from "@/lib/seo/jsonLd";
+import { ADD_BUSINESS_DESCRIPTION, SELL_FAQ } from "@/content/addBusiness/sellContent";
 
 const TITLE = "פרסום עסק למכירה";
-const DESCRIPTION = "פרסמו את העסק שלכם מול קונים רציניים – בלי עמלת תיווך.";
+const DESCRIPTION = ADD_BUSINESS_DESCRIPTION;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -38,6 +42,7 @@ export default async function AddBusinessPage() {
 
   return (
     <div>
+      <JsonLd data={faqJsonLd(SELL_FAQ)} />
       {/* Same photo header as the home page and /businesses, above every wizard step */}
       <div className="relative overflow-hidden py-8 text-center text-white md:py-10">
         <HeroBackground imageClassName="object-cover object-[center_62%]" />
@@ -63,6 +68,7 @@ export default async function AddBusinessPage() {
         isSignedIn={!!session?.user}
         directUpload={isDirectUploadEnabled()}
       />
+      <SellExplainer />
     </div>
   );
 }

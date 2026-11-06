@@ -13,7 +13,7 @@ import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { AccessibilityWidget } from "@/components/accessibility/AccessibilityWidget";
 import { A11Y_BOOT_SCRIPT } from "@/components/accessibility/a11ySettings";
 import { CONSENT_BOOT_SCRIPT, GA_ID } from "@/lib/analyticsConfig";
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL } from "@/lib/seo/site";
+import { DEFAULT_TITLE, SITE_URL } from "@/lib/seo/site";
 import { socialMetadata } from "@/lib/seo/social";
 import "./globals.css";
 import "./accessibility.css";
@@ -24,11 +24,11 @@ const heebo = Heebo({
 });
 
 // Pages set `title` as a plain string and the template adds "| Ownit".
+// No site-wide description: every indexable page sets its own, so none shows the home page's.
 // Share tags default to the generic Ownit card (app/opengraph-image.tsx); pages override via socialMetadata().
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: DEFAULT_TITLE, template: "%s | Ownit" },
-  description: DEFAULT_DESCRIPTION,
   ...socialMetadata({ title: DEFAULT_TITLE }),
 };
 

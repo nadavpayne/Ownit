@@ -10,7 +10,7 @@ import { CALCULATOR_FAQ } from "@/content/calculator/faq";
 import { faqJsonLd } from "@/lib/seo/jsonLd";
 
 const TITLE = "מחשבון שווי עסק";
-const DESCRIPTION = "כמה שווה העסק שלכם? הערכת שווי חינמית תוך דקה לפי תחום, מחזור ורווח.";
+const DESCRIPTION = "כמה שווה העסק שלכם? מחשבון השווי של Ownit נותן טווח שווי תוך דקה, לפי תחום, מחזור שנתי ורווח חודשי לבעלים.";
 
 export const metadata: Metadata = {
   title: TITLE,

@@ -19,11 +19,12 @@ import { FAQ_ITEMS } from "@/components/faq/faqItems";
 import { faqJsonLd, siteJsonLd, webPageJsonLd } from "@/lib/seo/jsonLd";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getLastListingUpdate } from "@/lib/seo/sitemapQueries";
-import { DEFAULT_TITLE, SITE_URL } from "@/lib/seo/site";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL } from "@/lib/seo/site";
 import { socialMetadata } from "@/lib/seo/social";
 
 export const metadata: Metadata = {
   title: { absolute: DEFAULT_TITLE },
+  description: DEFAULT_DESCRIPTION,
   alternates: { canonical: "/" },
   ...socialMetadata({ title: DEFAULT_TITLE, url: "/" }),
 };
