@@ -59,6 +59,7 @@ export const CITY_SLUGS: Record<string, string> = {
   "מגדל העמק": "migdal-haemek",
   "מודיעין עילית": "modiin-illit",
   "מודיעין-מכבים-רעות": "modiin",
+  "מבשרת ציון": "mevaseret-zion",
   "מעלה אדומים": "maale-adumim",
   "מעלות-תרשיחא": "maalot-tarshiha",
   "נהריה": "nahariya",
