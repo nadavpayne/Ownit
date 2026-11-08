@@ -909,7 +909,15 @@ export function AddBusinessWizard({
                 id="annualRevenue"
                 label="מחזור שנתי מדויק (₪)"
                 value={state.annualRevenue}
-                onChange={(value) => update("annualRevenue", value)}
+                onChange={(value) =>
+                  // Typing an exact turnover means the seller wants it shown: switch to "מספרים מדויקים",
+                  // only as the field fills, so a later switch back to "טווח בלבד" stays put
+                  setState((s) => ({
+                    ...s,
+                    annualRevenue: value,
+                    financialsVisibility: !s.annualRevenue && value ? "EXACT" : s.financialsVisibility,
+                  }))
+                }
               />
               <AmountField
                 id="ownerMonthlyProfit"
