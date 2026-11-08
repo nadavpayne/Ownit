@@ -18,10 +18,13 @@ export function BusinessCarousel({
   children,
   label,
   rows = 2,
+  twoOnPhones = false,
 }: {
   children: ReactNode;
   label: string;
   rows?: 1 | 2;
+  /** Phones: two small cards side by side with a third peeking, instead of one full-width card. */
+  twoOnPhones?: boolean;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
@@ -77,16 +80,17 @@ export function BusinessCarousel({
         role="region"
         aria-label={label}
         // Phones: one swipeable full-width card. Tablet and up: `rows` rows paged by the arrows.
-        className={`-mx-1 grid auto-cols-[100%] grid-flow-col grid-rows-1 gap-3 overflow-x-auto px-1 py-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:snap-none sm:auto-cols-[calc((100%_-_1.25rem)/2)] sm:gap-5 sm:overflow-x-hidden lg:auto-cols-[calc((100%_-_3.75rem)/4)] ${
+        className={`-mx-1 grid ${twoOnPhones ? "auto-cols-[44%]" : "auto-cols-[100%]"} grid-flow-col grid-rows-1 gap-3 overflow-x-auto px-1 py-2 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:snap-none sm:auto-cols-[calc((100%_-_1.25rem)/2)] sm:gap-5 sm:overflow-x-hidden lg:auto-cols-[calc((100%_-_3.75rem)/4)] ${
           rows === 2 ? "sm:grid-rows-2" : ""
         }`}
       >
         {Children.map(children, (child) => (
-          <div className="grid snap-center">{child}</div>
+          <div className={`grid ${twoOnPhones ? "snap-start" : "snap-center"}`}>{child}</div>
         ))}
       </div>
 
-      {count > 1 && (
+      {/* Two-up rows show the next card peeking, which already says "swipe" */}
+      {count > 1 && !twoOnPhones && (
         <div className="mt-4 flex justify-center sm:hidden">
           <div className="relative flex" style={{ gap: DOT_GAP }}>
             {Array.from({ length: count }, (_, i) => (

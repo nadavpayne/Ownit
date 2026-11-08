@@ -33,19 +33,25 @@ export type BusinessCardData = {
  * `rowOnMobile`: on phones the card is a horizontal row (photo on the right,
  * details beside it) so several listings fit on screen; from sm up it's the
  * regular vertical card. Used on the /businesses results list.
+ * `compactOnMobile`: on phones a small vertical card (two fit side by side), with
+ * category and type on one line; from sm up it's the regular card.
  * `imageSizes`: overrides the photo's `sizes` when the card sits in a different layout.
  */
 export function BusinessCard({
   business,
   rowOnMobile = false,
+  compactOnMobile = false,
   imageSizes,
 }: {
   business: BusinessCardData;
   rowOnMobile?: boolean;
+  compactOnMobile?: boolean;
   imageSizes?: string;
 }) {
   const isVerified = business.verificationStatus === "VERIFIED";
   const isSold = business.status === "SOLD";
+  // Nothing to save on the wizard's preview card or on a business that's already sold
+  const showHeart = business.id !== "preview" && !isSold;
   // The exact figure where the seller chose exact numbers, otherwise the range
   const f = business.financials;
   const revenue =
@@ -109,8 +115,8 @@ export function BusinessCard({
         )}
       </div>
 
-      <div className={`flex min-w-0 flex-1 flex-col ${rowOnMobile ? "gap-1 p-3 sm:gap-2 sm:p-4" : "gap-2 p-4"}`}>
-        {rowOnMobile ? (
+      <div className={`flex min-w-0 flex-1 flex-col ${rowOnMobile || compactOnMobile ? "gap-1 p-3 sm:gap-2 sm:p-4" : "gap-2 p-4"}`}>
+        {rowOnMobile || compactOnMobile ? (
           <>
             {/* Phone row: category and type as one compact line */}
             <p className="truncate text-xs font-semibold text-brand-700 sm:hidden">
@@ -127,24 +133,23 @@ export function BusinessCard({
             <Badge color="brand">{BUSINESS_TYPE_LABELS[business.type] ?? business.type}</Badge>
           </div>
         )}
-        <h3 className={`line-clamp-2 font-bold text-slate-900 ${rowOnMobile ? "text-sm leading-snug sm:text-base" : "text-base"}`}>{business.title}</h3>
-        <p className={`text-slate-500 ${rowOnMobile ? "text-xs sm:text-sm" : "text-sm"}`}>{business.city.name}</p>
+        <h3 className={`line-clamp-2 font-bold text-slate-900 ${rowOnMobile || compactOnMobile ? "text-sm leading-snug sm:text-base" : "text-base"}`}>{business.title}</h3>
+        <p className={`text-slate-500 ${rowOnMobile || compactOnMobile ? "text-xs sm:text-sm" : "text-sm"}`}>{business.city.name}</p>
         {/* pl: room for the favorite heart at the bottom-left corner */}
-        <div className="mt-auto pl-11">
-          <p className={`font-extrabold text-brand-700 ${rowOnMobile ? "text-base sm:text-lg" : "text-lg"}`}>
+        <div className={`mt-auto ${showHeart ? "pl-11" : ""}`}>
+          <p className={`font-extrabold text-brand-700 ${rowOnMobile || compactOnMobile ? "text-base sm:text-lg" : "text-lg"}`}>
             {formatPrice(business.price)}
             {business.type === "RENT" && business.price != null && <span className="text-sm font-semibold"> לחודש</span>}
           </p>
           {revenue && (
-            <p className={`mt-0.5 text-slate-500 ${rowOnMobile ? "text-xs sm:text-sm" : "text-sm"}`}>
+            <p className={`mt-0.5 text-slate-500 ${rowOnMobile || compactOnMobile ? "text-xs sm:text-sm" : "text-sm"}`}>
               מחזור שנתי: <span className="font-semibold text-slate-700">{revenue}</span>
             </p>
           )}
         </div>
       </div>
     </Link>
-    {/* The add-business wizard's preview card ("preview") has nothing to save yet */}
-    {business.id !== "preview" && <CardFavoriteHeart businessId={business.id} className="absolute bottom-2 left-2" />}
+    {showHeart && <CardFavoriteHeart businessId={business.id} className="absolute bottom-2 left-2" />}
     </div>
   );
 }

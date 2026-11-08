@@ -7,6 +7,7 @@ import { SellBusinessCta } from "@/components/home/SellBusinessCta";
 import { BusinessSection } from "@/components/business/BusinessSection";
 import { CalculatorPromo } from "@/components/home/CalculatorPromo";
 import { FaqSection } from "@/components/home/FaqSection";
+import { DreamAlertStrip } from "@/components/home/DreamAlertStrip";
 import { Button } from "@/components/ui/Button";
 import {
   getCategoryGroups,
@@ -94,7 +95,10 @@ export default async function HomePage() {
         emptyText="אין כרגע עסקים פעילים"
         layout="carousel"
         viewAllHref="/businesses"
+        twoOnPhones
       />
+
+      <DreamAlertStrip />
 
       <BusinessSection
         title="עסקים שנמכרו לאחרונה"

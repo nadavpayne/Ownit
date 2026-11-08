@@ -11,6 +11,7 @@ export function BusinessSection({
   emptyText,
   layout = "grid",
   viewAllHref,
+  twoOnPhones = false,
 }: {
   title: string;
   subtitle?: ReactNode;
@@ -19,6 +20,8 @@ export function BusinessSection({
   /** Phones: "carousel" and "single" both show one card at a time. Above that, "carousel" pages through two rows of cards; "single" pages through one row. "peek" is one free-scrolling row with the next card showing at the edge. */
   layout?: "grid" | "carousel" | "single" | "peek";
   viewAllHref?: string;
+  /** "carousel" only: phones show two small cards side by side instead of one full-width card. */
+  twoOnPhones?: boolean;
 }) {
   return (
     <section className="mx-auto max-w-6xl px-4 py-8 md:py-10">
@@ -46,9 +49,14 @@ export function BusinessSection({
         </BusinessPeekCarousel>
       ) : layout === "carousel" || layout === "single" ? (
         // One list for every screen size (phones swipe one card at a time), so each listing is in the HTML once
-        <BusinessCarousel label={title} rows={layout === "single" ? 1 : 2}>
+        <BusinessCarousel label={title} rows={layout === "single" ? 1 : 2} twoOnPhones={twoOnPhones}>
           {businesses.map((business) => (
-            <BusinessCard key={business.id} business={business} />
+            <BusinessCard
+              key={business.id}
+              business={business}
+              compactOnMobile={twoOnPhones}
+              imageSizes={twoOnPhones ? "(max-width: 640px) 45vw, 25vw" : undefined}
+            />
           ))}
         </BusinessCarousel>
       ) : (
