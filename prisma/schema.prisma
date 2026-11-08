@@ -342,6 +342,8 @@ model SavedSearch {
   maxPrice       Decimal?       @db.Decimal(12, 2)
   createdAt      DateTime       @default(now())
   lastNotifiedAt DateTime?
+  // Listings the admin already sent to this buyer (email or WhatsApp) from /admin/dream
+  sentListingIds String[]       @default([])
 
   @@index([userId])
 }
