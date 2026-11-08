@@ -8,6 +8,7 @@ import { getImageCredit, isIllustrativeImage } from "@/lib/images";
 import { IllustrativeIcon } from "@/components/business/IllustrativeLabel";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import { getListingPath } from "@/lib/seo/slugs";
+import { CardFavoriteHeart } from "@/components/business/CardFavoriteHeart";
 
 export type BusinessCardData = {
   listingNumber: number;
@@ -55,9 +56,11 @@ export function BusinessCard({
         : null;
 
   return (
+    // The heart sits beside the link, not inside it: a button can't live in an <a>
+    <div className="relative h-full">
     <Link
       href={getListingPath(business)}
-      className={`group flex overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-lg ${
+      className={`group flex h-full overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-lg ${
         rowOnMobile ? "flex-row sm:flex-col" : "flex-col"
       }`}
     >
@@ -126,7 +129,8 @@ export function BusinessCard({
         )}
         <h3 className={`line-clamp-2 font-bold text-slate-900 ${rowOnMobile ? "text-sm leading-snug sm:text-base" : "text-base"}`}>{business.title}</h3>
         <p className={`text-slate-500 ${rowOnMobile ? "text-xs sm:text-sm" : "text-sm"}`}>{business.city.name}</p>
-        <div className="mt-auto">
+        {/* pl: room for the favorite heart at the bottom-left corner */}
+        <div className="mt-auto pl-11">
           <p className={`font-extrabold text-brand-700 ${rowOnMobile ? "text-base sm:text-lg" : "text-lg"}`}>
             {formatPrice(business.price)}
             {business.type === "RENT" && business.price != null && <span className="text-sm font-semibold"> לחודש</span>}
@@ -139,5 +143,8 @@ export function BusinessCard({
         </div>
       </div>
     </Link>
+    {/* The add-business wizard's preview card ("preview") has nothing to save yet */}
+    {business.id !== "preview" && <CardFavoriteHeart businessId={business.id} className="absolute bottom-2 left-2" />}
+    </div>
   );
 }

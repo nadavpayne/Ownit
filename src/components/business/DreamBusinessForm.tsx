@@ -5,6 +5,8 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { saveSearch } from "@/actions/savedSearches";
 import { Select, Label } from "@/components/ui/Field";
+import { MultiSelect } from "@/components/ui/MultiSelect";
+import { toDreamSearches, type DreamChoice, type DreamSearch } from "@/lib/dreamSearchCombos";
 import { Button } from "@/components/ui/Button";
 import { BUSINESS_TYPE_LABELS } from "@/lib/validations/business";
 import { PRICE_RANGES } from "@/lib/priceRanges";
@@ -17,14 +19,31 @@ type CategoryGroup = {
   name: string;
 };
 
-type DreamBusinessValues = {
-  cityId: string;
-  groupId: string;
-  type: string;
-  priceRange: string;
-};
+type DreamBusinessValues = DreamChoice;
 
-function valuesToFormData(values: DreamBusinessValues) {
+const EMPTY_VALUES: DreamBusinessValues = { cityId: "", groupIds: [], types: [], priceRanges: [] };
+
+/** A stored draft as the form values; the quiz and drafts from before multi-select hold one value per field. */
+function draftToValues(draft: Record<string, unknown>): DreamBusinessValues {
+  const list = (many: unknown, one: unknown) => (Array.isArray(many) ? many.map(String) : one ? [String(one)] : []);
+  return {
+    cityId: String(draft.cityId ?? ""),
+    groupIds: list(draft.groupIds, draft.groupId),
+    types: list(draft.types, draft.type),
+    priceRanges: list(draft.priceRanges, draft.priceRange),
+  };
+}
+
+/** Saves one search per picked field × deal type (lib/dreamSearchCombos); true when all saved. */
+async function saveDreamSearches(values: DreamBusinessValues) {
+  for (const search of toDreamSearches(values)) {
+    const result = await saveSearch(valuesToFormData(search));
+    if (!result.success) return false;
+  }
+  return true;
+}
+
+function valuesToFormData(values: DreamSearch) {
   const formData = new FormData();
   if (values.cityId) formData.set("cityId", values.cityId);
   if (values.groupId) formData.set("groupId", values.groupId);
@@ -44,22 +63,16 @@ export function DreamBusinessForm({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [saved, setSaved] = useState(false);
-  const [values, setValues] = useState<DreamBusinessValues>({
-    cityId: "",
-    groupId: "",
-    type: "",
-    priceRange: "",
-  });
+  const [values, setValues] = useState<DreamBusinessValues>(EMPTY_VALUES);
 
   useEffect(() => {
     if (status !== "authenticated") return;
     const draft = sessionStorage.getItem(DRAFT_KEY);
     if (!draft) return;
     sessionStorage.removeItem(DRAFT_KEY);
-    const draftValues: DreamBusinessValues = JSON.parse(draft);
+    const draftValues = draftToValues(JSON.parse(draft));
     startTransition(async () => {
-      const result = await saveSearch(valuesToFormData(draftValues));
-      if (result.success) setSaved(true);
+      if (await saveDreamSearches(draftValues)) setSaved(true);
     });
   }, [status]);
 
@@ -73,8 +86,7 @@ export function DreamBusinessForm({
     }
 
     startTransition(async () => {
-      const result = await saveSearch(valuesToFormData(values));
-      if (result.success) setSaved(true);
+      if (await saveDreamSearches(values)) setSaved(true);
     });
   }
 
@@ -88,7 +100,7 @@ export function DreamBusinessForm({
         <button
           onClick={() => {
             setSaved(false);
-            setValues({ cityId: "", groupId: "", type: "", priceRange: "" });
+            setValues(EMPTY_VALUES);
           }}
           className="mt-4 text-sm font-medium text-brand-600 hover:underline"
         >
@@ -121,50 +133,35 @@ export function DreamBusinessForm({
 
       <div>
         <Label htmlFor="groupId">תחום</Label>
-        <Select
+        <MultiSelect
           id="groupId"
-          value={values.groupId}
-          onChange={(e) => setValues((v) => ({ ...v, groupId: e.target.value }))}
-        >
-          <option value="">כל התחומים</option>
-          {categoryGroups.map((group) => (
-            <option key={group.id} value={group.id}>
-              {group.name}
-            </option>
-          ))}
-        </Select>
+          allLabel="כל התחומים"
+          options={categoryGroups.map((g) => ({ value: g.id, label: g.name }))}
+          values={values.groupIds}
+          onChange={(groupIds) => setValues((v) => ({ ...v, groupIds }))}
+        />
       </div>
 
       <div>
         <Label htmlFor="type">סוג עסקה</Label>
-        <Select
+        <MultiSelect
           id="type"
-          value={values.type}
-          onChange={(e) => setValues((v) => ({ ...v, type: e.target.value }))}
-        >
-          <option value="">הכל</option>
-          {Object.entries(BUSINESS_TYPE_LABELS).map(([value, label]) => (
-            <option key={value} value={value}>
-              {label}
-            </option>
-          ))}
-        </Select>
+          allLabel="הכל"
+          options={Object.entries(BUSINESS_TYPE_LABELS).map(([value, label]) => ({ value, label }))}
+          values={values.types}
+          onChange={(types) => setValues((v) => ({ ...v, types }))}
+        />
       </div>
 
       <div>
         <Label htmlFor="priceRange">טווח מחירים</Label>
-        <Select
+        <MultiSelect
           id="priceRange"
-          value={values.priceRange}
-          onChange={(e) => setValues((v) => ({ ...v, priceRange: e.target.value }))}
-        >
-          <option value="">כל טווח מחירים</option>
-          {PRICE_RANGES.map((range) => (
-            <option key={range.value} value={range.value}>
-              {range.label}
-            </option>
-          ))}
-        </Select>
+          allLabel="כל טווח מחירים"
+          options={PRICE_RANGES}
+          values={values.priceRanges}
+          onChange={(priceRanges) => setValues((v) => ({ ...v, priceRanges }))}
+        />
       </div>
 
       <div className="sm:col-span-2">

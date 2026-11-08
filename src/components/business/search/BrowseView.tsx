@@ -1,6 +1,9 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { BusinessCard } from "@/components/business/BusinessCard";
+import { AlertPromptCard } from "@/components/business/search/AlertPromptCard";
+
+const ALERT_PROMPT_AFTER = 9;
 import { BusinessSearch } from "@/components/business/search/BusinessSearch";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getBrowseData } from "@/lib/browse";
@@ -79,8 +82,12 @@ export async function BrowseView({
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-            {businesses.map((business) => (
-              <BusinessCard key={business.id} business={business} rowOnMobile />
+            {businesses.map((business, i) => (
+              <Fragment key={business.id}>
+                <BusinessCard business={business} rowOnMobile />
+                {/* The alert prompt after the 9th result, or after the last one in a shorter list */}
+                {i === Math.min(ALERT_PROMPT_AFTER, businesses.length) - 1 && <AlertPromptCard />}
+              </Fragment>
             ))}
           </div>
         )}

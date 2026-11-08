@@ -11,6 +11,7 @@ import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { AccessibilityWidget } from "@/components/accessibility/AccessibilityWidget";
+import { BackToTop } from "@/components/layout/BackToTop";
 import { A11Y_BOOT_SCRIPT } from "@/components/accessibility/a11ySettings";
 import { CONSENT_BOOT_SCRIPT, GA_ID } from "@/lib/analyticsConfig";
 import { DEFAULT_TITLE, SITE_URL } from "@/lib/seo/site";
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Footer />
         </AuthSessionProvider>
         <CookieBanner />
+        <BackToTop />
         <AccessibilityWidget />
       </body>
     </html>
