@@ -73,6 +73,7 @@ export const CITY_SLUGS: Record<string, string> = {
   "עפולה": "afula",
   "ערד": "arad",
   "פרדס חנה": "pardes-hanna",
+  "חריש": "harish",
   "פתח תקווה": "petah-tikva",
   "צפת": "safed",
   "קריית אונו": "kiryat-ono",
