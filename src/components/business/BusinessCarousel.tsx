@@ -11,7 +11,7 @@ const PEEK_COLS = { half: "auto-cols-[64%]", quarter: "auto-cols-[78%]" } as con
 
 /**
  * Card carousel, rendered once for every screen size (so each listing is in the HTML once):
- * - Phones: one full-width card at a time. Swipe to move; outlined dots show how many cards
+ * - Phones: one card at a time (or one with the next peeking). Swipe to move; outlined dots show how many cards
  *   there are, and an orange dot slides along with the swipe.
  * - Tablet and up: `rows` rows that move a page at a time with the side arrows. There's no
  *   scrollbar or free scrolling (overflow is hidden; the arrows scroll programmatically).
@@ -42,9 +42,11 @@ export function BusinessCarousel({
     // In RTL, scrollLeft runs from 0 down to negative values
     const offset = Math.abs(el.scrollLeft);
     setAtStart(offset < 4);
-    setAtEnd(offset + el.clientWidth >= el.scrollWidth - 4);
+    const end = offset + el.clientWidth >= el.scrollWidth - 4;
+    setAtEnd(end);
     const step = columnStep(el);
-    if (step) setProgress(Math.min(count - 1, offset / step));
+    // With a peeking card the track stops short of the last card's own position, so the end lights the last dot
+    if (step) setProgress(end ? count - 1 : Math.min(count - 1, offset / step));
   }
 
   /** Phones: scroll to card i (the dots) */
@@ -92,8 +94,7 @@ export function BusinessCarousel({
         ))}
       </div>
 
-      {/* A peeking next card already says "swipe" */}
-      {count > 1 && !phonePeek && (
+      {count > 1 && (
         <div className="mt-4 flex justify-center sm:hidden">
           <div className="relative flex" style={{ gap: DOT_GAP }}>
             {Array.from({ length: count }, (_, i) => (
