@@ -132,6 +132,8 @@ export default async function BusinessDetailPage({
     // annualRevenue is only set when the seller chose exact numbers
     if (financials.annualRevenue != null) {
       financialItems.push({ label: "מחזור שנתי", value: formatPrice(financials.annualRevenue) });
+      // Derived, not entered by the seller: the yearly figure spread evenly over 12 months
+      financialItems.push({ label: "מחזור חודשי ממוצע", value: formatPrice(Math.round(financials.annualRevenue / 12)) });
     } else if (financials.revenueRange) {
       financialItems.push({ label: "טווח מחזור שנתי", value: REVENUE_RANGE_LABELS[financials.revenueRange] });
     }
