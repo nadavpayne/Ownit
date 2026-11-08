@@ -99,6 +99,12 @@ export default async function HomePage() {
         phonePeek="half"
       />
 
+      {/* Phones: the category row sits here, under the newest listings (from md up it's under the hero) */}
+      <section className="px-4 pb-6 md:hidden">
+        <h2 className="mb-3 text-center text-lg font-bold text-slate-800">חיפוש לפי תחום</h2>
+        <CategoryCarousel groups={categoryGroups} />
+      </section>
+
       <DreamAlertStrip />
 
       <BusinessSection

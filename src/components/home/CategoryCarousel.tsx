@@ -76,7 +76,7 @@ export function CategoryCarousel({
             <Link
               key={group.id}
               href={browsePath({ category: group.slug })}
-              className="flex min-w-[calc((100vw-2.5rem)/2.5)] shrink-0 items-center justify-center rounded-full border border-brand-500 bg-white px-5 py-2.5 text-sm font-semibold whitespace-nowrap text-brand-600 transition-colors hover:bg-brand-50 sm:min-w-0"
+              className="flex shrink-0 items-center justify-center rounded-full border border-brand-500 bg-white px-4 py-2.5 sm:px-5 text-sm font-semibold whitespace-nowrap text-brand-600 transition-colors hover:bg-brand-50"
             >
               {group.name}
             </Link>
