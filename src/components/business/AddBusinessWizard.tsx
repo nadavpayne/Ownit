@@ -7,6 +7,7 @@ import { upload } from "@vercel/blob/client";
 import { payAndPublish, type PayAndPublishResult } from "@/actions/checkout";
 import { createBusiness } from "@/actions/business";
 import { PAYMENTS_ENABLED } from "@/lib/payments/enabled";
+import { trackEvent } from "@/lib/trackEvent";
 import {
   INITIAL_CHECKOUT_CHOICE,
   WizardCheckout,
@@ -334,6 +335,16 @@ export function AddBusinessWizard({
 
   const steps = useMemo(() => stepsFor(state.type), [state.type]);
 
+  // listing_step: once per step per visit, when it's on screen (after any draft is restored).
+  // A ref of sent steps, so going back and forth and React's dev double-run don't repeat it.
+  const trackedSteps = useRef(new Set<number>());
+  useEffect(() => {
+    if (!draftLoaded || trackedSteps.current.has(stepIndex)) return;
+    trackedSteps.current.add(stepIndex);
+    if (stepIndex === 0) trackEvent("listing_started", {});
+    trackEvent("listing_step", { step_number: stepIndex + 1, step_name: steps[stepIndex], listing_type: state.type || "unset" });
+  }, [draftLoaded, stepIndex, steps, state.type]);
+
   const stepId = steps[stepIndex];
   const isLastStep = stepIndex === steps.length - 1;
 
@@ -447,6 +458,7 @@ export function AddBusinessWizard({
       setSubmitting(false);
       return;
     }
+    trackEvent("listing_submitted", {});
     clearDraft();
     // The bare-id URL redirects to the listing's canonical address, keeping ?created=1
     router.push(`/businesses/${result.businessId}?created=1`);
