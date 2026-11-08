@@ -32,6 +32,18 @@ const IMAGE_CREDITS: Record<string, ImageCredit> = {
     licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0/",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:ZIMMER_IN_GALILEE_INSIDE_VIEW_ITAMAR_GRINBERG_IMOT_(13997832348).jpg",
   },
+  [`${ILLUSTRATIVE_IMAGE_PREFIX}ice-cream-gelato-display.jpg`]: {
+    author: "Alessio Damato",
+    license: "CC BY-SA 3.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Italian_ice_cream.jpg",
+  },
+  [`${ILLUSTRATIVE_IMAGE_PREFIX}beauty-salon-interior.jpg`]: {
+    author: "Shixart1985",
+    license: "CC BY 2.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Interior_view_of_modern_beauty_salon.jpg",
+  },
   [`${ILLUSTRATIVE_IMAGE_PREFIX}pilates-reformer-room.jpg`]: {
     author: "Ajrehman",
     license: "CC BY 3.0",
