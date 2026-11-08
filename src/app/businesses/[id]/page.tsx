@@ -302,6 +302,18 @@ export default async function BusinessDetailPage({
           <BusinessViewCounter businessId={business.id} initial={viewCounts} />
           {health && <BusinessHealthLine summary={health} />}
 
+          {/* Numbers first: buyers look for them before reading the description */}
+          {financialItems.length > 0 && (
+            <div className="mt-8 border-t border-slate-200 pt-6">
+              <h2 className="mb-4 text-lg font-bold text-slate-900">נתונים פיננסיים</h2>
+              <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                {financialItems.map((item) => (
+                  <FinancialItem key={item.label} label={item.label} value={item.value} />
+                ))}
+              </dl>
+            </div>
+          )}
+
           <div className="mt-8 border-t border-slate-200 pt-6">
             <h2 className="mb-3 text-lg font-bold text-slate-900">תיאור העסק</h2>
             <p className="whitespace-pre-line leading-relaxed text-slate-700">
@@ -322,17 +334,6 @@ export default async function BusinessDetailPage({
               <p className="text-slate-700">
                 {PARTNER_TYPE_LABELS[business.partnershipDetails.partnerType]}
               </p>
-            </div>
-          )}
-
-          {financialItems.length > 0 && (
-            <div className="mt-8 border-t border-slate-200 pt-6">
-              <h2 className="mb-4 text-lg font-bold text-slate-900">נתונים פיננסיים</h2>
-              <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {financialItems.map((item) => (
-                  <FinancialItem key={item.label} label={item.label} value={item.value} />
-                ))}
-              </dl>
             </div>
           )}
         </div>
