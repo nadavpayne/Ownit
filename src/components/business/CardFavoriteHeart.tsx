@@ -75,9 +75,9 @@ export function CardFavoriteHeart({ businessId, className = "" }: { businessId: 
       disabled={isPending}
       aria-pressed={saved}
       aria-label={saved ? "הסרה מהמועדפים" : "שמירה למועדפים"}
-      className={`flex h-10 w-10 items-center justify-center rounded-full bg-white/90 transition-transform active:scale-90 disabled:opacity-60 ${className}`}
+      className={`flex h-8 w-8 items-center justify-center rounded-full bg-white/90 transition-transform active:scale-90 disabled:opacity-60 ${className}`}
     >
-      <svg viewBox="0 0 24 24" className="h-7 w-7" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
         <path
           d="M12 20.5s-7.5-4.6-9.3-9.2C1.5 8.2 3.4 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.6 0 5.5 3.7 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"
           fill={saved ? "#ea580c" : "none"}

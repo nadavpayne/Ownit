@@ -87,6 +87,7 @@ export default async function HomePage() {
         businesses={featured}
         emptyText="אין כרגע עסקים נבחרים"
         layout="single"
+        phonePeek="quarter"
       />
 
       <BusinessSection
@@ -95,7 +96,7 @@ export default async function HomePage() {
         emptyText="אין כרגע עסקים פעילים"
         layout="carousel"
         viewAllHref="/businesses"
-        twoOnPhones
+        phonePeek="half"
       />
 
       <DreamAlertStrip />

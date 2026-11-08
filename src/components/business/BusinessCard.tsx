@@ -136,7 +136,7 @@ export function BusinessCard({
         <h3 className={`line-clamp-2 font-bold text-slate-900 ${rowOnMobile || compactOnMobile ? "text-sm leading-snug sm:text-base" : "text-base"}`}>{business.title}</h3>
         <p className={`text-slate-500 ${rowOnMobile || compactOnMobile ? "text-xs sm:text-sm" : "text-sm"}`}>{business.city.name}</p>
         {/* pl: room for the favorite heart at the bottom-left corner */}
-        <div className={`mt-auto ${showHeart ? "pl-11" : ""}`}>
+        <div className={`mt-auto ${showHeart ? "pl-9" : ""}`}>
           <p className={`font-extrabold text-brand-700 ${rowOnMobile || compactOnMobile ? "text-base sm:text-lg" : "text-lg"}`}>
             {formatPrice(business.price)}
             {business.type === "RENT" && business.price != null && <span className="text-sm font-semibold"> לחודש</span>}
