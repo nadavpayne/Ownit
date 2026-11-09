@@ -31,11 +31,17 @@ export async function resolveBrowse(categorySlug?: string, citySlug?: string) {
   };
 }
 
-type Scope = { group?: { name: string }; city?: { name: string } };
+type Scope = { group?: { name: string; slug?: string }; city?: { name: string } };
+
+// Where a group's name isn't what buyers type into Google, the page heading uses this instead
+const SEARCH_NAMES: Record<string, string> = { restaurants: "מסעדות ובתי קפה" };
+
+/** The group's name as buyers search for it. */
+export const searchName = (group: { name: string; slug?: string }) => (group.slug && SEARCH_NAMES[group.slug]) || group.name;
 
 /** H1 and <title>: "מסעדנות למכירה בתל אביב-יפו", "עסקים למכירה בחיפה", "זכיינות למכירה". */
 export function browseHeading({ group, city }: Scope): string {
-  const what = group ? `${group.name} למכירה` : "עסקים למכירה";
+  const what = group ? `${searchName(group)} למכירה` : "עסקים למכירה";
   return city ? `${what} ב${city.name}` : what;
 }
 

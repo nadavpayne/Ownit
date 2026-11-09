@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { BrowseView } from "@/components/business/search/BrowseView";
 import { browseHeading, getBrowseData } from "@/lib/browse";
-import { parseSearchParams } from "@/lib/businessSearch";
+import { parseSearchParams, searchPath } from "@/lib/businessSearch";
+import { permanentRedirect } from "next/navigation";
 import { socialMetadata } from "@/lib/seo/social";
 import { browsePath } from "@/lib/seo/slugs";
 
@@ -35,5 +36,21 @@ export default async function BusinessesPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  return <BrowseView state={parseSearchParams(await searchParams)} />;
+  const params = await searchParams;
+  const state = parseSearchParams(params);
+  // Old ?category= / ?city= links (no other filter) → 308 to the clean landing page, keeping tracking tags
+  const clean = searchPath(state, ...(await slugLookups()));
+  if (clean !== "/businesses" && !clean.startsWith("/businesses?")) {
+    const tags = Object.entries(params).filter(([k, v]) => TRACKING.test(k) && typeof v === "string") as [string, string][];
+    permanentRedirect(tags.length ? `${clean}?${new URLSearchParams(tags)}` : clean);
+  }
+  return <BrowseView state={state} />;
+}
+
+const TRACKING = /^(utm_\w+|gclid|fbclid)$/;
+
+/** The group and city slug lookups searchPath needs. */
+async function slugLookups() {
+  const { groupSlugs, citySlugs } = await getBrowseData();
+  return [groupSlugs, citySlugs] as const;
 }

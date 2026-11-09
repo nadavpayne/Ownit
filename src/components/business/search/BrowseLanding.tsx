@@ -6,6 +6,8 @@ import { parseSearchParams } from "@/lib/businessSearch";
 import { countBusinesses } from "@/lib/queries";
 import { socialMetadata } from "@/lib/seo/social";
 import { browsePath } from "@/lib/seo/slugs";
+import { getRelatedBrowseLinks } from "@/lib/seo/browseLinks";
+import { RelatedBrowseLinks } from "@/components/business/search/RelatedBrowseLinks";
 
 // The category / city landing pages (/businesses/category/[slug], /businesses/city/[city],
 // /businesses/category/[slug]/[city]): the /businesses search preset to one group and/or city,
@@ -39,6 +41,7 @@ export async function browseLandingMetadata(slugs: Slugs): Promise<Metadata> {
 
 export async function BrowseLanding({ slugs }: { slugs: Slugs }) {
   const { scope, state } = await load(slugs);
+  const related = await getRelatedBrowseLinks(scope);
   const crumbs = [
     { name: "דף הבית", path: "/" },
     { name: "עסקים למכירה", path: "/businesses" },
@@ -46,11 +49,14 @@ export async function BrowseLanding({ slugs }: { slugs: Slugs }) {
     ...(scope.city ? [{ name: scope.city.name, path: browsePath({ category: scope.group?.slug, city: scope.city.slug }) }] : []),
   ];
   return (
-    <BrowseView
-      state={state}
-      heading={browseHeading(scope)}
-      intro={(listings) => <p>{browseIntro(scope, listings)}</p>}
-      crumbs={crumbs}
-    />
+    <>
+      <BrowseView
+        state={state}
+        heading={browseHeading(scope)}
+        intro={(listings) => <p>{browseIntro(scope, listings)}</p>}
+        crumbs={crumbs}
+      />
+      <RelatedBrowseLinks groups={related} />
+    </>
   );
 }

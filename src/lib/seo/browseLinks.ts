@@ -1,0 +1,51 @@
+import { getBrowseData, searchName } from "@/lib/browse";
+import { getSitemapListings } from "@/lib/seo/sitemapQueries";
+import { browsePath, CITY_SLUGS } from "@/lib/seo/slugs";
+
+// Internal links between the category / city landing pages, so each one links to its live
+// neighbours ("מסעדנות בנתניה", "עסקים למכירה בחיפה"). Only pages that have listings are linked,
+// the same rule the sitemap uses. No UI.
+
+export type BrowseLink = { name: string; path: string; count: number };
+export type BrowseLinkGroup = { title: string; links: BrowseLink[] };
+
+type Scope = { group?: { slug: string; name: string }; city?: { slug: string; name: string } };
+
+/** Adds one listing to a name → link tally. */
+function tally(map: Map<string, BrowseLink>, name: string, path: string) {
+  const link = map.get(path) ?? { name, path, count: 0 };
+  link.count += 1;
+  map.set(path, link);
+}
+
+/** Most listings first, at most `max`. */
+const top = (map: Map<string, BrowseLink>, max = 12) => [...map.values()].sort((a, b) => b.count - a.count).slice(0, max);
+
+/** The link groups shown under a category / city page's results. */
+export async function getRelatedBrowseLinks({ group, city }: Scope): Promise<BrowseLinkGroup[]> {
+  const [listings, { groups }] = await Promise.all([getSitemapListings(), getBrowseData()]);
+  const groupName = Object.fromEntries(groups.map((g) => [g.slug, searchName(g)]));
+  const inCity = new Map<string, BrowseLink>(); // categories in this city
+  const cities = new Map<string, BrowseLink>(); // other cities (in this category, if any)
+  const categories = new Map<string, BrowseLink>(); // other categories (on a category page)
+
+  for (const l of listings) {
+    if (l.status !== "PUBLISHED") continue;
+    const g = l.category.group.slug;
+    const c = CITY_SLUGS[l.city.name];
+    if (city && c === city.slug && g !== group?.slug) {
+      tally(inCity, `${groupName[g]} ב${city.name}`, browsePath({ category: g, city: c }));
+    }
+    if (c && c !== city?.slug && (!group || g === group.slug)) {
+      tally(cities, l.city.name, browsePath({ category: group?.slug, city: c }));
+    }
+    if (group && !city && g !== group.slug) tally(categories, groupName[g], browsePath({ category: g }));
+  }
+
+  const what = group ? searchName(group) : "עסקים";
+  return [
+    city && { title: `תחומים נוספים ב${city.name}`, links: top(inCity) },
+    { title: `${what} למכירה בערים נוספות`, links: top(cities) },
+    group && !city && { title: "תחומים נוספים", links: top(categories) },
+  ].filter((g): g is BrowseLinkGroup => !!g && g.links.length > 0);
+}
