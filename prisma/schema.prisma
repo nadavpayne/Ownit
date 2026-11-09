@@ -208,6 +208,8 @@ model Business {
   // left out of price filters and the valuation comparables, sorted last by price
   price          Decimal?     @db.Decimal(12, 2)
   reasonForSale  String?
+  // "יש ליווי?" in the price step, for businesses for sale only; null = not asked
+  ownerSupport   Boolean?
   description    String       @db.Text
   mainImageUrl   String?
 

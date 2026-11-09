@@ -264,6 +264,7 @@ export async function getBusinessById(where: Prisma.BusinessWhereUniqueInput) {
       address: true,
       addressPrivate: true,
       reasonForSale: true,
+      ownerSupport: true,
       description: true,
       mainImageUrl: true,
       verificationStatus: true,

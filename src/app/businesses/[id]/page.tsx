@@ -346,6 +346,15 @@ export default async function BusinessDetailPage({
           <p className="mt-1 text-3xl font-extrabold text-brand-700">
             {formatPrice(business.price)}
           </p>
+          {/* Only a "yes" is shown; a "no" would read as a minus */}
+          {business.ownerSupport && (
+            <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                <path d="M5 12.5l4.5 4.5L19 7.5" />
+              </svg>
+              כולל ליווי מהבעלים
+            </p>
+          )}
 
           <div className="mt-4">
             <FavoriteButton businessId={business.id} initiallyFavorited={!!favorite} />

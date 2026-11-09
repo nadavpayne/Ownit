@@ -74,6 +74,8 @@ type WizardState = {
   price: string;
   /** "לא ניתן לחשוף את המחיר": the listing shows "מחיר לפי פנייה" */
   priceHidden: boolean;
+  /** "יש ליווי?" (sale only): "" until answered */
+  ownerSupport: "" | "yes" | "no";
   description: string;
   mainImage: File | null;
   galleryImages: File[];
@@ -156,6 +158,7 @@ const INITIAL_STATE: WizardState = {
   reasonForSale: "",
   price: "",
   priceHidden: false,
+  ownerSupport: "",
   description: "",
   mainImage: null,
   galleryImages: [],
@@ -361,7 +364,7 @@ export function AddBusinessWizard({
       case "contact":
         return Object.values(contactErrors).every((error) => error === null);
       case "price":
-        return state.priceHidden || Number(state.price) > 0;
+        return (state.priceHidden || Number(state.price) > 0) && (state.type !== "SALE" || state.ownerSupport !== "");
       case "description":
         return state.description.trim().length >= 10;
       case "financials":
@@ -489,6 +492,7 @@ export function AddBusinessWizard({
     formData.set("reasonForSale", state.reasonForSale);
     formData.set("price", state.priceHidden ? "" : state.price);
     formData.set("priceHidden", String(state.priceHidden));
+    if (state.type === "SALE" && state.ownerSupport) formData.set("ownerSupport", String(state.ownerSupport === "yes"));
     formData.set("description", state.description);
     if (state.partnerType) formData.set("partnerType", state.partnerType);
 
@@ -791,6 +795,29 @@ export function AddBusinessWizard({
                 <span className="block text-sm text-slate-500">במודעה יופיע &quot;מחיר לפי פנייה&quot;, והקונים ישאלו אתכם ישירות</span>
               </span>
             </label>
+            {state.type === "SALE" && (
+              <fieldset className="mt-5">
+                <legend className="mb-2 font-semibold text-slate-900">יש ליווי?</legend>
+                <div className="grid grid-cols-2 gap-3">
+                  {(["yes", "no"] as const).map((value) => (
+                    <label
+                      key={value}
+                      className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 font-semibold text-slate-700 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500"
+                    >
+                      <input
+                        type="radio"
+                        name="ownerSupport"
+                        value={value}
+                        checked={state.ownerSupport === value}
+                        onChange={() => update("ownerSupport", value)}
+                        className="sr-only"
+                      />
+                      {value === "yes" ? "כן" : "לא"}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
             {/* The calculator values a business for sale, not a monthly rent */}
             {state.type !== "RENT" && (
               <button

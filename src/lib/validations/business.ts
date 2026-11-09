@@ -67,6 +67,8 @@ export const businessSchema = z
     // Empty when the seller ticks "לא ניתן לחשוף את המחיר" (priceHidden); the listing then shows "מחיר לפי פנייה"
     price: z.preprocess((v) => (v === "" || v == null ? undefined : v), z.coerce.number().positive("יש להזין מחיר תקין").optional()),
     priceHidden: z.boolean().default(false),
+    // "יש ליווי?" — businesses for sale only
+    ownerSupport: z.boolean().optional(),
     description: publicText(10, 10000, "יש להזין תיאור של לפחות 10 תווים", "התיאור ארוך מדי (עד 10,000 תווים)"),
     partnerType: z.enum(["INVESTOR", "ACTIVE", "SILENT"]).optional(),
 
