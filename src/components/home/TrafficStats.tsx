@@ -7,7 +7,7 @@ import { WEEKLY_TRAFFIC } from "@/lib/siteTraffic";
 export function TrafficStats({ liveCount }: { liveCount: number }) {
   const stats = [
     { value: WEEKLY_TRAFFIC.views, plus: true, label: "צפיות באתר בשבוע" },
-    { value: WEEKLY_TRAFFIC.visitors, plus: true, label: "משתמשים פעילים בשבוע" },
+    { value: WEEKLY_TRAFFIC.visitors, plus: true, label: "משתמשים פעילים" },
     { value: liveCount, plus: false, label: "עסקים פעילים למכירה" },
   ];
   return (
@@ -17,7 +17,7 @@ export function TrafficStats({ liveCount }: { liveCount: number }) {
           <div key={s.label} className="flex flex-col items-center border-s border-slate-100 px-2 text-center first:border-s-0">
             <dt className="order-2 mt-0.5 text-balance text-xs leading-snug text-slate-500 md:text-sm">{s.label}</dt>
             {/* LTR so the plus stays on the number's left ("+11,000") inside the RTL page */}
-            <dd dir="ltr" className="order-1 text-2xl font-extrabold text-navy-900 md:text-3xl">
+            <dd dir="ltr" className="order-1 text-lg font-extrabold text-navy-900 md:text-3xl">
               {s.plus && <span className="text-brand-600">+</span>}
               {s.value.toLocaleString("en-US")}
             </dd>
