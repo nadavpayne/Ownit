@@ -4,7 +4,7 @@ import { WEEKLY_TRAFFIC, plusLabel } from "@/lib/siteTraffic";
 export function TrafficStats({ liveCount }: { liveCount: number }) {
   const stats = [
     { value: plusLabel(WEEKLY_TRAFFIC.views), label: "צפיות באתר בשבוע" },
-    { value: plusLabel(WEEKLY_TRAFFIC.visitors), label: "מבקרים בשבוע" },
+    { value: plusLabel(WEEKLY_TRAFFIC.visitors), label: "משתמשים פעילים בשבוע" },
     { value: String(liveCount), label: "עסקים פעילים למכירה" },
   ];
   return (
