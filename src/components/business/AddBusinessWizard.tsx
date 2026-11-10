@@ -74,8 +74,6 @@ type WizardState = {
   price: string;
   /** "לא ניתן לחשוף את המחיר": the listing shows "מחיר לפי פנייה" */
   priceHidden: boolean;
-  /** "יש ליווי?" (sale only): "" until answered */
-  ownerSupport: "" | "yes" | "no";
   description: string;
   mainImage: File | null;
   galleryImages: File[];
@@ -98,7 +96,8 @@ type FileField = "mainImage" | "galleryImages" | "verificationDocuments";
 
 // The wizard's answers survive a refresh in this tab. Files can't be stored there,
 // so photos and documents have to be added again after one.
-const DRAFT_KEY = "addBusinessDraft";
+// v2: the 5-step layout; a draft saved by the 10-step form would restore to the wrong step
+const DRAFT_KEY = "addBusinessDraft:v2";
 
 type Draft = {
   state: Omit<WizardState, FileField>;
@@ -158,7 +157,6 @@ const INITIAL_STATE: WizardState = {
   reasonForSale: "",
   price: "",
   priceHidden: false,
-  ownerSupport: "",
   description: "",
   mainImage: null,
   galleryImages: [],
@@ -175,24 +173,32 @@ const INITIAL_STATE: WizardState = {
   partnerType: "",
 };
 
-const BASE_STEPS = [
-  "type",
-  "category",
-  "title",
-  "location",
-  "contact",
-  "reason",
-  "price",
-  "description",
-  "images",
-  "financials",
-] as const;
+type Section =
+  | "type" | "category" | "title" | "partner"
+  | "location" | "description" | "reason"
+  | "price" | "financials"
+  | "images"
+  | "contact";
 
-function stepsFor(type: WizardState["type"]): readonly (typeof BASE_STEPS[number] | "partner")[] {
-  if (type === "PARTNERSHIP") return [...BASE_STEPS, "partner" as const];
-  // A rental has no reason for sale and no business financials to report
-  if (type === "RENT") return BASE_STEPS.filter((step) => step !== "reason" && step !== "financials");
-  return BASE_STEPS;
+// Five screens, each a group of related sections; every field of the old 10-step flow is still asked
+const STEPS: readonly { id: string; sections: readonly Section[] }[] = [
+  { id: "business", sections: ["type", "category", "title", "partner"] },
+  { id: "place", sections: ["location", "description", "reason"] },
+  { id: "money", sections: ["price", "financials"] },
+  { id: "images", sections: ["images"] },
+  { id: "contact", sections: ["contact"] },
+];
+
+function stepsFor(type: WizardState["type"]) {
+  return STEPS.map((step) => ({
+    ...step,
+    sections: step.sections.filter(
+      (section) =>
+        (section !== "partner" || type === "PARTNERSHIP") &&
+        // A rental has no reason for sale and no business financials to report
+        (type !== "RENT" || (section !== "reason" && section !== "financials"))
+    ),
+  }));
 }
 
 const TYPE_OPTIONS = [
@@ -345,14 +351,19 @@ export function AddBusinessWizard({
     if (!draftLoaded || trackedSteps.current.has(stepIndex)) return;
     trackedSteps.current.add(stepIndex);
     if (stepIndex === 0) trackEvent("listing_started", {});
-    trackEvent("listing_step", { step_number: stepIndex + 1, step_name: steps[stepIndex], listing_type: state.type || "unset" });
+    trackEvent("listing_step", { step_number: stepIndex + 1, step_name: steps[stepIndex].id, listing_type: state.type || "unset" });
   }, [draftLoaded, stepIndex, steps, state.type]);
 
-  const stepId = steps[stepIndex];
+  const sections = steps[stepIndex].sections;
+  const has = (section: Section) => sections.includes(section);
   const isLastStep = stepIndex === steps.length - 1;
 
   function canGoNext(): boolean {
-    switch (stepId) {
+    return sections.every(sectionValid);
+  }
+
+  function sectionValid(section: Section): boolean {
+    switch (section) {
       case "type":
         return state.type !== "";
       case "category":
@@ -364,7 +375,7 @@ export function AddBusinessWizard({
       case "contact":
         return Object.values(contactErrors).every((error) => error === null);
       case "price":
-        return (state.priceHidden || Number(state.price) > 0) && (state.type !== "SALE" || state.ownerSupport !== "");
+        return state.priceHidden || Number(state.price) > 0;
       case "description":
         return state.description.trim().length >= 10;
       case "financials":
@@ -492,7 +503,6 @@ export function AddBusinessWizard({
     formData.set("reasonForSale", state.reasonForSale);
     formData.set("price", state.priceHidden ? "" : state.price);
     formData.set("priceHidden", String(state.priceHidden));
-    if (state.type === "SALE" && state.ownerSupport) formData.set("ownerSupport", String(state.ownerSupport === "yes"));
     formData.set("description", state.description);
     if (state.partnerType) formData.set("partnerType", state.partnerType);
 
@@ -602,8 +612,8 @@ export function AddBusinessWizard({
           </p>
         )}
 
-      <div className="min-h-[320px]">
-        {stepId === "type" && (
+      <div className="flex min-h-[320px] flex-col gap-10">
+        {has("type") && (
           <StepShell title="איזה מסלול הכי מתאים לך?">
             <div className="flex flex-col gap-3">
               {TYPE_OPTIONS.map((option) => (
@@ -619,7 +629,7 @@ export function AddBusinessWizard({
           </StepShell>
         )}
 
-        {stepId === "category" && (
+        {has("category") && (
           <StepShell title="לאיזו קטגוריה שייך העסק?">
             {/* Main field first, then a category in it — same flow as the city */}
             <CategoryPicker
@@ -633,13 +643,12 @@ export function AddBusinessWizard({
           </StepShell>
         )}
 
-        {stepId === "title" && (
+        {has("title") && (
           <StepShell title="איך נקרא לעסק שלך?" hint="כותרת קצרה וברורה מושכת יותר קונים">
             <Input
               value={state.title}
               onChange={(e) => update("title", e.target.value)}
               placeholder='לדוגמה: "פיצריה פעילה במרכז העיר"'
-              autoFocus
             />
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -666,7 +675,7 @@ export function AddBusinessWizard({
           </StepShell>
         )}
 
-        {stepId === "location" && (
+        {has("location") && (
           <StepShell title="איפה העסק נמצא?">
             <div className="flex flex-col gap-4">
               <div>
@@ -711,7 +720,7 @@ export function AddBusinessWizard({
           </StepShell>
         )}
 
-        {stepId === "contact" && (
+        {has("contact") && (
           <StepShell
             title="פרטי יצירת קשר"
             hint="הפרטים לא יוצגו במודעה. קונים יפנו אליך דרך האתר, ואתה תחליט עם מי לשתף אותם."
@@ -756,7 +765,7 @@ export function AddBusinessWizard({
           </StepShell>
         )}
 
-        {stepId === "reason" && (
+        {has("reason") && (
           <StepShell title="מה סיבת המכירה?" hint="שקיפות בונה אמון עם הקונים">
             <Textarea
               value={state.reasonForSale}
@@ -767,7 +776,7 @@ export function AddBusinessWizard({
           </StepShell>
         )}
 
-        {stepId === "price" && (
+        {has("price") && (
           <StepShell title={state.type === "RENT" ? "מה מחיר השכירות החודשי?" : "מה מחיר המכירה?"}>
             <div className="relative">
               <Input
@@ -795,29 +804,6 @@ export function AddBusinessWizard({
                 <span className="block text-sm text-slate-500">במודעה יופיע &quot;מחיר לפי פנייה&quot;, והקונים ישאלו אתכם ישירות</span>
               </span>
             </label>
-            {state.type === "SALE" && (
-              <fieldset className="mt-5">
-                <legend className="mb-2 font-semibold text-slate-900">יש ליווי?</legend>
-                <div className="grid grid-cols-2 gap-3">
-                  {(["yes", "no"] as const).map((value) => (
-                    <label
-                      key={value}
-                      className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 font-semibold text-slate-700 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500"
-                    >
-                      <input
-                        type="radio"
-                        name="ownerSupport"
-                        value={value}
-                        checked={state.ownerSupport === value}
-                        onChange={() => update("ownerSupport", value)}
-                        className="sr-only"
-                      />
-                      {value === "yes" ? "כן" : "לא"}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            )}
             {/* The calculator values a business for sale, not a monthly rent */}
             {state.type !== "RENT" && (
               <button
@@ -848,7 +834,7 @@ export function AddBusinessWizard({
           </StepShell>
         )}
 
-        {stepId === "description" && (
+        {has("description") && (
           <StepShell title="ספרו על העסק במילים שלכם">
             <DescriptionMeter text={state.description} />
             <Textarea
@@ -871,7 +857,7 @@ export function AddBusinessWizard({
           </StepShell>
         )}
 
-        {stepId === "images" && (
+        {has("images") && (
           <StepShell
             title="הוסיפו תמונות"
             hint="עסקים עם תמונות איכותיות מקבלים הרבה יותר פניות"
@@ -922,7 +908,7 @@ export function AddBusinessWizard({
           </StepShell>
         )}
 
-        {stepId === "financials" && (
+        {has("financials") && (
           <StepShell
             title="נתונים פיננסיים"
             hint="קונים רציניים בודקים קודם כל את המספרים. מודעות עם נתונים פיננסיים מלאים מעוררות יותר אמון ומקבלות יותר פניות"
@@ -1036,7 +1022,7 @@ export function AddBusinessWizard({
           </StepShell>
         )}
 
-        {stepId === "partner" && (
+        {has("partner") && (
           <StepShell title="איזה סוג שותף אתם מחפשים?">
             <div className="flex flex-col gap-3">
               {PARTNER_TYPE_OPTIONS.map((option) => (
