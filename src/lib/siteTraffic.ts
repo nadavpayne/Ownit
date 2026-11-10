@@ -6,5 +6,3 @@ export const WEEKLY_TRAFFIC = {
   visitors: 700,
 };
 
-/** "11,000+" */
-export const plusLabel = (n: number) => `${n.toLocaleString("en-US")}+`;
