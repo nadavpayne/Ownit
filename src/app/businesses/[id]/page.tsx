@@ -301,7 +301,7 @@ export default async function BusinessDetailPage({
               {isOwnerOrAdmin ? "הכתובת מוצגת רק לך ולצוות Ownit" : "הכתובת המדויקת חסויה — תוצג לאחר יצירת קשר עם המוכר"}
             </p>
           )}
-          <BusinessViewCounter businessId={business.id} initial={viewCounts} />
+          <BusinessViewCounter businessId={business.id} initial={viewCounts} visible={isOwnerOrAdmin} />
           {health && <BusinessHealthLine summary={health} />}
 
           {/* Numbers first: buyers look for them before reading the description */}

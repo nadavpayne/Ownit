@@ -7,10 +7,10 @@ import type { ViewCounts } from "@/lib/views";
 const viewed = (n: number) => (n === 1 ? "צפה" : "צפו");
 
 /**
- * "50 צפו בבית העסק הזה החודש, 3 צפו בעסק היום". Starts from the server's counts,
- * then records this visit and shows the updated numbers (which include it).
+ * Records this visit, and for the owner and admins shows "50 צפו בבית העסק הזה החודש, 3 צפו בעסק היום"
+ * (from the server's counts, then the updated ones). Visitors see nothing; their visit still counts.
  */
-export function BusinessViewCounter({ businessId, initial }: { businessId: string; initial: ViewCounts }) {
+export function BusinessViewCounter({ businessId, initial, visible }: { businessId: string; initial: ViewCounts; visible: boolean }) {
   const [counts, setCounts] = useState(initial);
 
   useEffect(() => {
@@ -26,7 +26,7 @@ export function BusinessViewCounter({ businessId, initial }: { businessId: strin
     };
   }, [businessId]);
 
-  if (counts.month === 0) return null;
+  if (!visible || counts.month === 0) return null;
 
   return (
     <p className="mt-3 flex items-center gap-2 text-sm font-medium text-brand-600">
