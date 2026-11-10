@@ -2,7 +2,7 @@ import { WEEKLY_TRAFFIC } from "@/lib/siteTraffic";
 
 /**
  * Home page, under the hero: the site's weekly traffic and live listing count, as three numbers.
- * Numbers in ink, labels in grey; the brand orange is spent only on the "+" marks.
+ * Numbers in ink (extrabold), labels in grey; the brand orange is spent only on the "+" marks.
  */
 export function TrafficStats({ liveCount }: { liveCount: number }) {
   const stats = [
@@ -16,10 +16,10 @@ export function TrafficStats({ liveCount }: { liveCount: number }) {
         {stats.map((s) => (
           <div key={s.label} className="flex flex-col items-center border-s border-slate-100 px-2 text-center first:border-s-0">
             <dt className="order-2 mt-0.5 text-balance text-xs leading-snug text-slate-500 md:text-sm">{s.label}</dt>
-            {/* LTR so the plus follows the number ("11,000+") inside the RTL page */}
-            <dd dir="ltr" className="order-1 text-2xl font-bold tracking-tight text-navy-900 tabular-nums md:text-3xl">
-              {s.value.toLocaleString("en-US")}
+            {/* LTR so the plus stays on the number's left ("+11,000") inside the RTL page */}
+            <dd dir="ltr" className="order-1 text-2xl font-extrabold text-navy-900 md:text-3xl">
               {s.plus && <span className="text-brand-600">+</span>}
+              {s.value.toLocaleString("en-US")}
             </dd>
           </div>
         ))}
