@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BrowseView } from "@/components/business/search/BrowseView";
-import { browseDescription, browseHeading, browseIntro, resolveBrowse } from "@/lib/browse";
+import { browseDescription, browseHeading, browseIntro, browseResultsHeading, browseTitle, resolveBrowse } from "@/lib/browse";
 import { parseSearchParams } from "@/lib/businessSearch";
 import { countBusinesses } from "@/lib/queries";
 import { socialMetadata } from "@/lib/seo/social";
@@ -26,7 +26,7 @@ async function load(slugs: Slugs) {
 
 export async function browseLandingMetadata(slugs: Slugs): Promise<Metadata> {
   const { scope, count, path } = await load(slugs);
-  const title = browseHeading(scope);
+  const title = browseTitle(scope);
   const description = browseDescription(scope, count);
   return {
     title,
@@ -54,6 +54,7 @@ export async function BrowseLanding({ slugs }: { slugs: Slugs }) {
         state={state}
         heading={browseHeading(scope)}
         intro={(listings) => <p>{browseIntro(scope, listings)}</p>}
+        resultsHeading={(count) => browseResultsHeading(scope, count)}
         crumbs={crumbs}
       />
       <RelatedBrowseLinks groups={related} />

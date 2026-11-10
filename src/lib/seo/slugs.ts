@@ -131,6 +131,12 @@ export function browsePath({ category, city }: { category?: string; city?: strin
   return "/businesses";
 }
 
+/** The city page for a City.name ("נתניה" → "/businesses/city/netanya"), or undefined when the city has no slug. */
+export function cityPath(cityName: string): string | undefined {
+  const city = CITY_SLUGS[cityName];
+  return city ? browsePath({ city }) : undefined;
+}
+
 /** Site-relative listing path, e.g. "/businesses/kiosk-ramat-gan-1047". Use for every internal link. */
 export function getListingPath(listing: ListingPathData): string {
   return `/businesses/${listingSegment(listing)}`;

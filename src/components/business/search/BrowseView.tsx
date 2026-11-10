@@ -37,11 +37,14 @@ export async function BrowseView({
   state,
   heading,
   intro,
+  resultsHeading,
   crumbs,
 }: {
   state: SearchState;
   heading?: string;
   intro?: (businesses: Awaited<ReturnType<typeof searchBusinesses>>) => ReactNode;
+  /** Category / city pages: the H2 above the results, from their count */
+  resultsHeading?: (count: number) => string | undefined;
   /** Category / city pages: BreadcrumbList + ItemList JSON-LD */
   crumbs?: Crumb[];
 }) {
@@ -52,7 +55,15 @@ export async function BrowseView({
 
   return (
     <>
-      {crumbs && <JsonLd data={browseJsonLd(crumbs, businesses.map(getListingPath))} />}
+      {crumbs && (
+        <JsonLd
+          data={browseJsonLd(
+            crumbs,
+            heading ?? crumbs[crumbs.length - 1].name,
+            businesses.map((b) => ({ name: b.title, path: getListingPath(b) }))
+          )}
+        />
+      )}
       <BusinessSearch
         state={state}
         cities={cities.map(({ id, name }) => ({ id, name }))}
@@ -66,6 +77,7 @@ export async function BrowseView({
         heading={heading}
         intro={intro?.(businesses)}
         resultCount={businesses.length}
+        resultsHeading={resultsHeading?.(businesses.length)}
         saveFilters={savableFilters(state)}
       >
         {businesses.length === 0 ? (

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { BrowseView } from "@/components/business/search/BrowseView";
+import { CityLinks } from "@/components/seo/CityLinks";
 import { browseHeading, getBrowseData } from "@/lib/browse";
 import { parseSearchParams, searchPath } from "@/lib/businessSearch";
 import { permanentRedirect } from "next/navigation";
@@ -44,7 +45,12 @@ export default async function BusinessesPage({
     const tags = Object.entries(params).filter(([k, v]) => TRACKING.test(k) && typeof v === "string") as [string, string][];
     permanentRedirect(tags.length ? `${clean}?${new URLSearchParams(tags)}` : clean);
   }
-  return <BrowseView state={state} />;
+  return (
+    <>
+      <BrowseView state={state} />
+      <CityLinks />
+    </>
+  );
 }
 
 const TRACKING = /^(utm_\w+|gclid|fbclid)$/;

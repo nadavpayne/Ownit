@@ -10,9 +10,11 @@ import { getBusinessHealthSummary } from "@/lib/healthCheck";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, TREND_LABELS } from "@/lib/financials";
 import { isPublicListing, listingMetaDescription, listingMetaTitle, listingUrl } from "@/lib/listingMeta";
-import { getListingPath, listingWhereFromParam } from "@/lib/seo/slugs";
-import { listingBreadcrumbJsonLd, listingPageJsonLd, listingProductJsonLd } from "@/lib/seo/jsonLd";
+import { cityPath, getListingPath, listingWhereFromParam } from "@/lib/seo/slugs";
+import { breadcrumbJsonLd, listingPageJsonLd, listingProductJsonLd } from "@/lib/seo/jsonLd";
+import { listingCrumbs } from "@/lib/seo/listingCrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { socialMetadata } from "@/lib/seo/social";
 import { listingShareDescription, listingShareImage } from "@/lib/seo/listingShare";
 import { Badge } from "@/components/ui/Badge";
@@ -168,17 +170,22 @@ export default async function BusinessDetailPage({
     priceText: business.price == null ? null : formatNumber(business.price.toString()),
   });
 
+  // The visible breadcrumb and its JSON-LD share these steps; the city page link goes under the details
+  const crumbs = listingCrumbs(business, path);
+  const moreInCity = cityPath(business.city.name);
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       {isPublicListing(business.status) && (
         <JsonLd
           data={[
-            listingBreadcrumbJsonLd(business, listingUrl(business)),
+            breadcrumbJsonLd(crumbs),
             listingPageJsonLd(business, listingUrl(business)),
             listingProductJsonLd(business, listingUrl(business), listingMetaDescription(business)),
           ]}
         />
       )}
+      <Breadcrumbs crumbs={crumbs} />
       {isAdmin && <AdminListingTools businessId={business.id} />}
       {asVisitor && (
         <div className="fixed bottom-4 right-4 z-40 flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-3 rounded-2xl bg-slate-900 px-4 py-3 text-sm text-white shadow-lg">
@@ -337,6 +344,14 @@ export default async function BusinessDetailPage({
                 {PARTNER_TYPE_LABELS[business.partnershipDetails.partnerType]}
               </p>
             </div>
+          )}
+
+          {moreInCity && (
+            <p className="mt-8 border-t border-slate-200 pt-6">
+              <a href={moreInCity} className="font-semibold text-brand-700 hover:underline">
+                עוד עסקים למכירה ב{business.city.name}
+              </a>
+            </p>
           )}
         </div>
 

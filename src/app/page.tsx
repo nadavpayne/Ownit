@@ -19,6 +19,7 @@ import {
 import { FAQ_ITEMS } from "@/components/faq/faqItems";
 import { faqJsonLd, siteJsonLd, webPageJsonLd } from "@/lib/seo/jsonLd";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { CityLinks } from "@/components/seo/CityLinks";
 import { getLastListingUpdate } from "@/lib/seo/sitemapQueries";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL } from "@/lib/seo/site";
 import { socialMetadata } from "@/lib/seo/social";
@@ -116,6 +117,8 @@ export default async function HomePage() {
       />
 
       <CalculatorPromo />
+
+      <CityLinks />
 
       <section className="mx-auto max-w-4xl px-4 pb-8 text-center">
         <div className="rounded-3xl bg-navy-900 px-6 py-12 text-white">

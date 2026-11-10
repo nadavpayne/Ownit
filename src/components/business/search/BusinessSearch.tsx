@@ -90,6 +90,7 @@ export function BusinessSearch({
   citySlugs,
   heading = "עסקים למכירה",
   intro,
+  resultsHeading,
   children,
 }: {
   state: SearchState;
@@ -105,6 +106,8 @@ export function BusinessSearch({
   heading?: string;
   /** Short text under the results count, on category / city pages */
   intro?: ReactNode;
+  /** Category / city pages: an H2 that takes the results count's place ("12 עסקים למכירה בנתניה") */
+  resultsHeading?: string;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -338,9 +341,15 @@ export function BusinessSearch({
       <div className="mx-auto max-w-6xl px-4 pb-8 pt-3 md:pt-6">
         {intro && <div className="mb-4 max-w-3xl text-sm leading-relaxed text-slate-600 md:text-base">{intro}</div>}
         <div className="mb-3 flex items-center justify-between gap-2 md:mb-4">
-          <p className="text-sm font-medium text-slate-600" aria-live="polite">
-            {resultsCountLabel(resultCount)}
-          </p>
+          {resultsHeading ? (
+            <h2 className="text-sm font-medium text-slate-600" aria-live="polite">
+              {resultsHeading}
+            </h2>
+          ) : (
+            <p className="text-sm font-medium text-slate-600" aria-live="polite">
+              {resultsCountLabel(resultCount)}
+            </p>
+          )}
           <div className="flex items-center gap-1">
             {saveFilters && <SaveSearchButton filters={saveFilters} />}
             {/* A short label shows the choice; the native select over it does the picking */}

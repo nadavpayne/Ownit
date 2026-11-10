@@ -12,7 +12,8 @@ const LINK = "hover:text-brand-600";
 function Column({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="mb-3 text-sm font-bold text-slate-900">{title}</h2>
+      {/* Not a heading: the page's own H2s carry its outline */}
+      <p className="mb-3 text-sm font-bold text-slate-900">{title}</p>
       <ul className="space-y-2">{children}</ul>
     </div>
   );

@@ -3,7 +3,9 @@ import { getCategoryGroups, getCities } from "@/lib/queries";
 import { CITY_SLUGS, cityNameFromSlug } from "@/lib/seo/slugs";
 import type { SlugLookup } from "@/lib/businessSearch";
 import { formatPrice } from "@/lib/format";
-import { priceStats } from "@/lib/priceStats";
+import { isRealEstate, priceStats } from "@/lib/priceStats";
+
+type IntroListing = { price: { toString(): string } | null; type: string; category: { slug: string } };
 
 // Category / city browse pages (/businesses/category/…, /businesses/city/…): resolving
 // their URL slugs, and the Hebrew heading, description and intro they show. No UI.
@@ -45,6 +47,24 @@ export function browseHeading({ group, city }: Scope): string {
   return city ? `${what} ב${city.name}` : what;
 }
 
+/** <title>: a city page adds the direct-from-the-owner promise to its H1; other pages use the H1 as is. */
+export function browseTitle(scope: Scope): string {
+  const heading = browseHeading(scope);
+  return scope.city && !scope.group ? `${heading} – ישירות מהבעלים, בלי תיווך` : heading;
+}
+
+/**
+ * The H2 above the results: "12 עסקים למכירה בנתניה", "8 מסעדות ובתי קפה למכירה בנתניה",
+ * "עסק אחד למכירה בנתניה". Undefined when there are no results (the page says so instead).
+ */
+export function browseResultsHeading(scope: Scope, count: number): string | undefined {
+  if (count === 0) return undefined;
+  if (count === 1) return `עסק אחד למכירה ${scopePhrase(scope)}`.trim();
+  // A search name is a plural noun that reads after a number; a group name ("קיוסק ומינימרקט") doesn't
+  const plural = scope.group?.slug && SEARCH_NAMES[scope.group.slug];
+  return plural ? `${count} ${browseHeading(scope)}` : `${count} עסקים למכירה ${scopePhrase(scope)}`.trim();
+}
+
 /** "בתחום מסעדנות בתל אביב-יפו" */
 function scopePhrase({ group, city }: Scope): string {
   return [group && `בתחום ${group.name}`, city && `ב${city.name}`].filter(Boolean).join(" ");
@@ -61,17 +81,20 @@ export function browseDescription(scope: Scope, count: number): string {
 /**
  * Real asking-price facts for the listings shown: the kind of concrete line search and AI
  * engines quote. Hidden prices and rentals are left out (and said so when some are hidden).
+ * Real estate (offices, warehouses) isn't a business price at all: dropped before counting,
+ * and with nothing else priced there's no sentence.
  */
-function priceSentence(listings: { price: { toString(): string } | null; type: string }[]): string {
-  const stats = priceStats(listings);
+function priceSentence(listings: IntroListing[]): string {
+  const businesses = listings.filter((l) => !isRealEstate(l));
+  const stats = priceStats(businesses);
   if (!stats) return "";
-  const partial = stats.priced < listings.length ? " (בעסקים שהמחיר שלהם מפורסם)" : "";
+  const partial = stats.priced < businesses.length ? " (בעסקים שהמחיר שלהם מפורסם)" : "";
   if (stats.priced === 1) return `המחיר המבוקש${partial}: ${formatPrice(stats.min)}. `;
   return `המחירים המבוקשים${partial} נעים בין ${formatPrice(stats.min)} ל-${formatPrice(stats.max)}, והמחיר החציוני הוא ${formatPrice(stats.median)}. `;
 }
 
 /** The short paragraph above the results, from the listings shown. */
-export function browseIntro(scope: Scope, listings: { price: { toString(): string } | null; type: string }[]): string {
+export function browseIntro(scope: Scope, listings: IntroListing[]): string {
   const count = listings.length;
   if (count === 0) {
     return `כרגע אין עסקים למכירה ${scopePhrase(scope)}. עסקים חדשים מתווספים כל הזמן – שמרו את החיפוש וקבלו התראה כשיעלה עסק מתאים.`;

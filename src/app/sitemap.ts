@@ -31,20 +31,37 @@ const url = (path: string) => `${CRAWL_BASE_URL}${path}`;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const listings = await getSitemapListings();
 
-  // Browse pages exist in the sitemap only while they have live listings (same rule as their pages)
-  const browse = new Set<string>();
+  // Browse pages exist in the sitemap only while they have live listings (same rule as their pages).
+  // Each one's lastModified is its newest live listing's: listings come newest first, so the first wins.
+  const browse = new Map<string, Date>();
+  const touch = (path: string, at: Date) => browse.has(path) || browse.set(path, at);
   for (const l of listings) {
     if (l.status !== "PUBLISHED") continue;
     const category = l.category.group.slug;
     const city = CITY_SLUGS[l.city.name];
-    browse.add(browsePath({ category }));
-    if (city) browse.add(browsePath({ city })).add(browsePath({ category, city }));
+    touch(browsePath({ category }), l.updatedAt);
+    if (city) {
+      touch(browsePath({ city }), l.updatedAt);
+      touch(browsePath({ category, city }), l.updatedAt);
+    }
   }
+  // The home page shows live and sold listings; /businesses the live ones
+  const listingPagesModified: Record<string, Date | undefined> = {
+    "/": listings[0]?.updatedAt,
+    "/businesses": listings.find((l) => l.status === "PUBLISHED")?.updatedAt,
+  };
 
   return [
-    ...STATIC_PAGES.map((p) => ({ url: url(p.path), changeFrequency: p.changeFrequency, priority: p.priority })),
-    ...[...browse].sort().map((path) => ({
+    ...STATIC_PAGES.map((p) => ({
+      url: url(p.path),
+      // Only pages whose content is the listings have a real date; the rest stay without one
+      ...(listingPagesModified[p.path] ? { lastModified: listingPagesModified[p.path] } : {}),
+      changeFrequency: p.changeFrequency,
+      priority: p.priority,
+    })),
+    ...[...browse].sort(([a], [b]) => a.localeCompare(b)).map(([path, lastModified]) => ({
       url: url(path),
+      lastModified,
       changeFrequency: "daily" as const,
       // Category+city pages are narrower than a whole category or city
       priority: path.split("/").length > 4 ? 0.5 : 0.6,

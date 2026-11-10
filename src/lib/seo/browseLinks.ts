@@ -21,6 +21,19 @@ function tally(map: Map<string, BrowseLink>, name: string, path: string) {
 /** Most listings first, at most `max`. */
 const top = (map: Map<string, BrowseLink>, max = 12) => [...map.values()].sort((a, b) => b.count - a.count).slice(0, max);
 
+/**
+ * Every city page that has live listings, most listings first, for the "עסקים למכירה לפי עיר"
+ * section on /businesses and the home page. Same data and rule as the sitemap's city pages.
+ */
+export async function getCityLinks(): Promise<BrowseLink[]> {
+  const cities = new Map<string, BrowseLink>();
+  for (const l of await getSitemapListings()) {
+    const c = CITY_SLUGS[l.city.name];
+    if (l.status === "PUBLISHED" && c) tally(cities, l.city.name, browsePath({ city: c }));
+  }
+  return top(cities, Infinity);
+}
+
 /** The link groups shown under a category / city page's results. */
 export async function getRelatedBrowseLinks({ group, city }: Scope): Promise<BrowseLinkGroup[]> {
   const [listings, { groups }] = await Promise.all([getSitemapListings(), getBrowseData()]);

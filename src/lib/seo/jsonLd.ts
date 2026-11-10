@@ -1,5 +1,4 @@
 import { absoluteUrl, CONTACT, DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL, WIKIDATA_URL } from "@/lib/seo/site";
-import { browsePath } from "@/lib/seo/slugs";
 import type { ListingPrice } from "@/lib/format";
 
 // schema.org objects for <script type="application/ld+json">. Plain data, no UI.
@@ -18,16 +17,19 @@ export function breadcrumbJsonLd(crumbs: Crumb[]) {
   };
 }
 
-/** Category / city page: its breadcrumbs plus an ItemList of the listings shown, in order. */
-export function browseJsonLd(crumbs: Crumb[], listingPaths: string[]) {
+/**
+ * Category / city page: its breadcrumbs plus an ItemList of the listings shown, in order,
+ * named after the page's H1. No Product / Offer here: those belong on the listing pages.
+ */
+export function browseJsonLd(crumbs: Crumb[], listName: string, listings: { name: string; path: string }[]) {
   return [
     breadcrumbJsonLd(crumbs),
     {
       "@context": CONTEXT,
       "@type": "ItemList",
-      name: crumbs[crumbs.length - 1].name,
-      numberOfItems: listingPaths.length,
-      itemListElement: listingPaths.map((path, i) => ({ "@type": "ListItem", position: i + 1, url: absoluteUrl(path) })),
+      name: listName,
+      numberOfItems: listings.length,
+      itemListElement: listings.map((l, i) => ({ "@type": "ListItem", position: i + 1, name: l.name, url: absoluteUrl(l.path) })),
     },
   ];
 }
@@ -71,15 +73,6 @@ export function listingPageJsonLd(listing: JsonLdListing, url: string) {
   });
 }
 
-/** דף הבית › עסקים למכירה › {category group} › {listing title} */
-export function listingBreadcrumbJsonLd(listing: JsonLdListing, url: string) {
-  return breadcrumbJsonLd([
-    { name: "דף הבית", path: "/" },
-    { name: "עסקים למכירה", path: "/businesses" },
-    { name: listing.category.group.name, path: browsePath({ category: listing.category.group.slug }) },
-    { name: listing.title, path: url },
-  ]);
-}
 
 /**
  * Product + Offer for a public listing (sold ones as SoldOut), or null when the price is
