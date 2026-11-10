@@ -59,7 +59,7 @@ export default async function HomePage() {
 
         <div className="relative">
           <h1 className={`mx-auto max-w-3xl text-lg font-extrabold leading-tight ${HERO_TITLE_SHADOW} md:text-4xl`}>
-            המקום למכור ולקנות עסקים בישראל
+            המקום למכור ולקנות עסקים בישראל<br />ללא תיווך
           </h1>
           <p className="mx-auto mt-1.5 max-w-xl text-[11px] text-white/90 text-shadow-[0_1px_6px_rgb(0_0_0_/_45%)] md:mt-4 md:text-base">
             קונים עסק ישירות מהבעלים – בלי לשלם שקל למתווך
