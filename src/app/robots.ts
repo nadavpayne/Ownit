@@ -1,15 +1,15 @@
 import type { MetadataRoute } from "next";
 import { CRAWL_BASE_URL, IS_PRODUCTION } from "@/lib/seo/site";
 
-// Signed-in, back-office and auth pages: nothing there is useful in search results
+// Signed-in, back-office and auth pages: nothing there is useful in search results.
+// /login and /register stay crawlable on purpose: they carry noindex, which Google can only
+// see if it may fetch them (blocked, /login kept showing for brand searches).
 const PRIVATE_PATHS = [
   "/admin",
   "/api/",
   "/account",
   "/favorites",
   "/my-businesses",
-  "/login",
-  "/register",
   "/join",
   "/forgot-password",
   "/reset-password",

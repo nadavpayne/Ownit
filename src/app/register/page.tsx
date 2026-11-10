@@ -5,7 +5,7 @@ import { RegisterForm } from "@/components/auth/RegisterForm";
 import { SocialButtons } from "@/components/auth/SocialButtons";
 import { SOCIAL_PROVIDERS, type SocialProvider } from "@/lib/socialAuth";
 
-export const metadata: Metadata = { title: "הרשמה", robots: { index: false } };
+export const metadata: Metadata = { title: "הרשמה", robots: { index: false, follow: true } };
 
 const socialProviders = (Object.keys(SOCIAL_PROVIDERS) as SocialProvider[]).filter((p) => SOCIAL_PROVIDERS[p]);
 
