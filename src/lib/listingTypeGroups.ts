@@ -16,6 +16,11 @@ export function typesForGroupSlug(slug: string): ListingType[] {
   return (Object.keys(TYPE_GROUP_SLUGS) as ListingType[]).filter((type) => TYPE_GROUP_SLUGS[type] === slug);
 }
 
+/** Every group page a listing shows on: its category's group, plus any its type adds (a franchise café → restaurants, franchise). */
+export function listingGroupSlugs(listing: { type: string; category: { group: { slug: string } } }): string[] {
+  return [listing.category.group.slug, ...groupSlugsForType(listing.type)];
+}
+
 /** The group slugs a listing of this type also belongs to (beyond its category's group). */
 export function groupSlugsForType(type: string): string[] {
   const slug = TYPE_GROUP_SLUGS[type as ListingType];

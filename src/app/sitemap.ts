@@ -3,6 +3,7 @@ import { PUBLISHED_GUIDES } from "@/content/guides";
 import { CRAWL_BASE_URL } from "@/lib/seo/site";
 import { CITY_SLUGS, browsePath, getListingPath } from "@/lib/seo/slugs";
 import { getSitemapListings } from "@/lib/seo/sitemapQueries";
+import { listingGroupSlugs } from "@/lib/listingTypeGroups";
 
 // Rebuilt at most hourly, so new listings appear without a deploy
 export const revalidate = 3600;
@@ -37,12 +38,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const touch = (path: string, at: Date) => browse.has(path) || browse.set(path, at);
   for (const l of listings) {
     if (l.status !== "PUBLISHED") continue;
-    const category = l.category.group.slug;
     const city = CITY_SLUGS[l.city.name];
-    touch(browsePath({ category }), l.updatedAt);
-    if (city) {
-      touch(browsePath({ city }), l.updatedAt);
-      touch(browsePath({ category, city }), l.updatedAt);
+    if (city) touch(browsePath({ city }), l.updatedAt);
+    // A listing can show on more than one category page (a franchise café: restaurants and franchise)
+    for (const category of listingGroupSlugs(l)) {
+      touch(browsePath({ category }), l.updatedAt);
+      if (city) touch(browsePath({ category, city }), l.updatedAt);
     }
   }
   // The home page shows live and sold listings; /businesses the live ones

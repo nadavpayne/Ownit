@@ -1,5 +1,6 @@
 import { getBrowseData, searchName } from "@/lib/browse";
 import { getSitemapListings } from "@/lib/seo/sitemapQueries";
+import { listingGroupSlugs } from "@/lib/listingTypeGroups";
 import { browsePath, CITY_SLUGS } from "@/lib/seo/slugs";
 
 // Internal links between the category / city landing pages, so each one links to its live
@@ -44,15 +45,17 @@ export async function getRelatedBrowseLinks({ group, city }: Scope): Promise<Bro
 
   for (const l of listings) {
     if (l.status !== "PUBLISHED") continue;
-    const g = l.category.group.slug;
+    const gs = listingGroupSlugs(l); // a franchise café is on the restaurants and the franchise pages
     const c = CITY_SLUGS[l.city.name];
-    if (city && c === city.slug && g !== group?.slug) {
-      tally(inCity, `${groupName[g]} ב${city.name}`, browsePath({ category: g, city: c }));
+    for (const g of gs) {
+      if (city && c === city.slug && g !== group?.slug) {
+        tally(inCity, `${groupName[g]} ב${city.name}`, browsePath({ category: g, city: c }));
+      }
+      if (group && !city && g !== group.slug) tally(categories, groupName[g], browsePath({ category: g }));
     }
-    if (c && c !== city?.slug && (!group || g === group.slug)) {
+    if (c && c !== city?.slug && (!group || gs.includes(group.slug))) {
       tally(cities, l.city.name, browsePath({ category: group?.slug, city: c }));
     }
-    if (group && !city && g !== group.slug) tally(categories, groupName[g], browsePath({ category: g }));
   }
 
   const what = group ? searchName(group) : "עסקים";
