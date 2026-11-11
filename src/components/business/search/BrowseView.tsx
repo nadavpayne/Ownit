@@ -11,6 +11,7 @@ import { searchBusinesses } from "@/lib/queries";
 import { toBusinessFilters, type SearchState } from "@/lib/businessSearch";
 import { browseJsonLd, type Crumb } from "@/lib/seo/jsonLd";
 import { getListingPath } from "@/lib/seo/slugs";
+import { typePathFor } from "@/lib/seo/typePages";
 
 /**
  * What "שמירת חיפוש" can store, or null when it can't store this search as-is.
@@ -39,6 +40,7 @@ export async function BrowseView({
   intro,
   resultsHeading,
   crumbs,
+  ownCategory,
 }: {
   state: SearchState;
   heading?: string;
@@ -47,6 +49,8 @@ export async function BrowseView({
   resultsHeading?: (count: number) => string | undefined;
   /** Category / city pages: BreadcrumbList + ItemList JSON-LD */
   crumbs?: Crumb[];
+  /** A type page's own Category.slug: its cards' category tag doesn't link back to the page they're on */
+  ownCategory?: string;
 }) {
   const [{ groups, cities, groupSlugs, citySlugs }, businesses] = await Promise.all([
     getBrowseData(),
@@ -96,7 +100,11 @@ export async function BrowseView({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {businesses.map((business, i) => (
               <Fragment key={business.id}>
-                <BusinessCard business={business} rowOnMobile />
+                <BusinessCard
+                  business={business}
+                  rowOnMobile
+                  categoryHref={business.category.slug === ownCategory ? undefined : typePathFor(business.category.slug)}
+                />
                 {/* The alert prompt after the 9th result, or after the last one in a shorter list */}
                 {i === Math.min(ALERT_PROMPT_AFTER, businesses.length) - 1 && <AlertPromptCard />}
               </Fragment>

@@ -26,7 +26,7 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: Entry["ch
 const url = (path: string) => `${CRAWL_BASE_URL}${path}`;
 
 /**
- * /sitemap.xml: public pages, the category / city / category+city pages that have live
+ * /sitemap.xml: public pages, the category / city / category+city / type (פיצריות…) pages that have live
  * listings, reviewed guides, and every public listing at its canonical URL.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

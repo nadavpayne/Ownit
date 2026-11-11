@@ -9,6 +9,7 @@ import { IllustrativeIcon } from "@/components/business/IllustrativeLabel";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import { getListingPath } from "@/lib/seo/slugs";
 import { CardFavoriteHeart } from "@/components/business/CardFavoriteHeart";
+import type { ReactNode } from "react";
 
 export type BusinessCardData = {
   listingNumber: number;
@@ -36,17 +37,20 @@ export type BusinessCardData = {
  * `compactOnMobile`: on phones a small vertical card (two fit side by side), with
  * category and type on one line; from sm up it's the regular card.
  * `imageSizes`: overrides the photo's `sizes` when the card sits in a different layout.
+ * `categoryHref`: makes the category tag a link (to the category's own page, e.g. פיצריות למכירה).
  */
 export function BusinessCard({
   business,
   rowOnMobile = false,
   compactOnMobile = false,
   imageSizes,
+  categoryHref,
 }: {
   business: BusinessCardData;
   rowOnMobile?: boolean;
   compactOnMobile?: boolean;
   imageSizes?: string;
+  categoryHref?: string;
 }) {
   const isVerified = business.verificationStatus === "VERIFIED";
   const isSold = business.status === "SOLD";
@@ -60,12 +64,21 @@ export function BusinessCard({
       : f?.revenueRange
         ? REVENUE_RANGE_LABELS[f.revenueRange]
         : null;
+  const category = categoryHref ? (
+    <Link href={categoryHref} className="relative z-[2] hover:underline">
+      {business.category.name}
+    </Link>
+  ) : (
+    business.category.name
+  );
 
   return (
     // The heart sits beside the link, not inside it: a button can't live in an <a>
     <div className="relative h-full">
-    <Link
+    <CardShell
       href={getListingPath(business)}
+      title={business.title}
+      overlay={!!categoryHref}
       className={`group flex h-full overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-lg ${
         rowOnMobile ? "flex-row sm:flex-col" : "flex-col"
       }`}
@@ -120,16 +133,16 @@ export function BusinessCard({
           <>
             {/* Phone row: category and type as one compact line */}
             <p className="truncate text-xs font-semibold text-brand-700 sm:hidden">
-              {business.category.name} · {BUSINESS_TYPE_LABELS[business.type] ?? business.type}
+              {category} · {BUSINESS_TYPE_LABELS[business.type] ?? business.type}
             </p>
             <div className="hidden flex-wrap items-center gap-2 sm:flex">
-              <Badge color="brand">{business.category.name}</Badge>
+              <Badge color="brand">{category}</Badge>
               <Badge color="brand">{BUSINESS_TYPE_LABELS[business.type] ?? business.type}</Badge>
             </div>
           </>
         ) : (
           <div className="flex flex-wrap items-center gap-2">
-            <Badge color="brand">{business.category.name}</Badge>
+            <Badge color="brand">{category}</Badge>
             <Badge color="brand">{BUSINESS_TYPE_LABELS[business.type] ?? business.type}</Badge>
           </div>
         )}
@@ -148,8 +161,22 @@ export function BusinessCard({
           )}
         </div>
       </div>
-    </Link>
+    </CardShell>
     {showHeart && <CardFavoriteHeart businessId={business.id} className="absolute bottom-2 left-2" />}
+    </div>
+  );
+}
+
+/**
+ * The card's clickable shell: one link around everything, or, when the card holds a link of its own
+ * (the category tag), a box with the listing link stretched over it, since a link can't sit inside another.
+ */
+function CardShell({ href, title, overlay, className, children }: { href: string; title: string; overlay: boolean; className: string; children: ReactNode }) {
+  if (!overlay) return <Link href={href} className={className}>{children}</Link>;
+  return (
+    <div className={`relative ${className}`}>
+      {children}
+      <Link href={href} aria-label={title} className="absolute inset-0 z-[1] rounded-2xl" />
     </div>
   );
 }

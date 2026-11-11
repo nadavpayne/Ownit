@@ -8,12 +8,17 @@ import { socialMetadata } from "@/lib/seo/social";
 import { browsePath } from "@/lib/seo/slugs";
 import { getRelatedBrowseLinks } from "@/lib/seo/browseLinks";
 import { RelatedBrowseLinks } from "@/components/business/search/RelatedBrowseLinks";
+import { RestaurantTypes } from "@/components/business/search/RestaurantTypes";
+import { RESTAURANTS_LEAD, RESTAURANTS_SLUG, restaurantsDescription } from "@/lib/seo/restaurantsPage";
 
 // The category / city landing pages (/businesses/category/[slug], /businesses/city/[city],
 // /businesses/category/[slug]/[city]): the /businesses search preset to one group and/or city,
 // with its own heading, intro, metadata and canonical URL.
 
 type Slugs = { category?: string; city?: string };
+
+/** The restaurants page for the whole country, which adds the "למסירה" wording and the by-type section. */
+const isRestaurants = (scope: { group?: { slug: string }; city?: unknown }) => scope.group?.slug === RESTAURANTS_SLUG && !scope.city;
 
 /** The page's scope and live listing count; 404 for unknown slugs. */
 async function load(slugs: Slugs) {
@@ -27,7 +32,7 @@ async function load(slugs: Slugs) {
 export async function browseLandingMetadata(slugs: Slugs): Promise<Metadata> {
   const { scope, count, path } = await load(slugs);
   const title = browseTitle(scope);
-  const description = browseDescription(scope, count);
+  const description = isRestaurants(scope) ? restaurantsDescription(count) : browseDescription(scope, count);
   return {
     title,
     description,
@@ -53,10 +58,16 @@ export async function BrowseLanding({ slugs }: { slugs: Slugs }) {
       <BrowseView
         state={state}
         heading={browseHeading(scope)}
-        intro={(listings) => <p>{browseIntro(scope, listings)}</p>}
+        intro={(listings) => (
+          <>
+            {isRestaurants(scope) && <p className="mb-2">{RESTAURANTS_LEAD}</p>}
+            <p>{browseIntro(scope, listings)}</p>
+          </>
+        )}
         resultsHeading={(count) => browseResultsHeading(scope, count)}
         crumbs={crumbs}
       />
+      {isRestaurants(scope) && <RestaurantTypes />}
       <RelatedBrowseLinks groups={related} />
     </>
   );

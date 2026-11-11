@@ -6,6 +6,8 @@ import { parseSearchParams, searchPath } from "@/lib/businessSearch";
 import { permanentRedirect } from "next/navigation";
 import { socialMetadata } from "@/lib/seo/social";
 import { browsePath } from "@/lib/seo/slugs";
+import { typePathFor } from "@/lib/seo/typePages";
+import type { SearchState } from "@/lib/businessSearch";
 
 /**
  * "{category group} למכירה" / "… ב{city}" when filtered to a group or city, else "עסקים למכירה".
@@ -17,13 +19,16 @@ export async function generateMetadata({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }): Promise<Metadata> {
-  const { category, city } = parseSearchParams(await searchParams);
+  const state = parseSearchParams(await searchParams);
+  const { category, city } = state;
   const { groups, cities, groupSlugs, citySlugs } = await getBrowseData();
   const group = category ? groups.find((g) => g.id === category) : undefined;
   const cityRow = city && citySlugs[city] ? cities.find((c) => c.id === city) : undefined;
   const title = browseHeading({ group, city: cityRow });
   const description = "עסקים למכירה בכל הארץ – מסעדות, קיוסקים, חנויות, זכיינות ועוד. סננו לפי תחום, מיקום ומחיר.";
-  const canonical = browsePath({ category: group && groupSlugs[group.id], city: cityRow && citySlugs[cityRow.id] });
+  const canonical =
+    (await typePageFor(state)) ??
+    browsePath({ category: group && groupSlugs[group.id], city: cityRow && citySlugs[cityRow.id] });
   return {
     title,
     description,
@@ -39,8 +44,10 @@ export default async function BusinessesPage({
 }) {
   const params = await searchParams;
   const state = parseSearchParams(params);
-  // Old ?category= / ?city= links (no other filter) → 308 to the clean landing page, keeping tracking tags
-  const clean = searchPath(state, ...(await slugLookups()));
+  // Old ?category= / ?city= / ?categoryId= links (no other filter) → 308 to the clean landing page, keeping tracking tags
+  const lookups = await slugLookups();
+  const type = searchPath({ ...state, categoryId: "" }, ...lookups) === "/businesses" ? await typePageFor(state) : undefined;
+  const clean = type ?? searchPath(state, ...lookups);
   if (clean !== "/businesses" && !clean.startsWith("/businesses?")) {
     const tags = Object.entries(params).filter(([k, v]) => TRACKING.test(k) && typeof v === "string") as [string, string][];
     permanentRedirect(tags.length ? `${clean}?${new URLSearchParams(tags)}` : clean);
@@ -59,4 +66,12 @@ const TRACKING = /^(utm_\w+|gclid|fbclid)$/;
 async function slugLookups() {
   const { groupSlugs, citySlugs } = await getBrowseData();
   return [groupSlugs, citySlugs] as const;
+}
+
+/** The type page (/businesses/type/pizzeria) for a single-category search (?categoryId=), when that category has one. */
+async function typePageFor(state: SearchState) {
+  if (!state.categoryId) return undefined;
+  const { groups } = await getBrowseData();
+  const category = groups.flatMap((g) => g.categories).find((c) => c.id === state.categoryId);
+  return category && typePathFor(category.slug);
 }
