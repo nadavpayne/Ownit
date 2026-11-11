@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BrowseView } from "@/components/business/search/BrowseView";
-import { browseDescription, browseHeading, browseIntro, browseResultsHeading, browseTitle, resolveBrowse } from "@/lib/browse";
+import { browseDescription, browseHeading, browseIntro, browseResultsHeading, browseTitle, minListingsToIndex, resolveBrowse } from "@/lib/browse";
 import { parseSearchParams } from "@/lib/businessSearch";
 import { countBusinesses } from "@/lib/queries";
 import { socialMetadata } from "@/lib/seo/social";
@@ -32,9 +32,9 @@ export async function browseLandingMetadata(slugs: Slugs): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: path },
-    // An empty page (reachable from the filters) is thin content: out of search results until it has
-    // listings. The sitemap lists only pages with listings.
-    robots: count === 0 ? { index: false } : undefined,
+    // A near-empty page (reachable from the filters) is thin content: out of search results until it has
+    // enough listings, though its links still count. The sitemap and related links use the same rule.
+    robots: count < minListingsToIndex({ category: scope.group, city: scope.city }) ? { index: false, follow: true } : undefined,
     ...socialMetadata({ title: `${title} | Ownit`, description, url: path }),
   };
 }

@@ -1,11 +1,11 @@
-import { getBrowseData, searchName } from "@/lib/browse";
+import { getBrowseData, minListingsToIndex, searchName } from "@/lib/browse";
 import { getSitemapListings } from "@/lib/seo/sitemapQueries";
 import { listingGroupSlugs } from "@/lib/listingTypeGroups";
 import { browsePath, CITY_SLUGS } from "@/lib/seo/slugs";
 
 // Internal links between the category / city landing pages, so each one links to its live
-// neighbours ("מסעדנות בנתניה", "עסקים למכירה בחיפה"). Only pages that have listings are linked,
-// the same rule the sitemap uses. No UI.
+// neighbours ("מסעדנות בנתניה", "עסקים למכירה בחיפה"). Only pages with enough listings to be indexed
+// are linked, the same rule the sitemap uses. No UI.
 
 export type BrowseLink = { name: string; path: string; count: number };
 export type BrowseLinkGroup = { title: string; links: BrowseLink[] };
@@ -19,11 +19,12 @@ function tally(map: Map<string, BrowseLink>, name: string, path: string) {
   map.set(path, link);
 }
 
-/** Most listings first, at most `max`. */
-const top = (map: Map<string, BrowseLink>, max = 12) => [...map.values()].sort((a, b) => b.count - a.count).slice(0, max);
+/** Pages with at least `min` listings, most listings first, at most `max`. */
+const top = (map: Map<string, BrowseLink>, min: number, max = 12) =>
+  [...map.values()].filter((l) => l.count >= min).sort((a, b) => b.count - a.count).slice(0, max);
 
 /**
- * Every city page that has live listings, most listings first, for the "עסקים למכירה לפי עיר"
+ * Every city page with enough live listings to be indexed, most listings first, for the "עסקים למכירה לפי עיר"
  * section on /businesses and the home page. Same data and rule as the sitemap's city pages.
  */
 export async function getCityLinks(): Promise<BrowseLink[]> {
@@ -32,7 +33,7 @@ export async function getCityLinks(): Promise<BrowseLink[]> {
     const c = CITY_SLUGS[l.city.name];
     if (l.status === "PUBLISHED" && c) tally(cities, l.city.name, browsePath({ city: c }));
   }
-  return top(cities, Infinity);
+  return top(cities, minListingsToIndex({ city: true }), Infinity);
 }
 
 /** The link groups shown under a category / city page's results. */
@@ -60,8 +61,8 @@ export async function getRelatedBrowseLinks({ group, city }: Scope): Promise<Bro
 
   const what = group ? searchName(group) : "עסקים";
   return [
-    city && { title: `תחומים נוספים ב${city.name}`, links: top(inCity) },
-    { title: `${what} למכירה בערים נוספות`, links: top(cities) },
-    group && !city && { title: "תחומים נוספים", links: top(categories) },
+    city && { title: `תחומים נוספים ב${city.name}`, links: top(inCity, minListingsToIndex({ category: true, city: true })) },
+    { title: `${what} למכירה בערים נוספות`, links: top(cities, minListingsToIndex({ category: group, city: true })) },
+    group && !city && { title: "תחומים נוספים", links: top(categories, minListingsToIndex({ category: true })) },
   ].filter((g): g is BrowseLinkGroup => !!g && g.links.length > 0);
 }

@@ -53,6 +53,8 @@ export function webPageJsonLd(page: { url: string; name: string; datePublished?:
 
 type JsonLdListing = {
   title: string;
+  /** SALE, PARTNERSHIP, FRANCHISE or RENT; a RENT price is monthly */
+  type: string;
   status: string;
   category: { name: string; group: { name: string; slug: string } };
   price: ListingPrice;
@@ -92,13 +94,25 @@ export function listingProductJsonLd(listing: JsonLdListing, url: string, descri
     description,
     ...(images.length ? { image: [...new Set(images)] } : {}),
     category: listing.category.name,
-    offers: {
-      "@type": "Offer",
-      price: listing.price.toString(),
+    offers: listingOffer(listing, listing.price.toString(), url),
+  };
+}
+
+/** The listing's Offer: a sale price, or for a rental the monthly rent (a lease, priced per month). */
+function listingOffer(listing: JsonLdListing, price: string, url: string) {
+  const availability = listing.status === "SOLD" ? "https://schema.org/SoldOut" : "https://schema.org/InStock";
+  if (listing.type !== "RENT") return { "@type": "Offer", price, priceCurrency: "ILS", availability, url };
+  return {
+    "@type": "Offer",
+    businessFunction: "http://purl.org/goodrelations/v1#LeaseOut",
+    priceSpecification: {
+      "@type": "UnitPriceSpecification",
+      price,
       priceCurrency: "ILS",
-      availability: listing.status === "SOLD" ? "https://schema.org/SoldOut" : "https://schema.org/InStock",
-      url,
+      referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" },
     },
+    availability,
+    url,
   };
 }
 
@@ -114,6 +128,16 @@ export function siteJsonLd() {
       logo: absoluteUrl("/brand/logo.png"),
       ...(sameAs.length ? { sameAs } : {}),
       ...(CONTACT.email ? { email: CONTACT.email } : {}),
+      ...(CONTACT.phone ? { telephone: CONTACT.phone } : {}),
+      areaServed: { "@type": "Country", name: "Israel" },
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "customer support",
+        areaServed: "IL",
+        availableLanguage: ["Hebrew"],
+        ...(CONTACT.phone ? { telephone: CONTACT.phone } : {}),
+        ...(CONTACT.email ? { email: CONTACT.email } : {}),
+      },
     },
     {
       "@context": CONTEXT,

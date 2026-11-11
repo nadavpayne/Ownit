@@ -41,6 +41,15 @@ const SEARCH_NAMES: Record<string, string> = { restaurants: "מסעדות ובת
 /** The group's name as buyers search for it. */
 export const searchName = (group: { name: string; slug?: string }) => (group.slug && SEARCH_NAMES[group.slug]) || group.name;
 
+/**
+ * Live listings a category / city page needs before it's indexed, in the sitemap and linked.
+ * Below it the page is a thin, near-duplicate "doorway" (Google's spam policy names city pages).
+ * Category+city pages are the narrowest, so they need the most.
+ */
+export function minListingsToIndex({ category, city }: { category?: unknown; city?: unknown }): number {
+  return category && city ? 3 : 2;
+}
+
 /** H1 and <title>: "מסעדנות למכירה בתל אביב-יפו", "עסקים למכירה בחיפה", "זכיינות למכירה". */
 export function browseHeading({ group, city }: Scope): string {
   const what = group ? `${searchName(group)} למכירה` : "עסקים למכירה";

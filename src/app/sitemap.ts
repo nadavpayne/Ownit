@@ -4,6 +4,7 @@ import { CRAWL_BASE_URL } from "@/lib/seo/site";
 import { CITY_SLUGS, browsePath, getListingPath } from "@/lib/seo/slugs";
 import { getSitemapListings } from "@/lib/seo/sitemapQueries";
 import { listingGroupSlugs } from "@/lib/listingTypeGroups";
+import { minListingsToIndex } from "@/lib/browse";
 
 // Rebuilt at most hourly, so new listings appear without a deploy
 export const revalidate = 3600;
@@ -32,20 +33,26 @@ const url = (path: string) => `${CRAWL_BASE_URL}${path}`;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const listings = await getSitemapListings();
 
-  // Browse pages exist in the sitemap only while they have live listings (same rule as their pages).
+  // Browse pages exist in the sitemap only once they have enough live listings (same rule as their pages).
   // Each one's lastModified is its newest live listing's: listings come newest first, so the first wins.
-  const browse = new Map<string, Date>();
-  const touch = (path: string, at: Date) => browse.has(path) || browse.set(path, at);
+  const browse = new Map<string, { lastModified: Date; count: number; min: number }>();
+  const touch = (scope: { category?: string; city?: string }, at: Date) => {
+    const path = browsePath(scope);
+    const page = browse.get(path) ?? { lastModified: at, count: 0, min: minListingsToIndex(scope) };
+    page.count += 1;
+    browse.set(path, page);
+  };
   for (const l of listings) {
     if (l.status !== "PUBLISHED") continue;
     const city = CITY_SLUGS[l.city.name];
-    if (city) touch(browsePath({ city }), l.updatedAt);
+    if (city) touch({ city }, l.updatedAt);
     // A listing can show on more than one category page (a franchise café: restaurants and franchise)
     for (const category of listingGroupSlugs(l)) {
-      touch(browsePath({ category }), l.updatedAt);
-      if (city) touch(browsePath({ category, city }), l.updatedAt);
+      touch({ category }, l.updatedAt);
+      if (city) touch({ category, city }, l.updatedAt);
     }
   }
+  const browsePages = [...browse].filter(([, p]) => p.count >= p.min).sort(([a], [b]) => a.localeCompare(b));
   // The home page shows live and sold listings; /businesses the live ones
   const listingPagesModified: Record<string, Date | undefined> = {
     "/": listings[0]?.updatedAt,
@@ -60,7 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: p.changeFrequency,
       priority: p.priority,
     })),
-    ...[...browse].sort(([a], [b]) => a.localeCompare(b)).map(([path, lastModified]) => ({
+    ...browsePages.map(([path, { lastModified }]) => ({
       url: url(path),
       lastModified,
       changeFrequency: "daily" as const,
