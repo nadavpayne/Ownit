@@ -14,7 +14,7 @@ export const SITE_URL = IS_PRODUCTION
   ? PRODUCTION_URL
   : (process.env.NEXT_PUBLIC_SITE_URL || PRODUCTION_URL).replace(/\/$/, "");
 export const SITE_NAME = "Ownit";
-export const DEFAULT_TITLE = "Ownit – קנייה ומכירה של עסקים בישראל";
+export const DEFAULT_TITLE = "Ownit – קנייה ומכירה של עסקים בישראל ללא תיווך";
 export const DEFAULT_DESCRIPTION =
   "המרקטפלייס לקנייה ומכירה של עסקים בישראל – קונים עסק ישירות מהבעלים, בלי עמלת תיווך.";
 /** Shown on share cards (Facebook, WhatsApp) when a page has no description of its own. */
