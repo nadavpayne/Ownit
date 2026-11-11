@@ -8,7 +8,6 @@ import { BusinessSection } from "@/components/business/BusinessSection";
 import { CalculatorPromo } from "@/components/home/CalculatorPromo";
 import { FaqSection } from "@/components/home/FaqSection";
 import { DreamAlertStrip } from "@/components/home/DreamAlertStrip";
-import { TrafficStats } from "@/components/home/TrafficStats";
 import { Button } from "@/components/ui/Button";
 import {
   getCategoryGroups,
@@ -16,7 +15,6 @@ import {
   getFeaturedBusinesses,
   getRecentBusinesses,
   getRecentlySoldBusinesses,
-  countBusinesses,
 } from "@/lib/queries";
 import { FAQ_ITEMS } from "@/components/faq/faqItems";
 import { faqJsonLd, siteJsonLd, webPageJsonLd } from "@/lib/seo/jsonLd";
@@ -39,13 +37,12 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [categoryGroups, cities, featured, recent, sold, liveCount, lastUpdate] = await Promise.all([
+  const [categoryGroups, cities, featured, recent, sold, lastUpdate] = await Promise.all([
     getCategoryGroups(),
     getCities(),
     getFeaturedBusinesses(),
     getRecentBusinesses(20),
     getRecentlySoldBusinesses(),
-    countBusinesses({}),
     getLastListingUpdate(),
   ]);
 
@@ -74,8 +71,6 @@ export default async function HomePage() {
           </p>
         </div>
       </section>
-
-      <TrafficStats liveCount={liveCount} />
 
       <SellBusinessCta />
 

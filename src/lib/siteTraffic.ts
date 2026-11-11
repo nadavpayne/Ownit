@@ -1,8 +1,4 @@
-// Site traffic shown on the home page, copied by hand from Google Analytics (last 7 days, 3–9 Nov 2026:
-// 744 active users, 11,230 views; "visitors" is GA's active users, not registered accounts). Rounded down so the claim stays true.
-// shortcut: a manual snapshot, update it from Analytics every week or two; pull from the GA4 Data API if it goes stale.
-export const WEEKLY_TRAFFIC = {
-  views: 11_000,
-  visitors: 700,
-};
-
+// Monthly visitors shown in the home page's seller card. Set by the owner on 11 Nov 2026
+// (Google Analytics, 3–9 Nov 2026: 11,230 views and 744 active users in the week).
+// shortcut: a manual number, update it from Analytics every month or so; pull from the GA4 Data API if it goes stale.
+export const MONTHLY_VISITORS = 40_000;
