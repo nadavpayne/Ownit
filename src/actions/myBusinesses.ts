@@ -9,7 +9,7 @@ import { adminListingEditedEmail, type ListingChange } from "@/lib/adminEmails";
 import { deleteImages, saveImages } from "@/lib/storage";
 import { deleteVerificationDocuments } from "@/lib/privateStorage";
 import { isOwnBlobImageUrl } from "@/lib/blobConfig";
-import { notifyIndexNow } from "@/lib/indexNow";
+import { INDEXNOW_LISTING_SELECT, notifyIndexNow, type IndexNowListing } from "@/lib/indexNow";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, TREND_LABELS, VISIBILITY_OPTIONS } from "@/lib/financials";
 import { adminListingSchema, parseListingEdit, PARTNER_TYPE_LABELS, type AdminListingInput } from "@/lib/validations/business";
@@ -47,8 +47,9 @@ async function findOwnListing(businessId: string) {
   return { ...business, isAdmin };
 }
 
-function refreshListingPages(businessId: string) {
-  notifyIndexNow(businessId);
+/** Rebuilds the pages that show the listing and tells IndexNow. `deleted`: the listing's URL data, loaded before deleting it. */
+function refreshListingPages(businessId: string, deleted?: IndexNowListing) {
+  notifyIndexNow(businessId, deleted);
   revalidatePath("/businesses/[id]", "page");
   revalidatePath("/my-businesses");
   // Search results and the prerendered home page (recent / featured / sold lists) may show it
@@ -320,6 +321,7 @@ export async function deleteBusiness(businessId: string): Promise<MyBusinessResu
   const files = await prisma.business.findUniqueOrThrow({
     where: { id: businessId },
     select: {
+      ...INDEXNOW_LISTING_SELECT,
       mainImageUrl: true,
       images: { select: { url: true } },
       verificationDocuments: { select: { fileUrl: true } },
@@ -333,6 +335,6 @@ export async function deleteBusiness(businessId: string): Promise<MyBusinessResu
     deleteImages([files.mainImageUrl, ...files.images.map((i) => i.url)].filter((u): u is string => !!u)),
     deleteVerificationDocuments(files.verificationDocuments.map((d) => d.fileUrl)),
   ]);
-  refreshListingPages(businessId);
+  refreshListingPages(businessId, files);
   return { success: true };
 }

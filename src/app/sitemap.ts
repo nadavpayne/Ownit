@@ -1,10 +1,9 @@
 import type { MetadataRoute } from "next";
 import { PUBLISHED_GUIDES } from "@/content/guides";
 import { CRAWL_BASE_URL } from "@/lib/seo/site";
-import { CITY_SLUGS, browsePath, getListingPath } from "@/lib/seo/slugs";
+import { getListingPath } from "@/lib/seo/slugs";
 import { getSitemapListings } from "@/lib/seo/sitemapQueries";
-import { listingGroupSlugs } from "@/lib/listingTypeGroups";
-import { minListingsToIndex } from "@/lib/browse";
+import { listingBrowsePages } from "@/lib/seo/browsePages";
 
 // Rebuilt at most hourly, so new listings appear without a deploy
 export const revalidate = 3600;
@@ -36,20 +35,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Browse pages exist in the sitemap only once they have enough live listings (same rule as their pages).
   // Each one's lastModified is its newest live listing's: listings come newest first, so the first wins.
   const browse = new Map<string, { lastModified: Date; count: number; min: number }>();
-  const touch = (scope: { category?: string; city?: string }, at: Date) => {
-    const path = browsePath(scope);
-    const page = browse.get(path) ?? { lastModified: at, count: 0, min: minListingsToIndex(scope) };
-    page.count += 1;
-    browse.set(path, page);
-  };
   for (const l of listings) {
     if (l.status !== "PUBLISHED") continue;
-    const city = CITY_SLUGS[l.city.name];
-    if (city) touch({ city }, l.updatedAt);
-    // A listing can show on more than one category page (a franchise café: restaurants and franchise)
-    for (const category of listingGroupSlugs(l)) {
-      touch({ category }, l.updatedAt);
-      if (city) touch({ category, city }, l.updatedAt);
+    for (const { path, min } of listingBrowsePages(l)) {
+      const page = browse.get(path) ?? { lastModified: l.updatedAt, count: 0, min };
+      page.count += 1;
+      browse.set(path, page);
     }
   }
   const browsePages = [...browse].filter(([, p]) => p.count >= p.min).sort(([a], [b]) => a.localeCompare(b));
