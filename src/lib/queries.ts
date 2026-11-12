@@ -383,12 +383,16 @@ async function countTopCategoryGroups(limit = 6) {
 /** Live listing numbers for the about page and llms.txt: listings, and how many cities and category groups they span. */
 export const getSiteStats = unstable_cache(
   async () => {
-    const rows = await prisma.business.findMany({
-      where: { status: "PUBLISHED" },
-      select: { cityId: true, category: { select: { groupId: true } } },
-    });
+    const [rows, sold] = await Promise.all([
+      prisma.business.findMany({
+        where: { status: "PUBLISHED" },
+        select: { cityId: true, category: { select: { groupId: true } } },
+      }),
+      prisma.business.count({ where: { status: "SOLD" } }),
+    ]);
     return {
       listings: rows.length,
+      sold,
       cities: new Set(rows.map((r) => r.cityId)).size,
       categories: new Set(rows.map((r) => r.category.groupId)).size,
     };

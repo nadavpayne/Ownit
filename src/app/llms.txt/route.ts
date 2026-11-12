@@ -1,6 +1,7 @@
 import { PUBLISHED_GUIDES } from "@/content/guides";
 import { getSiteStats, getTopCategoryGroups } from "@/lib/queries";
-import { CRAWL_BASE_URL } from "@/lib/seo/site";
+import { CRAWL_BASE_URL, ORG_FACTS } from "@/lib/seo/site";
+import { MONTHLY_VISITORS } from "@/lib/siteTraffic";
 import { browsePath } from "@/lib/seo/slugs";
 
 // Rebuilt at most hourly, like the sitemap
@@ -23,7 +24,10 @@ export async function GET() {
     "המרקטפלייס לקנייה ומכירה של עסקים בישראל – קונים עסק ישירות מהבעלים, בלי עמלת תיווך.",
     "",
     "## Facts",
+    `- Founded by ${ORG_FACTS.founder.nameEn} (${ORG_FACTS.founder.name}); run from ${ORG_FACTS.city.nameEn}, Israel. Not related to other companies named Ownit.`,
     `- ${stats.listings} businesses currently for sale, in ${stats.cities} cities and ${stats.categories} categories.`,
+    ...(stats.sold > 0 ? [`- ${stats.sold} businesses listed on Ownit have sold so far.`] : []),
+    `- Over ${MONTHLY_VISITORS.toLocaleString("en-US")} visitors a month.`,
     "- Sellers publish their business themselves; buyer inquiries go to the Ownit team, which reviews them and passes relevant ones to the seller.",
     '- Listings whose owners submitted financial documents and passed a check carry a "מחזור מאומת" (verified revenue) badge.',
     "- Searching and inquiring are free for buyers. Saved searches send an email when a matching business is listed.",

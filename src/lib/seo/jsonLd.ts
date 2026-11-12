@@ -1,4 +1,4 @@
-import { absoluteUrl, CONTACT, DEFAULT_DESCRIPTION, SITE_NAME, SITE_URL, WIKIDATA_URL } from "@/lib/seo/site";
+import { absoluteUrl, CONTACT, DEFAULT_DESCRIPTION, ORG_FACTS, SITE_NAME, SITE_URL, WIKIDATA_URL } from "@/lib/seo/site";
 import type { ListingPrice } from "@/lib/format";
 
 // schema.org objects for <script type="application/ld+json">. Plain data, no UI.
@@ -130,6 +130,8 @@ export function siteJsonLd() {
       ...(CONTACT.email ? { email: CONTACT.email } : {}),
       ...(CONTACT.phone ? { telephone: CONTACT.phone } : {}),
       areaServed: { "@type": "Country", name: "Israel" },
+      founder: { "@type": "Person", name: ORG_FACTS.founder.nameEn, alternateName: ORG_FACTS.founder.name },
+      address: { "@type": "PostalAddress", addressLocality: ORG_FACTS.city.nameEn, addressCountry: "IL" },
       contactPoint: {
         "@type": "ContactPoint",
         contactType: "customer support",

@@ -3,7 +3,8 @@ import Link from "next/link";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSiteStats } from "@/lib/queries";
 import { breadcrumbJsonLd } from "@/lib/seo/jsonLd";
-import { CONTACT } from "@/lib/seo/site";
+import { CONTACT, ORG_FACTS } from "@/lib/seo/site";
+import { MONTHLY_VISITORS } from "@/lib/siteTraffic";
 import { socialMetadata } from "@/lib/seo/social";
 
 const TITLE = "אודות Ownit";
@@ -39,11 +40,17 @@ export default async function AboutPage() {
       <JsonLd data={breadcrumbJsonLd([{ name: "דף הבית", path: "/" }, { name: TITLE, path: "/about" }])} />
       <h1 className="text-2xl font-extrabold text-slate-900 md:text-3xl">{TITLE}</h1>
       <p className="mt-4 text-lg">{DESCRIPTION}</p>
+      <p className="mt-3">
+        Ownit נוסדה על ידי <strong className="text-slate-900">{ORG_FACTS.founder.name}</strong>, ומופעלת מ{ORG_FACTS.city.name}. היא
+        פועלת בכל הארץ, ומאחוריה צוות קטן שבודק כל מודעה לפני שהיא עולה ומעביר את הפניות של הקונים למוכרים.
+      </p>
 
       {stats.listings > 0 && (
         <p className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-5">
           כרגע מוצעים ב-Ownit <strong className="text-slate-900">{stats.listings} עסקים למכירה</strong>, ב-
-          {stats.cities} ערים וב-{stats.categories} תחומים – ממסעדות וקיוסקים ועד מפעלים, זכיינות ועסקים דיגיטליים.{" "}
+          {stats.cities} ערים וב-{stats.categories} תחומים – ממסעדות וקיוסקים ועד מפעלים, זכיינות ועסקים דיגיטליים.
+          {stats.sold > 0 && <> עד היום נמכרו <strong className="text-slate-900">{stats.sold} עסקים</strong> שפורסמו ב-Ownit.</>} האתר
+          מקבל מעל {MONTHLY_VISITORS.toLocaleString("en-US")} מבקרים בחודש.{" "}
           <Link href="/businesses" className={LINK}>לכל העסקים למכירה</Link>
         </p>
       )}
