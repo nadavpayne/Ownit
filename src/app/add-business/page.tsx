@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { socialMetadata } from "@/lib/seo/social";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -68,6 +69,10 @@ export default async function AddBusinessPage() {
         isSignedIn={!!session?.user}
         directUpload={isDirectUploadEnabled()}
       />
+      <p className="mx-auto max-w-3xl px-4 pt-6 text-center text-sm text-slate-600">
+        לפני שמפרסמים, כדאי לקרוא את{" "}
+        <Link href="/guides/selling-a-business-in-israel" className="font-semibold text-brand-700 underline-offset-2 hover:underline">המדריך המלא למכירת עסק</Link>
+      </p>
       <SellExplainer />
     </div>
   );

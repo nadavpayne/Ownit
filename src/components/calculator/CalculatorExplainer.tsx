@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CALCULATOR_FAQ } from "@/content/calculator/faq";
-import { GUIDES } from "@/content/guides";
+import { GOODWILL_GUIDE_PATH, GUIDES } from "@/content/guides";
 import { FaqList } from "@/components/faq/FaqList";
 import { estimateBusinessValue } from "@/lib/valuation";
 import { formatPrice } from "@/lib/format";
@@ -8,13 +8,18 @@ import { formatPrice } from "@/lib/format";
 // The worked example runs through the calculator's own formula, so its numbers always match it.
 const EXAMPLE = { groupSlug: "restaurants", city: "נתניה", annualRevenue: 1_200_000, monthlyProfit: 25_000, age: "FROM_5_TO_10", trend: "STABLE" } as const;
 
-// Guides that answer the next question a calculator visitor has; only the ones visible here are linked.
-const RELATED_GUIDES = ["how-much-is-my-business-worth", "how-to-calculate-business-goodwill", "sell-business-without-broker"];
+// Guides that answer the next question a calculator visitor has, with the anchor text the SEO package
+// set for each; only the ones published here are linked.
+const RELATED_GUIDES = [
+  { path: "/guides/small-business-valuation", label: "איך מחושב השווי" },
+  { path: GOODWILL_GUIDE_PATH, label: "מה זה מוניטין" },
+  { path: "/guides/selling-a-business-in-israel", label: "המדריך המלא למכירת עסק" },
+];
 
 /** "How the value is calculated", a worked example, the FAQ and related guides, under the calculator. */
 export function CalculatorExplainer() {
   const example = estimateBusinessValue(EXAMPLE);
-  const guides = GUIDES.filter((g) => RELATED_GUIDES.includes(g.slug));
+  const guides = RELATED_GUIDES.filter((g) => GUIDES.some((guide) => `/guides/${guide.slug}` === g.path));
 
   return (
     <section aria-labelledby="how-it-works" className="mx-auto max-w-3xl px-4 py-12 text-slate-700">
@@ -61,9 +66,9 @@ export function CalculatorExplainer() {
           <h2 className="mt-12 text-2xl font-extrabold text-slate-900">להמשך קריאה</h2>
           <ul className="mt-4 space-y-2">
             {guides.map((g) => (
-              <li key={g.slug}>
-                <Link href={`/guides/${g.slug}`} className="font-semibold text-brand-700 underline-offset-2 hover:underline">
-                  {g.title}
+              <li key={g.path}>
+                <Link href={g.path} className="font-semibold text-brand-700 underline-offset-2 hover:underline">
+                  {g.label}
                 </Link>
               </li>
             ))}

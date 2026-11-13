@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { BrowseView } from "@/components/business/search/BrowseView";
 import { CityLinks } from "@/components/seo/CityLinks";
@@ -56,7 +57,16 @@ export default async function BusinessesPage({
   return (
     <>
       {/* The count line is an H2, so the page's headings run H1 → H2 → H3 (the listing cards) */}
-      <BrowseView state={state} resultsHeading={(count) => browseResultsHeading({}, count)} />
+      <BrowseView
+        state={state}
+        resultsHeading={(count) => browseResultsHeading({}, count)}
+        intro={() => (
+          <p>
+            לפני שקונים:{" "}
+            <Link href="/guides/buying-an-existing-business" className="font-semibold text-brand-700 underline-offset-2 hover:underline">12 בדיקות לפני שקונים</Link>
+          </p>
+        )}
+      />
       <RestaurantTypes />
       <CityLinks />
     </>

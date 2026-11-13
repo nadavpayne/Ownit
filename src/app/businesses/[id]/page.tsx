@@ -425,6 +425,12 @@ export default async function BusinessDetailPage({
                   : "טופס הפנייה יופיע אחרי שהעסק יאושר ויפורסם."}
               </p>
             )}
+            {business.status === "PUBLISHED" && (
+              <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                <Link href="/guides/buying-an-existing-business" className="font-semibold text-brand-700 underline-offset-2 hover:underline">מה לבדוק לפני שקונים</Link>
+                <Link href="/guides/business-sale-agreement" className="font-semibold text-brand-700 underline-offset-2 hover:underline">מה צריך להיות בחוזה</Link>
+              </p>
+            )}
           </div>
         </aside>
       </div>

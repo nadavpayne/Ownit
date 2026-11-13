@@ -854,6 +854,10 @@ export function AddBusinessWizard({
               aria-describedby="description-help"
             />
             <p id="description-help" className="mt-1 text-xs text-slate-500">{ADDRESS_PRIVACY_HINT}</p>
+            {/* New tab, so the wizard stays as it is */}
+            <Link href="/guides/advertise-business-for-sale" target="_blank" className="mt-2 inline-block text-sm font-semibold text-brand-700 underline-offset-2 hover:underline">
+              איך לכתוב מודעה שעובדת
+            </Link>
           </StepShell>
         )}
 

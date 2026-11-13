@@ -20,6 +20,7 @@ import { FAQ_ITEMS } from "@/components/faq/faqItems";
 import { faqJsonLd, siteJsonLd, webPageJsonLd } from "@/lib/seo/jsonLd";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CityLinks } from "@/components/seo/CityLinks";
+import { HomeGuides } from "@/components/guides/HomeGuides";
 import { getLastListingUpdate } from "@/lib/seo/sitemapQueries";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL } from "@/lib/seo/site";
 import { socialMetadata } from "@/lib/seo/social";
@@ -141,6 +142,8 @@ export default async function HomePage() {
       </section>
 
       <FaqSection />
+
+      <HomeGuides />
     </>
   );
 }
