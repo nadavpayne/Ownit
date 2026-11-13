@@ -2,7 +2,7 @@ import type { MarkdownGuide } from "@/content/guides/markdownGuides";
 
 // Typography for the rendered markdown: headings, lists, tables, links and the checklist.
 // Kept here as child selectors so the markdown HTML needs no classes of its own.
-const BODY = [
+export const GUIDE_BODY_CLASS = [
   "leading-relaxed text-slate-700",
   "[&_h2]:mt-10 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-slate-900",
   "[&_h3]:mt-6 [&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-slate-900",
@@ -28,7 +28,7 @@ export function GuideArticle({ guide }: { guide: MarkdownGuide }) {
         </p>
       )}
       <h1 className="text-2xl font-extrabold text-slate-900 md:text-3xl">{guide.title}</h1>
-      <div className={BODY} dangerouslySetInnerHTML={{ __html: guide.html }} />
+      <div className={GUIDE_BODY_CLASS} dangerouslySetInnerHTML={{ __html: guide.html }} />
     </article>
   );
 }

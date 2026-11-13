@@ -8,6 +8,8 @@ import { socialMetadata } from "@/lib/seo/social";
 import { browsePath } from "@/lib/seo/slugs";
 import { getRelatedBrowseLinks } from "@/lib/seo/browseLinks";
 import { RelatedBrowseLinks } from "@/components/business/search/RelatedBrowseLinks";
+import { BrowseSeoText } from "@/components/business/search/BrowseSeoText";
+import { browseSeo } from "@/lib/seo/browseSeo";
 import { RestaurantTypes } from "@/components/business/search/RestaurantTypes";
 import { RESTAURANTS_LEAD, RESTAURANTS_SLUG, restaurantsDescription } from "@/lib/seo/restaurantsPage";
 
@@ -32,7 +34,8 @@ async function load(slugs: Slugs) {
 export async function browseLandingMetadata(slugs: Slugs): Promise<Metadata> {
   const { scope, count, path } = await load(slugs);
   const title = browseTitle(scope);
-  const description = isRestaurants(scope) ? restaurantsDescription(count) : browseDescription(scope, count);
+  const seo = browseSeo({ group: scope.group, city: scope.city });
+  const description = seo?.description ?? (isRestaurants(scope) ? restaurantsDescription(count) : browseDescription(scope, count));
   return {
     title,
     description,
@@ -67,6 +70,7 @@ export async function BrowseLanding({ slugs }: { slugs: Slugs }) {
         resultsHeading={(count) => browseResultsHeading(scope, count)}
         crumbs={crumbs}
       />
+      <BrowseSeoText seo={browseSeo({ group: scope.group, city: scope.city })} />
       {isRestaurants(scope) && <RestaurantTypes />}
       <RelatedBrowseLinks groups={related} />
     </>

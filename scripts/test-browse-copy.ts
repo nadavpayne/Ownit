@@ -16,7 +16,8 @@ const restaurants = { group: { name: "מסעדנות", slug: "restaurants" } };
 const kiosks = { group: { name: "קיוסק ומינימרקט", slug: "kiosk-minimarket" } };
 
 // <title>: only the city page gets the promise
-assert.equal(browseTitle(netanya), "עסקים למכירה בנתניה – ישירות מהבעלים, בלי תיווך");
+assert.equal(browseTitle(netanya), "עסקים למכירה בנתניה – בלי תיווך");
+assert.equal(browseTitle(restaurants), "מסעדות ובתי קפה למכירה – ישירות מהבעלים");
 assert.equal(browseTitle({ ...restaurants, ...netanya }), "מסעדות ובתי קפה למכירה בנתניה");
 
 // H2 over the results

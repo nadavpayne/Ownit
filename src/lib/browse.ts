@@ -56,10 +56,15 @@ export function browseHeading({ group, city }: Scope): string {
   return city ? `${what} ב${city.name}` : what;
 }
 
-/** <title>: a city page adds the direct-from-the-owner promise to its H1; other pages use the H1 as is. */
+/**
+ * <title> before " | Ownit" (SEO package of 12.11.2026): a city page "עסקים למכירה בנתניה – בלי תיווך",
+ * a category page "מסעדות ובתי קפה למכירה – ישירות מהבעלים", a category+city page its H1.
+ */
 export function browseTitle(scope: Scope): string {
   const heading = browseHeading(scope);
-  return scope.city && !scope.group ? `${heading} – ישירות מהבעלים, בלי תיווך` : heading;
+  if (scope.city && !scope.group) return `${heading} – בלי תיווך`;
+  if (scope.group && !scope.city) return `${heading} – ישירות מהבעלים`;
+  return heading;
 }
 
 /**
