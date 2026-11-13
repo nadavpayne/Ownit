@@ -54,13 +54,28 @@ export function toPlainText(text: string): string {
     .trim();
 }
 
-/** "{title} ב{city}" (no city when the title already names it), with "נמכר: " in front once sold. */
+// The layout adds " | Ownit" (8 characters); Google shows about 60 in all
+const TITLE_MAX = 60 - " | Ownit".length;
+
+/** `text` cut at the last space that keeps it within `max` characters (whole when it fits). */
+export function cutAtWord(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max + 1);
+  const space = cut.lastIndexOf(" ");
+  return (space > 0 ? cut.slice(0, space) : text.slice(0, max)).replace(/[\s,–-]+$/, "");
+}
+
+/**
+ * "{title} ב{city}" (no city when the title already names it), with "נמכר: " in front once sold,
+ * within 52 characters: a long title is cut at a word, and the city stays at the end.
+ */
 export function listingMetaTitle(b: ListingSummary): string {
   const title = b.title.trim();
   // "תל אביב-יפו" also counts as named when the title says just "תל אביב"
   const named = title.includes(b.city.name) || title.includes(b.city.name.split("-")[0]);
-  const withCity = named ? title : `${title} ב${b.city.name}`;
-  return `${b.status === "SOLD" ? "נמכר: " : ""}${withCity}`;
+  const prefix = b.status === "SOLD" ? "נמכר: " : "";
+  const suffix = named ? "" : ` ב${b.city.name}`;
+  return `${prefix}${cutAtWord(title, TITLE_MAX - prefix.length - suffix.length)}${suffix}`;
 }
 
 /**

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BrowseView } from "@/components/business/search/BrowseView";
 import { CityLinks } from "@/components/seo/CityLinks";
 import { RestaurantTypes } from "@/components/business/search/RestaurantTypes";
-import { browseHeading, getBrowseData } from "@/lib/browse";
+import { browseHeading, browseResultsHeading, getBrowseData } from "@/lib/browse";
 import { parseSearchParams, searchPath } from "@/lib/businessSearch";
 import { permanentRedirect } from "next/navigation";
 import { socialMetadata } from "@/lib/seo/social";
@@ -55,7 +55,8 @@ export default async function BusinessesPage({
   }
   return (
     <>
-      <BrowseView state={state} />
+      {/* The count line is an H2, so the page's headings run H1 → H2 → H3 (the listing cards) */}
+      <BrowseView state={state} resultsHeading={(count) => browseResultsHeading({}, count)} />
       <RestaurantTypes />
       <CityLinks />
     </>

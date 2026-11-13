@@ -26,3 +26,12 @@ assert.deepEqual(MARKDOWN_GUIDES.filter((g) => !g.reviewed).map((g) => g.slug).s
 assert.deepEqual(MARKDOWN_GUIDES.filter((g) => g.faqs.length).map((g) => [g.slug, g.faqs.length]).sort(), [["buying-an-existing-business", 3], ["selling-a-business-in-israel", 4], ["small-business-valuation", 4]]);
 for (const g of MARKDOWN_GUIDES) assert.doesNotMatch(g.html, /\[CTA:|\[ \]|<h1/, g.slug);
 console.log("guides: ok");
+
+// Listing titles: cut at a word so "<title> | Ownit" stays within 60 characters
+import("@/lib/listingMeta").then(({ cutAtWord, listingMetaTitle }) => {
+  assert.equal(cutAtWord("קצר", 52), "קצר");
+  assert.equal(cutAtWord("אחת שתיים שלוש", 8), "אחת");
+  const long = listingMetaTitle({ title: "מותג בשמי הפרומונים Lust – חנות אונליין פעילה ורווחית עם לקוחות קבועים", city: { name: "קריית אונו" }, status: "PUBLISHED" } as never);
+  assert.ok(long.length <= 52 && !long.endsWith(" "), long);
+  console.log("listing titles: ok");
+});
