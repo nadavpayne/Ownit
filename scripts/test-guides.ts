@@ -20,9 +20,10 @@ assert.match(html, /<div class="table-scroll"><table>/);
 
 assert.deepEqual(extractFaqs("## שאלות נפוצות\n\n### שאלה?\nתשובה עם [קישור](/x).\n\n## אחר\n### לא"), [{ question: "שאלה?", answer: "תשובה עם קישור." }]);
 
-// The real files: 11 guides, the 3 with review_required held back, FAQs where faq_schema is true
+// The real files: 11 guides, FAQs where faq_schema is true
 assert.equal(MARKDOWN_GUIDES.length, 11);
-assert.deepEqual(MARKDOWN_GUIDES.filter((g) => !g.reviewed).map((g) => g.slug).sort(), ["business-goodwill", "business-price-index", "business-sale-agreement"]);
+// All 11 approved by the owner on 13.11.2026
+assert.deepEqual(MARKDOWN_GUIDES.filter((g) => !g.reviewed).map((g) => g.slug), []);
 assert.deepEqual(MARKDOWN_GUIDES.filter((g) => g.faqs.length).map((g) => [g.slug, g.faqs.length]).sort(), [["buying-an-existing-business", 3], ["selling-a-business-in-israel", 4], ["small-business-valuation", 4]]);
 for (const g of MARKDOWN_GUIDES) assert.doesNotMatch(g.html, /\[CTA:|\[ \]|<h1/, g.slug);
 console.log("guides: ok");

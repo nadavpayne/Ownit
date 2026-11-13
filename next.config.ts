@@ -65,6 +65,7 @@ const nextConfig: NextConfig = {
       { source: "/guides/sell-business-without-broker", destination: "/guides/selling-a-business-in-israel", permanent: true },
       { source: "/guides/how-much-is-my-business-worth", destination: "/guides/small-business-valuation", permanent: true },
       { source: "/guides/5-things-to-check-before-buying-a-business", destination: "/guides/buying-an-existing-business", permanent: true },
+      { source: "/guides/how-to-calculate-business-goodwill", destination: "/guides/business-goodwill", permanent: true },
     ];
   },
   async headers() {

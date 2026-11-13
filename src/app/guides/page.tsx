@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GUIDES, isMarkdownGuide, type Guide } from "@/content/guides";
+import { GUIDES, type Guide } from "@/content/guides";
 import { socialMetadata } from "@/lib/seo/social";
 
 const TITLE = "מדריכים לקנייה ומכירה של עסקים | Ownit";
@@ -15,11 +15,10 @@ export const metadata: Metadata = {
   ...socialMetadata({ title: TITLE, description: DESCRIPTION, url: "/guides" }),
 };
 
-/** Which list a guide goes on: "both" guides (sellers_and_buyers) appear on each. The older goodwill guide is for sellers. */
+/** Which list a guide goes on: "both" guides (sellers_and_buyers) appear on each. */
 function sides(guide: Guide): ("sellers" | "buyers")[] {
-  const audience = isMarkdownGuide(guide) ? guide.audience : "sellers";
-  if (audience === "sellers_and_buyers") return ["sellers", "buyers"];
-  return audience === "sellers" ? ["sellers"] : ["buyers"];
+  if (guide.audience === "sellers_and_buyers") return ["sellers", "buyers"];
+  return guide.audience === "sellers" ? ["sellers"] : ["buyers"];
 }
 
 /** One section of the list: the guide's H1 and its meta description as a teaser. */
