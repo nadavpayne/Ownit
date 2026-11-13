@@ -1,23 +1,45 @@
-// Landing pages for one kind of business ("פיצריות למכירה"), at /businesses/type/{Category.slug}.
-// The fixed "type" segment can't collide with /businesses/category/{group}/{city} or with a listing URL
-// (those always end in a number). Text only, no UI: the page is components/business/search/TypeLanding.
+// Landing pages for one kind of business ("פיצריות למכירה"), at /businesses/type/{slug}. A page covers
+// one or more categories (מאפיות: מאפייה and בורקס). The fixed "type" segment can't collide with
+// /businesses/category/{group}/{city} or with a listing URL (those always end in a number).
+// Text only, no UI: the page is components/business/search/TypeLanding.
 
-export type FaqItem = { question: string; answer: string; link?: { label: string; href: string } };
+/** Text that may hold one link: `link.label` appears in `text` and becomes the link. */
+export type Rich = { text: string; link?: { label: string; href: string } };
+
+export type FaqItem = { question: string; answer: string; link?: Rich["link"] };
+
+/** A guide section under the listings: H2 (or H3 when `level` is 3) and its paragraphs. */
+export type GuideSection = { heading: string; level?: 2 | 3; paragraphs: Rich[] };
 
 export type TypePage = {
+  /** Category.slug values the page lists */
+  categories: string[];
+  /** The page's short name in links: "פיצריות למכירה" */
+  linkName: string;
   title: string;
   description: string;
   heading: string;
   intro: string;
-  /** "8 פיצריות למכירה" / "פיצרייה אחת למכירה" above the results */
+  /** The H2 above the results */
   resultsHeading: (count: number) => string;
+  /** A line right under the results */
+  afterResults?: Rich;
+  guide?: GuideSection[];
   faq: FaqItem[];
+  /** The FAQ's H2, "שאלות נפוצות" unless given */
+  faqHeading?: string;
+  author?: string;
+  disclaimer?: string;
 };
+
+/** Live listings a type page needs before it's indexed, in the sitemap or linked (same as a category page). */
+export const TYPE_PAGE_MIN_LISTINGS = 2;
 
 // The site's own label for the publish flow (the navbar's)
 const PUBLISH = { label: "פרסום עסק למכירה", href: "/add-business" };
+const RESTAURANTS = "/businesses/category/restaurants";
 
-/** The three FAQ answers, worded for one kind of business. */
+/** The three FAQ answers of the pizzerias and cafés pages, worded for one kind of business. */
 function faq(k: { one: string; sellIt: string; belongs: string }): FaqItem[] {
   return [
     {
@@ -36,9 +58,133 @@ function faq(k: { one: string; sellIt: string; belongs: string }): FaqItem[] {
   ];
 }
 
-/** Category.slug → its page. Only categories listed here get a /businesses/type page. */
+// Bakeries: the "מאפיה / מאפייה למכירה" brief of 12.11.2026. Claims the brief marked SOURCE NEEDED
+// (licensing rules) are left out until checked against an official source.
+const BAKERY_ANSWERS = {
+  how: "ב-Ownit המודעות מתפרסמות על ידי בעלי המאפיות עצמם: שולחים פנייה דרך המודעה, צוות Ownit מעביר אותה למוכר, ומשם ממשיכים ישירות מולו, בלי מתווך ובלי עמלת תיווך.",
+  check: "את מצב הציוד והתנורים, את חוזה השכירות, את הרישוי והתברואה, את צוות העובדים ואת המחזור והרווח בפועל לפי מסמכים.",
+  price: "אין מחיר אחד: המחיר תלוי במחזור, ברווח, בציוד, במיקום ובחוזה, ובכל מודעה ב-Ownit מופיע המחיר המבוקש של המוכר.",
+  handover:
+    "\"מסירה\" היא מילה שמוכרים משתמשים בה כשהם מעבירים את העסק הקיים לבעלים חדשים, ובפועל מה שכלול בעסקה משתנה ממודעה למודעה, אז תמיד שואלים מה בדיוק עובר.",
+  fee: "לא, ב-Ownit אין עמלת תיווך – הקונה והמוכר מדברים ישירות.",
+};
+
+const bakery: TypePage = {
+  categories: ["bakery", "bourekas"],
+  linkName: "מאפיות למכירה",
+  title: "מאפיות למכירה – ישירות מהבעלים, בלי תיווך",
+  description:
+    "מאפייה למכירה? מאפיות ובתי מאפה ישירות מהבעלים, בלי עמלת תיווך. ראו מחיר מבוקש, עיר ופרטים, ופנו למוכר דרך Ownit.",
+  heading: "מאפיות למכירה – ישירות מהבעלים",
+  intro:
+    "מחפשים מאפייה למכירה? כאן מרוכזות מאפיות ובתי מאפה שבעלי העסק עצמם מפרסמים ב-Ownit. אתם רואים את המחיר המבוקש, העיר והפרטים, ופונים למוכר בלי מתווך באמצע ובלי עמלת תיווך.",
+  resultsHeading: () => "מאפיות ובתי מאפה שמוצעים עכשיו למכירה",
+  afterResults: {
+    text: "לא מצאתם מה שחיפשתם? אפשר לראות גם את כל עסקי המזון והמסעדות למכירה.",
+    link: { label: "עסקי המזון והמסעדות למכירה", href: RESTAURANTS },
+  },
+  guide: [
+    {
+      heading: "איך קונים מאפייה ישירות מהבעלים?",
+      paragraphs: [
+        { text: BAKERY_ANSWERS.how },
+        {
+          text: "התהליך בדרך כלל נראה כך. קודם קוראים את המודעה ומסמנים מה חשוב לכם: אזור, גודל, שעות פעילות ותקציב. אחר כך שולחים פנייה ומבקשים פגישה. בפגישה הראשונה כדאי לראות את המאפייה בשעות עבודה, לא רק כשהיא סגורה. אם זה נראה מתאים, מבקשים מסמכים, בודקים אותם עם רואה חשבון ועורך דין, ורק אז מדברים על מחיר ותנאים.",
+        },
+      ],
+    },
+    { heading: "מה לבדוק לפני שקונים מאפייה?", paragraphs: [{ text: BAKERY_ANSWERS.check }] },
+    {
+      heading: "ציוד ותנורים",
+      level: 3,
+      paragraphs: [
+        {
+          text: "במאפייה הציוד הוא חלק גדול מהעסק. בקשו רשימה של מה שעובר בעסקה: תנורים, מערבלים, מקררים, משטחי עבודה ודלפקים. שאלו מתי הציוד נקנה, מתי עבר טיפול אחרון, ומה שייך לבעלים ומה מושכר או בליסינג. כדאי להביא איש מקצוע שיבדוק את התנורים לפני שסוגרים.",
+        },
+      ],
+    },
+    {
+      heading: "מקום, שכירות וחוזה",
+      level: 3,
+      paragraphs: [
+        {
+          text: "ברוב המקרים המאפייה יושבת בנכס שכור. בקשו לראות את חוזה השכירות: כמה זמן נשאר, אם יש אופציה להארכה, ואם בעל הנכס צריך לאשר העברה לבעלים חדשים. שאלו גם על דמי מפתח, אם יש.",
+        },
+      ],
+    },
+    {
+      heading: "רישוי ותברואה",
+      level: 3,
+      paragraphs: [
+        {
+          text: "מאפייה היא עסק מזון. בקשו לראות את רישיון העסק ואת האישורים שיש לעסק, ובררו מראש, עם עורך דין או מול הרשות המקומית, מה צריך כדי להמשיך להפעיל אותו על שמכם. שאלו גם אם היו דוחות ביקורת או דרישות תיקון.",
+        },
+      ],
+    },
+    {
+      heading: "עובדים ושעות עבודה",
+      level: 3,
+      paragraphs: [
+        {
+          text: "מאפייה עובדת הרבה פעמים בשעות מוקדמות מאוד. שאלו מי האופה, אם הוא נשאר אחרי המכירה, ומה תנאי העסקה של הצוות. אם הבעלים הוא גם האופה הראשי, חשוב לדעת מראש אם הוא מוכן לחפוף ולהעביר מתכונים ושיטות עבודה, ולכמה זמן.",
+        },
+      ],
+    },
+    {
+      heading: "לקוחות ומחזור",
+      level: 3,
+      paragraphs: [
+        {
+          text: "בקשו לראות מסמכים: דוחות רווח והפסד, דוחות מע\"מ ודפי בנק. בדקו מה מחזיק את העסק – לקוחות מזדמנים מהרחוב, הזמנות קבועות, או מכירה לבתי קפה וחנויות. הזמנות קבועות מלקוח אחד גדול זה יתרון, אבל גם סיכון אם הלקוח עוזב. רואה חשבון יעזור לכם להבין מה הרווח בפועל אחרי שכר, שכירות וחומרי גלם.",
+        },
+      ],
+    },
+    {
+      heading: "כמה עולה מאפייה למכירה?",
+      paragraphs: [
+        { text: BAKERY_ANSWERS.price },
+        {
+          text: "המחיר המבוקש הוא נקודת פתיחה. מה שקובע בסוף הוא מה שהמסמכים מראים ומה ששני הצדדים מסכימים עליו. אם אתם רוצים כיוון ראשוני לגבי שווי של עסק, אפשר להיעזר במחשבון שווי עסק של Ownit – הוא נותן הערכה כללית בלבד ולא מחליף בדיקה של רואה חשבון.",
+          link: { label: "מחשבון שווי עסק", href: "/calculator" },
+        },
+      ],
+    },
+    {
+      heading: "מה ההבדל בין \"למכירה\" ל\"למסירה\"?",
+      paragraphs: [
+        { text: BAKERY_ANSWERS.handover },
+        {
+          text: "לפעמים מאפייה \"למסירה\" כוללת את כל הציוד, השם והלקוחות. לפעמים זה בעיקר המקום והציוד. לפני שמשווים מחירים בין מודעות, בקשו מכל מוכר רשימה כתובה של מה כלול.",
+        },
+      ],
+    },
+    {
+      heading: "מוכרים מאפייה?",
+      paragraphs: [
+        {
+          text: `אם יש לכם מאפייה ואתם שוקלים למכור, ב-Ownit מפרסמים את העסק ומדברים ישירות עם קונים, בלי עמלת תיווך. כדאי להכין מראש רשימת ציוד, חוזה שכירות, רישיון עסק ודוחות של השנים האחרונות – קונה רציני יבקש אותם. ${PUBLISH.label}.`,
+          link: PUBLISH,
+        },
+      ],
+    },
+  ],
+  faq: [
+    { question: "איך קונים מאפייה ישירות מהבעלים?", answer: BAKERY_ANSWERS.how },
+    { question: "מה לבדוק לפני שקונים מאפייה?", answer: BAKERY_ANSWERS.check },
+    { question: "כמה עולה מאפייה למכירה?", answer: BAKERY_ANSWERS.price },
+    { question: "מה ההבדל בין מאפייה למכירה למאפייה למסירה?", answer: BAKERY_ANSWERS.handover },
+    { question: "יש עמלת תיווך ב-Ownit?", answer: BAKERY_ANSWERS.fee },
+  ],
+  faqHeading: "שאלות נפוצות על מאפיות למכירה",
+  author: "נכתב על ידי נדב פיין, מייסד Ownit – מרקטפלייס לקנייה ומכירה של עסקים ישירות מהבעלים.",
+  disclaimer: "המידע בדף הוא כללי ואינו ייעוץ משפטי, חשבונאי או פיננסי. לפני קניית עסק כדאי להתייעץ עם עורך דין ורואה חשבון.",
+};
+
+/** URL slug → its page. */
 export const TYPE_PAGES: Record<string, TypePage> = {
   pizzeria: {
+    categories: ["pizzeria"],
+    linkName: "פיצריות למכירה",
     title: "פיצריות למכירה – ישירות מהבעלים",
     description:
       "פיצריות פעילות למכירה בכל הארץ, ישירות מהבעלים וללא עמלת תיווך. מחפשים פיצרייה למכירה? כאן תמצאו מודעות עם מיקום ומחיר מבוקש.",
@@ -49,6 +195,8 @@ export const TYPE_PAGES: Record<string, TypePage> = {
     faq: faq({ one: "פיצרייה", sellIt: "למכור אותה", belongs: "הפיצרייה שייכת" }),
   },
   cafe: {
+    categories: ["cafe"],
+    linkName: "בתי קפה למכירה",
     title: "בתי קפה למכירה – ישירות מהבעלים",
     description:
       "בתי קפה פעילים למכירה בכל הארץ, ישירות מהבעלים וללא עמלת תיווך. מחפשים בית קפה למכירה? כאן תמצאו מודעות עם מיקום ומחיר מבוקש.",
@@ -58,10 +206,18 @@ export const TYPE_PAGES: Record<string, TypePage> = {
     resultsHeading: (n) => (n === 1 ? "בית קפה אחד למכירה" : `${n} בתי קפה למכירה`),
     faq: faq({ one: "בית קפה", sellIt: "למכור אותו", belongs: "בית הקפה שייך" }),
   },
+  bakery,
 };
 
 /** "/businesses/type/pizzeria" */
-export const typePath = (categorySlug: string) => `/businesses/type/${categorySlug}`;
+export const typePath = (slug: string) => `/businesses/type/${slug}`;
+
+/** The type page's slug for a category ("bourekas" → "bakery"), or undefined. */
+export const typeSlugFor = (categorySlug: string) =>
+  Object.keys(TYPE_PAGES).find((slug) => TYPE_PAGES[slug].categories.includes(categorySlug));
 
 /** The type page for a category, if it has one ("/businesses/type/cafe"), else undefined. */
-export const typePathFor = (categorySlug: string) => (TYPE_PAGES[categorySlug] ? typePath(categorySlug) : undefined);
+export function typePathFor(categorySlug: string) {
+  const slug = typeSlugFor(categorySlug);
+  return slug ? typePath(slug) : undefined;
+}

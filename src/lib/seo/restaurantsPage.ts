@@ -1,5 +1,5 @@
 // Extra text for the restaurants group page (/businesses/category/restaurants, all cities): the
-// "למסירה" wording buyers also search for, and the bakeries section. No UI.
+// "למסירה" wording buyers also search for. No UI.
 
 export const RESTAURANTS_SLUG = "restaurants";
 
@@ -11,9 +11,3 @@ export function restaurantsDescription(count: number): string {
   return count > 0 ? `${RESTAURANTS_LEAD} ${live}. סננו לפי מחיר, אזור ומחזור.` : `${RESTAURANTS_LEAD} סננו לפי מחיר, אזור ומחזור.`;
 }
 
-export const BAKERIES = {
-  categorySlug: "bakery",
-  anchor: "bakeries",
-  heading: "מאפיות למכירה",
-  text: "מחפשים מאפייה למכירה? כאן תמצאו מאפיות ובתי מאפה שמוצעים ישירות על ידי הבעלים. גם מי שמחפש מאפיה למכירה בעיר מסוימת יכול לסנן לפי עיר.",
-};

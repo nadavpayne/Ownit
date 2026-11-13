@@ -40,7 +40,8 @@ function buildChips(state: SearchState, cities: { id: string; name: string }[], 
     chips.push({ key: "category", label: name, clear: (s) => ({ ...s, category: "" }) });
   }
   if (state.categoryId) {
-    const name = groups.flatMap((g) => g.categories).find((c) => c.id === state.categoryId)?.name ?? "קטגוריה";
+    const ids = state.categoryId.split(",");
+    const name = groups.flatMap((g) => g.categories).filter((c) => ids.includes(c.id)).map((c) => c.name).join(" / ") || "קטגוריה";
     chips.push({ key: "categoryId", label: name, clear: (s) => ({ ...s, categoryId: "" }) });
   }
   if (state.type) {

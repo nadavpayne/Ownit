@@ -74,6 +74,7 @@ export type BusinessSearchFilters = {
   q?: string;
   region?: RegionValue;
   cityId?: string;
+  /** One category, or several comma-separated (a type page such as מאפיות: מאפייה and בורקס) */
   categoryId?: string;
   groupId?: string;
   type?: "SALE" | "PARTNERSHIP" | "FRANCHISE" | "RENT";
@@ -131,7 +132,7 @@ async function searchWhere(filters: BusinessSearchFilters): Promise<Prisma.Busin
     status: "PUBLISHED",
     cityId: filters.cityId || undefined,
     city: filters.region ? { name: { in: [...getRegionCities(filters.region)] } } : undefined,
-    categoryId: filters.categoryId || undefined,
+    categoryId: filters.categoryId ? { in: filters.categoryId.split(",") } : undefined,
     type: filters.type || undefined,
     price: {
       gte: filters.minPrice,

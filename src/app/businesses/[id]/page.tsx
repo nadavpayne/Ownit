@@ -35,6 +35,7 @@ import { trafficSourceLabel } from "@/lib/leadSource";
 import { OpenListingEditorButton } from "@/components/admin/AdminListingEditor";
 import { ShareButtons, ShareChip } from "@/components/business/ShareButtons";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
+import { TYPE_PAGES, typePath, typeSlugFor } from "@/lib/seo/typePages";
 import {
   BUSINESS_TYPE_LABELS,
   PARTNER_TYPE_LABELS,
@@ -173,6 +174,9 @@ export default async function BusinessDetailPage({
   // The visible breadcrumb and its JSON-LD share these steps; the city page link goes under the details
   const crumbs = listingCrumbs(business, path);
   const moreInCity = cityPath(business.city.name);
+  // "עוד מאפיות למכירה": the type page for this listing's category, if it has one
+  const typeSlug = typeSlugFor(business.category.slug);
+  const moreOfType = typeSlug ? { href: typePath(typeSlug), name: TYPE_PAGES[typeSlug].linkName } : undefined;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -346,11 +350,18 @@ export default async function BusinessDetailPage({
             </div>
           )}
 
-          {moreInCity && (
-            <p className="mt-8 border-t border-slate-200 pt-6">
-              <a href={moreInCity} className="font-semibold text-brand-700 hover:underline">
-                עוד עסקים למכירה ב{business.city.name}
-              </a>
+          {(moreInCity || moreOfType) && (
+            <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-slate-200 pt-6">
+              {moreOfType && (
+                <a href={moreOfType.href} className="font-semibold text-brand-700 hover:underline">
+                  עוד {moreOfType.name}
+                </a>
+              )}
+              {moreInCity && (
+                <a href={moreInCity} className="font-semibold text-brand-700 hover:underline">
+                  עוד עסקים למכירה ב{business.city.name}
+                </a>
+              )}
             </p>
           )}
         </div>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { BrowseView } from "@/components/business/search/BrowseView";
 import { CityLinks } from "@/components/seo/CityLinks";
+import { RestaurantTypes } from "@/components/business/search/RestaurantTypes";
 import { browseHeading, getBrowseData } from "@/lib/browse";
 import { parseSearchParams, searchPath } from "@/lib/businessSearch";
 import { permanentRedirect } from "next/navigation";
@@ -55,6 +56,7 @@ export default async function BusinessesPage({
   return (
     <>
       <BrowseView state={state} />
+      <RestaurantTypes />
       <CityLinks />
     </>
   );

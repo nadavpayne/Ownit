@@ -1,15 +1,16 @@
 import { minListingsToIndex } from "@/lib/browse";
 import { listingGroupSlugs } from "@/lib/listingTypeGroups";
 import { CITY_SLUGS, browsePath } from "@/lib/seo/slugs";
+import { TYPE_PAGE_MIN_LISTINGS, typePathFor } from "@/lib/seo/typePages";
 
 // Which category / city browse pages a listing shows on, and which of them are indexable.
 // One rule for the sitemap and IndexNow. No DB, no UI.
 
 /** What a listing needs to place it on browse pages. */
-export type BrowseListing = { type: string; category: { group: { slug: string } }; city: { name: string } };
+export type BrowseListing = { type: string; category: { slug: string; group: { slug: string } }; city: { name: string } };
 
 /**
- * The city, category and category+city pages a live listing appears on, each with the live
+ * The city, category, category+city and type (פיצריות…) pages a live listing appears on, each with the live
  * listings it needs before it's indexed. A listing can be in more than one category
  * (a franchise café: restaurants and franchise).
  */
@@ -19,7 +20,11 @@ export function listingBrowsePages(listing: BrowseListing): { path: string; min:
     ...(city ? [{ city }] : []),
     ...listingGroupSlugs(listing).flatMap((category) => [{ category }, ...(city ? [{ category, city }] : [])]),
   ];
-  return scopes.map((scope) => ({ path: browsePath(scope), min: minListingsToIndex(scope) }));
+  const type = typePathFor(listing.category.slug);
+  return [
+    ...scopes.map((scope) => ({ path: browsePath(scope), min: minListingsToIndex(scope) })),
+    ...(type ? [{ path: type, min: TYPE_PAGE_MIN_LISTINGS }] : []),
+  ];
 }
 
 /** The browse pages of `listing` that `liveListings` (every live listing) make indexable. */

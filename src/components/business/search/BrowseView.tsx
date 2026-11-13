@@ -20,7 +20,8 @@ import { typePathFor } from "@/lib/seo/typePages";
  */
 function savableFilters(state: SearchState) {
   const hasSavable = !!(state.city || state.category || state.categoryId || state.type || state.price);
-  if (!hasSavable || state.q || state.region || state.profit) return null;
+  // A saved search holds one category, not a type page's several
+  if (!hasSavable || state.q || state.region || state.profit || state.categoryId.includes(",")) return null;
   return {
     cityId: state.city || undefined,
     groupId: state.category || undefined,
@@ -40,7 +41,7 @@ export async function BrowseView({
   intro,
   resultsHeading,
   crumbs,
-  ownCategory,
+  ownCategories,
 }: {
   state: SearchState;
   heading?: string;
@@ -49,8 +50,8 @@ export async function BrowseView({
   resultsHeading?: (count: number) => string | undefined;
   /** Category / city pages: BreadcrumbList + ItemList JSON-LD */
   crumbs?: Crumb[];
-  /** A type page's own Category.slug: its cards' category tag doesn't link back to the page they're on */
-  ownCategory?: string;
+  /** A type page's own categories: their cards' tag doesn't link back to the page they're on */
+  ownCategories?: string[];
 }) {
   const [{ groups, cities, groupSlugs, citySlugs }, businesses] = await Promise.all([
     getBrowseData(),
@@ -103,7 +104,7 @@ export async function BrowseView({
                 <BusinessCard
                   business={business}
                   rowOnMobile
-                  categoryHref={business.category.slug === ownCategory ? undefined : typePathFor(business.category.slug)}
+                  categoryHref={ownCategories?.includes(business.category.slug) ? undefined : typePathFor(business.category.slug)}
                 />
                 {/* The alert prompt after the 9th result, or after the last one in a shorter list */}
                 {i === Math.min(ALERT_PROMPT_AFTER, businesses.length) - 1 && <AlertPromptCard />}

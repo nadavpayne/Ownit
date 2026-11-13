@@ -9,37 +9,40 @@ import { countBusinesses } from "@/lib/queries";
 import { faqJsonLd } from "@/lib/seo/jsonLd";
 import { socialMetadata } from "@/lib/seo/social";
 import { browsePath } from "@/lib/seo/slugs";
-import { TYPE_PAGES, typePath, type FaqItem } from "@/lib/seo/typePages";
+import { TYPE_PAGES, TYPE_PAGE_MIN_LISTINGS, typePath, type FaqItem, type GuideSection, type Rich } from "@/lib/seo/typePages";
 
 // One kind of business across the country (/businesses/type/pizzeria): the /businesses search
-// preset to a single category, with its own title, intro and FAQ. 404 for categories without a page.
+// preset to its categories, with its own title, intro, guide and FAQ. 404 for unknown slugs.
 
-/** The category, its page text and its live listing count. */
+/** The page text, its categories and its live listing count. */
 async function load(slug: string) {
   const page = TYPE_PAGES[slug];
+  if (!page) notFound();
   const { groups } = await getBrowseData();
-  const group = groups.find((g) => g.categories.some((c) => c.slug === slug));
-  const category = group?.categories.find((c) => c.slug === slug);
-  if (!page || !group || !category) notFound();
-  const count = await countBusinesses({ categoryId: category.id });
-  return { page, group, category, count, path: typePath(slug) };
+  const categories = groups.flatMap((g) => g.categories.map((c) => ({ ...c, group: g }))).filter((c) => page.categories.includes(c.slug));
+  if (categories.length === 0) notFound();
+  // Several categories travel as one comma-separated categoryId (lib/queries reads both forms)
+  const categoryId = categories.map((c) => c.id).join(",");
+  const count = await countBusinesses({ categoryId });
+  return { page, group: categories[0].group, categoryId, count, path: typePath(slug) };
 }
 
 export async function typeLandingMetadata(slug: string): Promise<Metadata> {
   const { page, count, path } = await load(slug);
+  const title = `${page.title} | Ownit`;
   return {
-    // The brief's full title already ends in "| Ownit"; the layout template would add it twice
-    title: { absolute: `${page.title} | Ownit` },
+    // The title already ends in "| Ownit"; the layout template would add it twice
+    title: { absolute: title },
     description: page.description,
     alternates: { canonical: path },
-    // Empty: out of search results until a listing comes in (the sitemap skips it too)
-    robots: count === 0 ? { index: false } : undefined,
-    ...socialMetadata({ title: `${page.title} | Ownit`, description: page.description, url: path }),
+    // Too few listings is thin content: out of search results, links still followed (the category pages' rule)
+    robots: count < TYPE_PAGE_MIN_LISTINGS ? { index: false, follow: true } : undefined,
+    ...socialMetadata({ title, description: page.description, url: path }),
   };
 }
 
 export async function TypeLanding({ slug }: { slug: string }) {
-  const { page, group, category, path } = await load(slug);
+  const { page, group, categoryId, path } = await load(slug);
   const crumbs = [
     { name: "דף הבית", path: "/" },
     { name: "עסקים למכירה", path: "/businesses" },
@@ -49,44 +52,75 @@ export async function TypeLanding({ slug }: { slug: string }) {
   return (
     <>
       <BrowseView
-        state={parseSearchParams({ categoryId: category.id })}
+        state={parseSearchParams({ categoryId })}
         heading={page.heading}
         intro={() => <p>{page.intro}</p>}
         resultsHeading={(count) => (count ? page.resultsHeading(count) : undefined)}
         crumbs={crumbs}
-        ownCategory={slug}
+        ownCategories={page.categories}
       />
-      <Faq items={page.faq} />
+      <div className="mx-auto max-w-3xl space-y-10 px-4 pb-12">
+        {page.afterResults && <p className="text-slate-600">{withLink(page.afterResults)}</p>}
+        {page.guide && <Guide sections={page.guide} />}
+        <Faq items={page.faq} heading={page.faqHeading ?? "שאלות נפוצות"} />
+        {(page.author || page.disclaimer) && (
+          <footer className="space-y-2 border-t border-slate-200 pt-6 text-sm text-slate-500">
+            {page.author && <p className="font-semibold text-slate-700">{page.author}</p>}
+            {page.disclaimer && <p>{page.disclaimer}</p>}
+          </footer>
+        )}
+      </div>
     </>
   );
 }
 
-/** The answer with its link label (named in the text) turned into the link. */
-function withLink({ answer, link }: FaqItem) {
-  const at = link ? answer.indexOf(link.label) : -1;
-  if (!link || at < 0) return answer;
+/** Text with its link label (named in the text) turned into the link. */
+function withLink({ text, link }: Rich) {
+  const at = link ? text.indexOf(link.label) : -1;
+  if (!link || at < 0) return text;
   return (
     <>
-      {answer.slice(0, at)}
+      {text.slice(0, at)}
       <Link href={link.href} className="font-semibold text-brand-700 underline underline-offset-2 hover:text-brand-800">
         {link.label}
       </Link>
-      {answer.slice(at + link.label.length)}
+      {text.slice(at + link.label.length)}
     </>
+  );
+}
+
+/** The buyer's guide under the listings: H2 / H3 sections, the first paragraph being the direct answer. */
+function Guide({ sections }: { sections: GuideSection[] }) {
+  return (
+    <div className="space-y-6">
+      {sections.map((s) => {
+        const Heading = s.level === 3 ? "h3" : "h2";
+        return (
+          <section key={s.heading}>
+            <Heading className={s.level === 3 ? "text-lg font-bold text-slate-800" : "text-xl font-bold text-slate-900"}>{s.heading}</Heading>
+            {s.paragraphs.map((p) => (
+              <p key={p.text} className="mt-2 leading-relaxed text-slate-600">
+                {withLink(p)}
+              </p>
+            ))}
+          </section>
+        );
+      })}
+    </div>
   );
 }
 
 /** The questions as shown, and the same text as FAQPage JSON-LD. */
-function Faq({ items }: { items: FaqItem[] }) {
+function Faq({ items, heading }: { items: FaqItem[]; heading: string }) {
   return (
-    <section aria-labelledby="faq-title" className="mx-auto max-w-3xl px-4 pb-12">
+    <section aria-labelledby="faq-title">
       <JsonLd data={faqJsonLd(items)} />
-      <h2 id="faq-title" className="mb-4 text-xl font-bold text-slate-900">שאלות נפוצות</h2>
+      <h2 id="faq-title" className="mb-4 text-xl font-bold text-slate-900">{heading}</h2>
       <dl className="space-y-5">
         {items.map((item) => (
           <div key={item.question}>
             <dt className="font-bold text-slate-800">{item.question}</dt>
-            <dd className="mt-1 leading-relaxed text-slate-600">{withLink(item)}</dd>
+            <dd className="mt-1 leading-relaxed text-slate-600">{withLink({ text: item.answer, link: item.link })}</dd>
           </div>
         ))}
       </dl>
