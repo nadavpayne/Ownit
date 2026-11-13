@@ -51,11 +51,21 @@ const nextConfig: NextConfig = {
     // Listing photos uploaded in production live in the public Vercel Blob store
     remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/listings/**" }],
   },
+  // The markdown guides are read from disk on the server (content/guides): ship them with every function
+  outputFileTracingIncludes: { "/**": ["./content/**/*"] },
   experimental: {
     serverActions: {
       // Room for the listing photos plus up to 5 verification documents of 10MB each
       bodySizeLimit: "80mb",
     },
+  },
+  // Older guides replaced by the markdown guides of the 12.11.2026 SEO package (content/guides)
+  async redirects() {
+    return [
+      { source: "/guides/sell-business-without-broker", destination: "/guides/selling-a-business-in-israel", permanent: true },
+      { source: "/guides/how-much-is-my-business-worth", destination: "/guides/small-business-valuation", permanent: true },
+      { source: "/guides/5-things-to-check-before-buying-a-business", destination: "/guides/buying-an-existing-business", permanent: true },
+    ];
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
