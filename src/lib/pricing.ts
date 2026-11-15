@@ -97,3 +97,27 @@ export const GO_LIVE_TEXT = "המודעה עולה לאתר תוך 24 שעות �
 /** What Ownit charges for, and that it is not a party to the sale itself (on /pricing and in the terms). */
 export const CHARGES_ONLY_FOR_ADS =
   "Ownit גובה תשלום רק על שירותי פרסום וקידום מודעות. עסקאות המכירה של העסקים עצמם מתבצעות ישירות בין הקונה למוכר, Ownit אינה צד להן ואינה מעבירה כספים בגינן.";
+
+/** The ₪ amount of each payment, in agorot precision: equal payments, with any leftover agorot on the first. */
+export function installmentAmounts(price: number, count: number): { first: number; rest: number } {
+  const rest = Math.floor((price * 100) / count) / 100;
+  return { first: Math.round((price - rest * (count - 1)) * 100) / 100, rest };
+}
+
+/** "₪333" or "₪66.33", for one payment. */
+export const formatInstallment = (amount: number) =>
+  new Intl.NumberFormat("he-IL", {
+    style: "currency",
+    currency: "ILS",
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+
+/** "3 תשלומים של ‏333 ₪", or with the leftover agorot: "תשלום ראשון של 66.34 ₪ ועוד 2 של 66.33 ₪". */
+export function installmentBreakdown(price: number, count: number): string {
+  if (count === 1) return `תשלום אחד של ${formatInstallment(price)}`;
+  const { first, rest } = installmentAmounts(price, count);
+  return first === rest
+    ? `${count} תשלומים של ${formatInstallment(rest)}`
+    : `תשלום ראשון של ${formatInstallment(first)} ועוד ${count - 1} של ${formatInstallment(rest)}`;
+}

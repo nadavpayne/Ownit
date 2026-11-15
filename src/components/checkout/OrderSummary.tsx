@@ -1,4 +1,4 @@
-import { installmentsLabel, periodLabel, type PricingPlan } from "@/lib/pricing";
+import { installmentBreakdown, installmentsLabel, periodLabel, type PricingPlan } from "@/lib/pricing";
 import { formatPrice } from "@/lib/format";
 
 /** Order summary: the plan, its period, the total, the number of payments and the renewal price. */
@@ -43,6 +43,7 @@ export function OrderSummary({
             )}
           </dd>
         </div>
+        <Row label="סכום כל תשלום" value={installmentBreakdown(plan.price, installments)} />
       </dl>
       <p className="mt-4 border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-500">
         תשלום אחד מראש לכל התקופה, אפשר לחלק עד {plan.maxInstallments} תשלומים ללא ריבית. בסוף התקופה אפשר לחדש ב-
