@@ -10,8 +10,8 @@ export function FaqSection() {
   const { data: session, status } = useSession();
 
   return (
-    // -mb-8 offsets the footer's site-wide mt-16, so the gap below matches the 32px above
-    <section id="faq" className="mx-auto -mb-8 max-w-4xl scroll-mt-20 px-4">
+    // The home page guides follow it, so it keeps the same 48px gap below as the sections above
+    <section id="faq" className="mx-auto mb-12 max-w-4xl scroll-mt-20 px-4">
       {/* Collapsed by default; tapping the heading opens the questions and the ask form. */}
       <details className="group/faq rounded-2xl border-2 border-brand-500 bg-white p-5 transition-colors hover:border-brand-700 md:p-7">
         <summary className="cursor-pointer list-none marker:content-none">
@@ -30,7 +30,7 @@ export function FaqSection() {
               />
             </svg>
           </span>
-          <p className="mt-2 text-slate-500">כל מה שרציתם לדעת על קנייה ומכירה של עסקים ב-Ownit</p>
+          <p className="mt-2 text-slate-500">כל מה שרציתם לדעת על קנייה ומכירה של עסקים ב‑Ownit</p>
         </summary>
 
         <FaqList className="mt-6" />
