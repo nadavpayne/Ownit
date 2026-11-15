@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/admin/leads", label: "פניות מקונים" },
   { href: "/admin/users", label: "משתמשים" },
   { href: "/admin/dream", label: "עסק החלומות" },
+  { href: "/admin/views", label: "צפיות" },
   { href: "/admin/health", label: "בדיקת תקינות" },
 ];
 
