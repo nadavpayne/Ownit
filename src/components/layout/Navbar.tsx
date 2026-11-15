@@ -12,7 +12,6 @@ const NAV_LINKS = [
   { href: "/add-business", label: "פרסום עסק למכירה" },
   { href: "/dream-business", label: "עסק החלומות" },
   { href: "/calculator", label: "מחשבון שווי" },
-  { href: "/pricing", label: "מחירים" },
 ];
 
 export function Navbar() {
