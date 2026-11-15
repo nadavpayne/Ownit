@@ -34,6 +34,23 @@ export function browseJsonLd(crumbs: Crumb[], listName: string, listings: { name
   ];
 }
 
+/** Dataset for the business index page: tells search and AI engines the page is Ownit's own data. */
+export function datasetJsonLd(page: { url: string; name: string; description: string; dateModified: Date; measured: string[] }) {
+  return {
+    "@context": CONTEXT,
+    "@type": "Dataset",
+    name: page.name,
+    description: page.description,
+    url: page.url,
+    inLanguage: "he-IL",
+    isAccessibleForFree: true,
+    dateModified: page.dateModified.toISOString(),
+    spatialCoverage: { "@type": "Country", name: "Israel" },
+    variableMeasured: page.measured,
+    creator: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+  };
+}
+
 /**
  * WebPage with its real dates. The dates live here because schema.org's Product has no
  * datePublished / dateModified. `mainEntityId` points at the page's Product, when it has one.

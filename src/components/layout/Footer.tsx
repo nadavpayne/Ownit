@@ -53,6 +53,7 @@ export async function Footer() {
               <li><Link href="/add-business" className={LINK}>פרסום עסק</Link></li>
               <li><Link href="/pricing" className={LINK}>מחירים</Link></li>
               <li><Link href="/calculator" className={LINK}>מחשבון שווי עסק</Link></li>
+              <li><Link href="/business-index" className={LINK}>מדד העסקים</Link></li>
               <li><Link href="/dream-business" className={LINK}>עסק החלומות</Link></li>
               {GUIDES.length > 0 && <li><Link href="/guides" className={LINK}>מדריכים</Link></li>}
               <li><Link href="/faq" className={LINK}>שאלות ותשובות</Link></li>

@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { ListingPrice } from "@/lib/format";
+import type { IndexListing } from "@/lib/marketIndex";
 import type { Prisma } from "@/generated/prisma/client";
 import { getRegionCities, type RegionValue } from "@/lib/regions";
 import { getListingPath } from "@/lib/seo/slugs";
@@ -66,6 +67,35 @@ export async function getRecentBusinesses(limit = 8) {
     take: limit,
   });
   return rows;
+}
+
+/**
+ * Published listings for the business index (lib/marketIndex). Exact turnover and profit are kept
+ * only where the seller chose "מספרים מדויקים": a hidden number must never feed a median it could leak from.
+ */
+export async function getMarketIndexListings(): Promise<IndexListing[]> {
+  const rows = await prisma.business.findMany({
+    where: { status: "PUBLISHED" },
+    select: {
+      price: true,
+      type: true,
+      category: { select: { slug: true, group: { select: { name: true, slug: true } } } },
+      city: { select: { name: true } },
+      financials: { select: { annualRevenue: true, ownerMonthlyProfit: true, financialsVisibility: true } },
+    },
+  });
+  return rows.map((r) => {
+    const exact = r.financials?.financialsVisibility === "EXACT";
+    return {
+      price: r.price,
+      type: r.type,
+      category: { slug: r.category.slug },
+      group: r.category.group,
+      city: r.city.name,
+      annualRevenue: exact ? (r.financials?.annualRevenue ?? null) : null,
+      monthlyProfit: exact ? (r.financials?.ownerMonthlyProfit ?? null) : null,
+    };
+  });
 }
 
 /** Newest published listings for /feed.xml: public fields only, with the date they went up. */

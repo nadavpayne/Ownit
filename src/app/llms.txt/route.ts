@@ -37,6 +37,7 @@ export async function GET() {
     `- [עסקים למכירה – all businesses for sale](${url("/businesses")})`,
     `- [פרסום עסק למכירה – list a business](${url("/add-business")})`,
     `- [מחשבון שווי עסק – business valuation calculator](${url("/calculator")})`,
+    `- [מדד העסקים של Ownit – median asking prices, turnover and profit multiples by category and region, from live listings](${url("/business-index")})`,
     `- [עסק החלומות – get alerts for a business you want](${url("/dream-business")})`,
     `- [שאלות ותשובות – FAQ](${url("/faq")})`,
     `- [אודות – about Ownit](${url("/about")})`,
