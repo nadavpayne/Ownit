@@ -3,10 +3,10 @@ import { getBrowseData } from "@/lib/browse";
 import { countBusinesses } from "@/lib/queries";
 import { TYPE_PAGES, TYPE_PAGE_MIN_LISTINGS, typePath } from "@/lib/seo/typePages";
 
-/** The type pages (פיצריות, בתי קפה, מאפיות) with enough live listings to be indexed, and their counts. */
-async function getTypeLinks() {
+/** The type pages (in one group, or all) with enough live listings to be indexed, and their counts. */
+async function getTypeLinks(groupSlug?: string) {
   const { groups } = await getBrowseData();
-  const categories = groups.flatMap((g) => g.categories);
+  const categories = groups.filter((g) => !groupSlug || g.slug === groupSlug).flatMap((g) => g.categories);
   const links = await Promise.all(
     Object.entries(TYPE_PAGES).map(async ([slug, page]) => {
       const ids = categories.filter((c) => page.categories.includes(c.slug)).map((c) => c.id);
@@ -17,9 +17,9 @@ async function getTypeLinks() {
   return links.filter((l) => l.count >= TYPE_PAGE_MIN_LISTINGS);
 }
 
-/** "לפי סוג עסק": links to the type pages, under the restaurants page's and /businesses' results. */
-export async function RestaurantTypes() {
-  const links = await getTypeLinks();
+/** "לפי סוג עסק": links to the type pages, under a group page's results (its own types) and /businesses' (all). */
+export async function RestaurantTypes({ groupSlug }: { groupSlug?: string } = {}) {
+  const links = await getTypeLinks(groupSlug);
   if (links.length === 0) return null;
   return (
     <nav aria-labelledby="by-type" className="mx-auto max-w-6xl px-4 pb-8">

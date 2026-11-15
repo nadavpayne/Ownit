@@ -44,7 +44,7 @@ function faq(k: { one: string; sellIt: string; belongs: string }): FaqItem[] {
   return [
     {
       question: `איך קונים ${k.one} בלי מתווך?`,
-      answer: "נכנסים למודעה ומשאירים פרטים. הפנייה עוברת לבעל העסק, ומשם הקשר והמשא ומתן הם ישירות ביניכם.",
+      answer: "נכנסים למודעה ומשאירים פרטים. צוות Ownit בודק את הפנייה ומעביר אותה לבעל העסק, ומשם הקשר והמשא ומתן הם ישירות ביניכם.",
     },
     {
       question: `מה כדאי לבדוק לפני שקונים ${k.one}?`,
@@ -180,6 +180,36 @@ const bakery: TypePage = {
   disclaimer: "המידע בדף הוא כללי ואינו ייעוץ משפטי, חשבונאי או פיננסי. לפני קניית עסק כדאי להתייעץ עם עורך דין ורואה חשבון.",
 };
 
+/** Noun forms of one kind of business, for a page in the pizzerias / cafés pattern. */
+type Nouns = {
+  categories: string[];
+  plural: string; // "קיוסקים"
+  thePlural: string; // "הקיוסקים"
+  pluralF: boolean; // the plural's adjectives are feminine (חנויות … פעילות)
+  one: string; // "קיוסק"
+  theOne: string; // "הקיוסק"
+  oneF: boolean;
+};
+
+/** A type page with the pizzerias / cafés page's wording, for another kind of business. */
+function listPage(n: Nouns): TypePage {
+  const g = (m: string, f: string) => (n.pluralF ? f : m);
+  return {
+    categories: n.categories,
+    linkName: `${n.plural} למכירה`,
+    title: `${n.plural} למכירה – ישירות מהבעלים`,
+    description: `${n.plural} ${g("פעילים", "פעילות")} למכירה בכל הארץ, ישירות מהבעלים וללא עמלת תיווך. מחפשים ${n.one} למכירה? כאן תמצאו מודעות עם מיקום ומחיר מבוקש.`,
+    heading: `${n.plural} למכירה – ישירות מהבעלים`,
+    intro: `כאן ${g("מרוכזים", "מרוכזות")} ${n.thePlural} ${g("שמוצעים", "שמוצעות")} למכירה ב-Ownit. כל מודעה מתפרסמת על ידי בעל העסק, כך שאתם מדברים איתו ישירות, בלי מתווך באמצע ובלי עמלת תיווך. מחפשים ${n.one} למכירה באזור מסוים? אפשר לסנן לפי עיר או לפי טווח מחיר.`,
+    resultsHeading: (count) => (count === 1 ? `${n.one} ${n.oneF ? "אחת" : "אחד"} למכירה` : `${count} ${n.plural} למכירה`),
+    faq: faq({
+      one: n.one,
+      sellIt: `למכור ${n.oneF ? "אותה" : "אותו"}`,
+      belongs: `${n.theOne} ${n.oneF ? "שייכת" : "שייך"}`,
+    }),
+  };
+}
+
 /** URL slug → its page. */
 export const TYPE_PAGES: Record<string, TypePage> = {
   pizzeria: {
@@ -207,6 +237,43 @@ export const TYPE_PAGES: Record<string, TypePage> = {
     faq: faq({ one: "בית קפה", sellIt: "למכור אותו", belongs: "בית הקפה שייך" }),
   },
   bakery,
+  kiosk: listPage({ categories: ["kiosk"], plural: "קיוסקים", thePlural: "הקיוסקים", pluralF: false, one: "קיוסק", theOne: "הקיוסק", oneF: false }),
+  grocery: listPage({
+    categories: ["grocery", "neighborhood-supermarket"],
+    plural: "מכולות וסופרים שכונתיים",
+    thePlural: "המכולות והסופרים השכונתיים",
+    pluralF: false,
+    one: "מכולת",
+    theOne: "המכולת",
+    oneF: true,
+  }),
+  "beauty-institute": listPage({
+    categories: ["beauty-institute"],
+    plural: "מכוני יופי",
+    thePlural: "מכוני היופי",
+    pluralF: false,
+    one: "מכון יופי",
+    theOne: "מכון היופי",
+    oneF: false,
+  }),
+  "toy-store": listPage({
+    categories: ["toy-store"],
+    plural: "חנויות צעצועים",
+    thePlural: "חנויות הצעצועים",
+    pluralF: true,
+    one: "חנות צעצועים",
+    theOne: "החנות",
+    oneF: true,
+  }),
+  "electronics-store": listPage({
+    categories: ["electronics-store"],
+    plural: "חנויות אלקטרוניקה",
+    thePlural: "חנויות האלקטרוניקה",
+    pluralF: true,
+    one: "חנות אלקטרוניקה",
+    theOne: "החנות",
+    oneF: true,
+  }),
 };
 
 /** "/businesses/type/pizzeria" */

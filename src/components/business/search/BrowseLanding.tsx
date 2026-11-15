@@ -71,7 +71,7 @@ export async function BrowseLanding({ slugs }: { slugs: Slugs }) {
         crumbs={crumbs}
       />
       <BrowseSeoText seo={browseSeo({ group: scope.group, city: scope.city })} />
-      {isRestaurants(scope) && <RestaurantTypes />}
+      {scope.group && !scope.city && <RestaurantTypes groupSlug={scope.group.slug} />}
       <RelatedBrowseLinks groups={related} />
     </>
   );
