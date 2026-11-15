@@ -1,31 +1,23 @@
 import { FAQ_ITEMS } from "@/components/faq/faqItems";
 import { formatPrice } from "@/lib/format";
-import { PAYMENTS_ENABLED } from "@/lib/payments/enabled";
-import { monthsLabel, PLAN_INCLUDES, PLANS, SOLD_STOPS_BILLING } from "@/lib/plans";
+import { GO_LIVE_TEXT, PRICING_PLANS, periodLabel } from "@/lib/pricing";
 
 // Text under the wizard on /add-business, and its FAQPage structured data.
-// Pricing follows the site, like the main FAQ: the plans once payments are on (lib/payments/enabled),
-// and only the no-commission fact until then. Every claim here has to match what the product does.
+// Pricing comes from lib/pricing, like the main FAQ. Every claim here has to match what the product does.
 
-/** Meta description: mentions the monthly payment only where the site actually charges it. */
-export const ADD_BUSINESS_DESCRIPTION = PAYMENTS_ENABLED
-  ? "פרסמו את העסק שלכם למכירה ב-Ownit מול קונים רציניים. מדברים ישירות עם הקונה, בתשלום חודשי קבוע ובלי עמלת תיווך."
-  : "פרסמו את העסק שלכם למכירה ב-Ownit מול קונים רציניים. מדברים ישירות עם הקונה, ובלי עמלת תיווך על המכירה.";
+/** Meta description */
+export const ADD_BUSINESS_DESCRIPTION =
+  "פרסמו את העסק שלכם למכירה ב-Ownit מול קונים רציניים. מדברים ישירות עם הקונה, בחבילת פרסום לשלושה חודשים ובלי עמלת תיווך על המכירה.";
 
-/** "כמה זה עולה": the direct answer and the lines under it. */
-export const PRICING = PAYMENTS_ENABLED
-  ? {
-      answer: "הפרסום הוא בתשלום חודשי לפי מסלול, ואין עמלת תיווך על המכירה.",
-      lines: [
-        ...PLANS.map((p) => `${formatPrice(p.monthlyPrice)} לחודש בהתחייבות ל-${monthsLabel(p.months)}.`),
-        `המחירים כוללים מע״מ, וכל מסלול כולל: ${PLAN_INCLUDES.join(", ")}.`,
-        SOLD_STOPS_BILLING.body,
-      ],
-    }
-  : {
-      answer: "Ownit לא לוקחת עמלת תיווך: לא אחוז מהמחיר ולא תשלום על המכירה עצמה.",
-      lines: ["את המחיר ואת תנאי העסקה אתם סוגרים ישירות מול הקונה."],
-    };
+/** "כמה זה עולה": the direct answer and the lines under it (the packages in full on /pricing). */
+export const PRICING = {
+  answer: "הפרסום הוא בחבילה ל-3 חודשים בתשלום אחד מראש, ואין עמלת תיווך על המכירה.",
+  lines: [
+    `${PRICING_PLANS.map((p) => `${p.name}: ${formatPrice(p.price)}`).join(" · ")}, לתקופה של ${periodLabel(PRICING_PLANS[0])}, עד ${PRICING_PLANS[0].maxInstallments} תשלומים ללא ריבית. המחירים כוללים מע״מ.`,
+    GO_LIVE_TEXT,
+    "התשלום על חבילה סופי ואינו מוחזר מרגע שהמודעה עלתה לאתר.",
+  ],
+};
 
 /** Questions also answered on /faq are taken from there word for word, so the two never differ. */
 const fromSiteFaq = (question: string) => FAQ_ITEMS.filter((item) => item.question === question);

@@ -12,6 +12,7 @@ import { SellExplainer } from "@/components/business/SellExplainer";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { faqJsonLd } from "@/lib/seo/jsonLd";
 import { ADD_BUSINESS_DESCRIPTION, SELL_FAQ } from "@/content/addBusiness/sellContent";
+import { getPricingPlan } from "@/lib/pricing";
 
 const TITLE = "פרסום עסק למכירה";
 const DESCRIPTION = ADD_BUSINESS_DESCRIPTION;
@@ -23,7 +24,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/add-business" },
 };
 
-export default async function AddBusinessPage() {
+export default async function AddBusinessPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
+  const initialPlan = getPricingPlan((await searchParams).plan)?.id;
   // Open to everyone: a visitor who isn't signed in fills in the whole wizard and
   // signs up or in on its last screen (see AddBusinessWizard / PublishAuthStep)
   const session = await auth();
@@ -68,6 +70,7 @@ export default async function AddBusinessPage() {
         userPhone={currentUser?.phone ?? null}
         isSignedIn={!!session?.user}
         directUpload={isDirectUploadEnabled()}
+        initialPlan={initialPlan}
       />
       <p className="mx-auto max-w-3xl px-4 pt-6 text-center text-sm text-slate-600">
         לפני שמפרסמים, כדאי לקרוא את{" "}

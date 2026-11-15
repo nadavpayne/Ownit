@@ -1,6 +1,7 @@
-// Whether the add-business wizard asks for a plan and payment before publishing.
-// Only the mock provider exists, and it refuses to run on the live site (see ./index.ts),
-// so payments are on for local development and Vercel previews only. On the live site
-// "פרסום העסק" publishes for free, as before. Turn this on once a real provider is in place.
-export const PAYMENTS_ENABLED =
-  process.env.NODE_ENV === "development" || process.env.NEXT_PUBLIC_VERCEL_ENV === "preview";
+// Paid packages are on everywhere: the add-business wizard asks for a package before publishing.
+export const PAYMENTS_ENABLED = true;
+
+// Whether card payments open online (Grow's hosted page). Until Grow is connected, an order is saved
+// as "awaiting payment", the team collects it by phone, and an admin marks it paid
+// (actions/billingAdmin.ts), which lets the listing be approved.
+export const ONLINE_PAYMENT_READY = false;

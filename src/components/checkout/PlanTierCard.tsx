@@ -1,0 +1,90 @@
+"use client";
+
+import { BADGE_LABELS, periodLabel, type PricingPlan } from "@/lib/pricing";
+import { formatPrice } from "@/lib/format";
+import type { ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
+import { PlanIllustration } from "./PlanIllustration";
+
+/**
+ * One plan: its illustration, the price for the whole period, the benefits and the select button. The whole card selects it.
+ * With `action` (the /pricing page) the card doesn't select: `action` replaces the button.
+ */
+export function PlanTierCard({
+  plan,
+  selected = false,
+  onSelect,
+  action,
+  footnote,
+  className = "",
+}: {
+  plan: PricingPlan;
+  selected?: boolean;
+  onSelect?: () => void;
+  action?: ReactNode;
+  /** A line under the benefits, e.g. when the listing goes live */
+  footnote?: string;
+  className?: string;
+}) {
+  const recommended = plan.badge === "recommended";
+
+  return (
+    // shortcut: the click on the card is for pointers; keyboards and screen readers use the button below
+    <article
+      onClick={onSelect}
+      className={`relative flex ${onSelect ? "cursor-pointer" : ""} flex-col gap-4 rounded-2xl border-2 bg-white p-5 transition-shadow hover:shadow-md ${
+        selected ? "border-brand-600 shadow-md ring-4 ring-brand-100" : recommended ? "border-brand-400" : "border-slate-200"
+      } ${className}`}
+    >
+      {plan.badge && (
+        <span
+          className={`absolute -top-3 right-4 rounded-full px-3 py-1 text-xs font-bold text-white shadow ${
+            recommended ? "bg-brand-600" : "bg-navy-900"
+          }`}
+        >
+          {BADGE_LABELS[plan.badge]}
+        </span>
+      )}
+      <PlanIllustration plan={plan.id} className="mx-auto h-32 w-auto" />
+      <h3 className="text-lg font-extrabold text-slate-900">{plan.name}</h3>
+
+      <div className="flex flex-col">
+        <span className="flex items-baseline gap-1">
+          <span className="text-3xl font-extrabold text-brand-700">{formatPrice(plan.price)}</span>
+          <span className="text-sm text-slate-500">/ {periodLabel(plan)}</span>
+        </span>
+        <span className="mt-1 text-xs text-slate-500">כולל מע״מ</span>
+        <span className="mt-2 text-sm font-semibold text-slate-700">עד {plan.maxInstallments} תשלומים ללא ריבית</span>
+      </div>
+
+      <div className="flex-1 border-t border-slate-100 pt-4">
+        {plan.includesLine && <p className="mb-2 text-sm font-semibold text-slate-900">{plan.includesLine}</p>}
+        <ul className="space-y-2">
+          {plan.benefits.map((benefit) => (
+            <li key={benefit} className="flex items-start gap-2 text-sm text-slate-700">
+              <span aria-hidden="true" className="text-emerald-600">✓</span>
+              {benefit}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {footnote && <p className="text-xs text-slate-500">{footnote}</p>}
+
+      {action ?? (
+      <Button
+        type="button"
+        variant={selected ? "primary" : "outline"}
+        aria-pressed={selected}
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect?.();
+        }}
+        className="w-full"
+      >
+        {selected ? "המסלול נבחר ✓" : "בחירת המסלול"}
+      </Button>
+      )}
+    </article>
+  );
+}

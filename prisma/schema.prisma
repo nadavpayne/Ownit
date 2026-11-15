@@ -60,6 +60,22 @@ enum VerificationStatus {
   REJECTED
 }
 
+enum ListingTier {
+  basic
+  featured
+  fast
+}
+
+// Who pays for a listing. legacy_free: every listing from before paid plans, and any listing
+// published while payments are off; it is never charged. The others belong to a plan bought
+// in the add-business wizard, and only "paid" may be published.
+enum BillingStatus {
+  legacy_free
+  pending
+  paid
+  failed
+}
+
 model User {
   id               String    @id @default(cuid())
   fullName         String
@@ -226,16 +242,30 @@ model Business {
   utmMedium       String?
   utmCampaign     String?
 
-  status             BusinessStatus     @default(PENDING)
+  status              BusinessStatus     @default(PENDING)
   // Set to PENDING once the seller uploads at least one verification document
-  verificationStatus VerificationStatus @default(NONE)
-  isFeatured         Boolean            @default(false)
+  verificationStatus  VerificationStatus @default(NONE)
+  isFeatured          Boolean            @default(false)
+  // The plan bought in the wizard (lib/pricing): 90 days, paid once in up to 3 installments.
+  // legacy_free listings stay "basic" with no plan details.
+  tier                ListingTier        @default(basic)
+  billingStatus       BillingStatus      @default(legacy_free)
+  // ₪ paid for the plan, VAT included
+  planAmount          Int?
+  planInstallments    Int?
+  // Set when the payment goes through; the end is 90 days later
+  planStartsAt        DateTime?
+  planEndsAt          DateTime?
   // When it was last added to "עסקים נבחרים": the home page shows the most recent first
-  featuredAt         DateTime?
-  viewCount          Int                @default(0)
-  soldAt             DateTime?
-  createdAt          DateTime           @default(now())
-  updatedAt          DateTime           @updatedAt
+  featuredAt          DateTime?
+  planAutoRenew       Boolean            @default(false)
+  // The "פרסום בתשלום" terms the seller agreed to at checkout (content/legal/config.ts), and when
+  paidTermsVersion    String?
+  paidTermsAcceptedAt DateTime?
+  viewCount           Int                @default(0)
+  soldAt              DateTime?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
 
   sellerId String
   seller   User   @relation("SellerBusinesses", fields: [sellerId], references: [id])

@@ -28,6 +28,7 @@ import { FavoriteButton } from "@/components/business/FavoriteButton";
 import { ListingInquiry } from "@/components/business/ListingInquiry";
 import { whatsappShareHref } from "@/lib/listingContact";
 import { ModerationActions } from "@/components/business/ModerationActions";
+import { BillingAdminLine } from "@/components/admin/BillingAdminLine";
 import { RemoveListingButton } from "@/components/admin/RemoveListingButton";
 import { FeaturedToggleButton } from "@/components/admin/FeaturedToggleButton";
 import { AdminListingTools } from "@/components/admin/AdminListingTools";
@@ -116,6 +117,14 @@ export default async function BusinessDetailPage({
   // Where the seller came from, for the admin box (the public listing query leaves it out)
   const trafficSource = isAdmin
     ? await prisma.business.findUnique({ where: { id }, select: { trafficReferrer: true, utmSource: true, utmCampaign: true } })
+    : null;
+
+  // The package ordered for this listing and whether it is paid, for the admin's "סמן כשולם"
+  const billing = isAdmin
+    ? await prisma.business.findUnique({
+        where: { id },
+        select: { tier: true, billingStatus: true, planAmount: true, planInstallments: true, planEndsAt: true },
+      })
     : null;
 
   const favorite = session?.user
@@ -259,6 +268,7 @@ export default async function BusinessDetailPage({
       {business.status === "PENDING" && isOwnerOrAdmin && (
         <div className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-700">
           <p>העסק ממתין לאישור אדמין ואינו מוצג עדיין באתר לציבור.</p>
+          {billing && <BillingAdminLine businessId={business.id} billing={billing} />}
           {isAdmin && (
             <div className="mt-3">
               <ModerationActions businessId={business.id} hasDocuments={verificationDocuments.length > 0} />

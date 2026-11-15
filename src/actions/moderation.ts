@@ -27,9 +27,13 @@ export async function moderateBusiness(
 
   const previous = await prisma.business.findUnique({
     where: { id: businessId },
-    select: { status: true, _count: { select: { verificationDocuments: true } } },
+    select: { status: true, billingStatus: true, _count: { select: { verificationDocuments: true } } },
   });
   if (!previous) return { success: false, error: "העסק לא נמצא" };
+  // A listing bought through the wizard goes live only once paid (legacy_free listings never pay)
+  if (decision === "approve" && (previous.billingStatus === "pending" || previous.billingStatus === "failed")) {
+    return { success: false, error: "המודעה עוד לא שולמה, ואי אפשר לפרסם אותה" };
+  }
 
   const hasDocuments = previous._count.verificationDocuments > 0;
   if (decision === "approve" && hasDocuments && verified === undefined) {

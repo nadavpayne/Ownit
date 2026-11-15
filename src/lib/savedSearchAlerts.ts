@@ -31,7 +31,7 @@ export async function notifyMatchingSavedSearches(business: PublishedBusiness) {
   });
   const matches = searches.filter((s) => listingMatchesDream(toDreamCriteria(s), listing));
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ownit-il.com";
 
   await Promise.all(
     matches.map(async (match) => {

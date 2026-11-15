@@ -83,8 +83,12 @@ export function SellExplainer() {
         </p>
       ))}
       <p className="mt-2 leading-relaxed">
-        התנאים המלאים מופיעים ב
-        <Link href="/terms" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
+        כל החבילות וההטבות בעמוד{" "}
+        <Link href="/pricing" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
+          המחירים
+        </Link>
+        , והתנאים המלאים ב
+        <Link href="/terms#paid-listings" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
           תקנון
         </Link>
         .

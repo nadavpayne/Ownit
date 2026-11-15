@@ -1,55 +1,46 @@
 "use server";
 
 import { auth } from "@/lib/auth";
-import { getPlan } from "@/lib/plans";
-import { getPaymentProvider } from "@/lib/payments";
-import { parseCardFields, type CardFieldErrors } from "@/lib/validations/payment";
+import { prisma } from "@/lib/prisma";
+import { getPricingPlan, parseInstallments } from "@/lib/pricing";
+import { createCheckout } from "@/lib/payments/checkout";
 import { createBusiness } from "@/actions/business";
+import { PAID_TERMS_VERSION } from "@/content/legal/config";
 
-export type PayAndPublishResult =
-  | { success: true; businessId: string }
-  | { success: false; error: string; fieldErrors?: CardFieldErrors };
-
-const CARD_KEYS = ["cardNumber", "cardExpiry", "cardCvv", "cardHolderName", "cardHolderId"] as const;
+export type StartCheckoutResult =
+  | { success: true; businessId: string; checkoutUrl: string | null }
+  | { success: false; error: string };
 
 /**
- * The last step of the add-business wizard: charges the chosen plan through the
- * PaymentProvider and, only if the charge succeeds, saves the listing exactly as
- * createBusiness always has. A declined card saves nothing. The card details are
- * passed to the provider and dropped; they are never stored or logged.
+ * "לתשלום" at the end of the add-business wizard: saves the listing exactly as createBusiness
+ * always has (status PENDING), then starts its payment through createCheckout. The plan and
+ * the amount come from the server's price config, never the form.
  */
-export async function payAndPublish(formData: FormData): Promise<PayAndPublishResult> {
+export async function startCheckout(formData: FormData): Promise<StartCheckoutResult> {
   const session = await auth();
   if (!session?.user) return { success: false, error: "יש להתחבר כדי להעלות עסק" };
 
-  const plan = getPlan(String(formData.get("planId") ?? ""));
+  const plan = getPricingPlan(formData.get("planId"));
   if (!plan) return { success: false, error: "יש לבחור מסלול פרסום" };
-  if (formData.get("termsAccepted") !== "true") {
-    return { success: false, error: "יש לאשר את תנאי השימוש ואת תנאי ההתחייבות" };
-  }
-
-  const parsed = parseCardFields({
-    number: String(formData.get("cardNumber") ?? ""),
-    expiry: String(formData.get("cardExpiry") ?? ""),
-    cvv: String(formData.get("cardCvv") ?? ""),
-    holderName: String(formData.get("cardHolderName") ?? ""),
-    holderId: String(formData.get("cardHolderId") ?? ""),
-  });
-  // The card leaves the request here: nothing after this point (createBusiness included) sees it
-  CARD_KEYS.forEach((key) => formData.delete(key));
-  if (!parsed.ok) return { success: false, error: "יש לתקן את פרטי הכרטיס", fieldErrors: parsed.fieldErrors };
-
-  const charge = await getPaymentProvider().startSubscription({
-    // shortcut: no Subscription record yet (demo, no DB changes), so the reference is a one-off id; a real provider needs a stored subscription to match its webhooks to
-    reference: `ownit_${crypto.randomUUID()}`,
-    monthlyAmount: plan.monthlyPrice,
-    months: plan.months,
-    description: `Ownit – פרסום מודעה ל-${plan.months} חודשים`,
-    card: parsed.card,
-  });
-  if (!charge.ok) return { success: false, error: charge.error };
+  const installments = parseInstallments(plan, formData.get("installments"));
+  if (!installments) return { success: false, error: "מספר התשלומים לא תקין" };
+  if (formData.get("termsAccepted") !== "true") return { success: false, error: "יש לאשר את התקנון ואת תנאי הפרסום בתשלום" };
 
   const created = await createBusiness(formData);
   if (!created.success) return created;
-  return { success: true, businessId: created.businessId };
+
+  // Which "פרסום בתשלום" terms the seller agreed to, and when: the record if a refund is ever disputed
+  await prisma.business
+    .update({ where: { id: created.businessId }, data: { paidTermsVersion: PAID_TERMS_VERSION, paidTermsAcceptedAt: new Date() } })
+    .catch((error) => console.error("Could not record the terms consent on listing", created.businessId, error));
+
+  const checkout = await createCheckout(created.businessId, plan.id, installments).catch(
+    () => ({ ok: false, error: "לא הצלחנו לפתוח את התשלום. נסו שוב בעוד רגע." }) as const
+  );
+  if (!checkout.ok) {
+    // The listing is saved but its order isn't: mark it so it can't be published unpaid
+    await prisma.business.update({ where: { id: created.businessId }, data: { billingStatus: "failed" } }).catch(() => {});
+    return { success: false, error: checkout.error };
+  }
+  return { success: true, businessId: created.businessId, checkoutUrl: checkout.checkoutUrl };
 }

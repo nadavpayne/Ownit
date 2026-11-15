@@ -4,15 +4,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { upload } from "@vercel/blob/client";
-import { payAndPublish, type PayAndPublishResult } from "@/actions/checkout";
+import { startCheckout, type StartCheckoutResult } from "@/actions/checkout";
 import { createBusiness } from "@/actions/business";
 import { PAYMENTS_ENABLED } from "@/lib/payments/enabled";
+import type { PlanId } from "@/lib/pricing";
 import { trackEvent } from "@/lib/trackEvent";
 import {
   INITIAL_CHECKOUT_CHOICE,
   WizardCheckout,
   type CheckoutChoice,
-  type CheckoutPayment,
 } from "@/components/checkout/WizardCheckout";
 import { WizardListingPreview } from "@/components/business/WizardListingPreview";
 import { Button } from "@/components/ui/Button";
@@ -223,6 +223,7 @@ export function AddBusinessWizard({
   userPhone,
   isSignedIn,
   directUpload,
+  initialPlan,
 }: {
   categoryGroups: CategoryGroup[];
   cities: City[];
@@ -238,6 +239,8 @@ export function AddBusinessWizard({
   isSignedIn: boolean;
   /** Upload files from the browser straight to Blob storage (production). */
   directUpload: boolean;
+  /** The package chosen before the wizard (/add-business?plan=…) */
+  initialPlan?: PlanId;
 }) {
   const router = useRouter();
 
@@ -264,12 +267,13 @@ export function AddBusinessWizard({
   }, [stepIndex]);
   const [signedIn, setSignedIn] = useState(isSignedIn);
   const [showAuth, setShowAuth] = useState(false);
-  // After the last details step: plan → payment → success (components/checkout/WizardCheckout)
+  // After the last details step: plan and order summary, then the payment (components/checkout/WizardCheckout)
   const [showCheckout, setShowCheckout] = useState(false);
   // Payments off: "פרסום העסק" saves the listing directly (publishFree)
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [checkoutChoice, setCheckoutChoice] = useState<CheckoutChoice>(INITIAL_CHECKOUT_CHOICE);
+  // A package picked on /pricing or /checkout arrives preselected
+  const [checkoutChoice, setCheckoutChoice] = useState<CheckoutChoice>({ ...INITIAL_CHECKOUT_CHOICE, planId: initialPlan ?? INITIAL_CHECKOUT_CHOICE.planId });
   const [calculatorOpen, setCalculatorOpen] = useState(false);
   const [draftLoaded, setDraftLoaded] = useState(false);
   const [filesNotRestored, setFilesNotRestored] = useState(false);
@@ -440,20 +444,16 @@ export function AddBusinessWizard({
     requestAnimationFrame(() => document.getElementById("price")?.focus());
   }
 
-  /** Sends the listing with the chosen plan and card: paid and saved together, or neither. */
-  async function publish(payment: CheckoutPayment): Promise<PayAndPublishResult> {
+  /** "לתשלום": saves the listing with the chosen plan and starts its payment. */
+  async function checkout(choice: CheckoutChoice): Promise<StartCheckoutResult> {
     const formData = await listingFormData();
     if (typeof formData === "string") return { success: false, error: formData };
 
-    formData.set("planId", payment.planId);
-    formData.set("termsAccepted", String(payment.termsAccepted));
-    formData.set("cardNumber", payment.card.number);
-    formData.set("cardExpiry", payment.card.expiry);
-    formData.set("cardCvv", payment.card.cvv);
-    formData.set("cardHolderName", payment.card.holderName);
-    formData.set("cardHolderId", payment.card.holderId);
+    formData.set("planId", choice.planId);
+    formData.set("installments", String(choice.installments));
+    formData.set("termsAccepted", String(choice.termsAccepted));
 
-    const result = await payAndPublish(formData);
+    const result = await startCheckout(formData);
     if (result.success) {
       clearDraft();
       router.refresh();
@@ -557,11 +557,10 @@ export function AddBusinessWizard({
     return (
       <div className="mx-auto max-w-5xl px-4 py-10">
         <WizardCheckout
-          listingTitle={state.title}
           choice={checkoutChoice}
           onChoiceChange={setCheckoutChoice}
           onBackToDetails={() => setShowCheckout(false)}
-          publish={publish}
+          startCheckout={checkout}
           preview={
             <WizardListingPreview
               title={state.title}

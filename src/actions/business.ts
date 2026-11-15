@@ -128,6 +128,9 @@ export async function createBusiness(
 
   const business = await prisma.business.create({
     data: {
+      // Every new listing waits for its package to be paid (startCheckout sets the plan), so calling
+      // this action directly can't produce a listing that may be approved for free
+      billingStatus: "pending",
       title: data.title,
       type: data.type,
       categoryId: data.categoryId,

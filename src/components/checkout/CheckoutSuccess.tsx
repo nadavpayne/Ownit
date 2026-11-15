@@ -1,32 +1,24 @@
 import Link from "next/link";
-import { commitmentEnd, monthsLabel, type Plan } from "@/lib/plans";
-import { formatPrice } from "@/lib/format";
+import { getPricingPlan, type PlanId } from "@/lib/pricing";
+import { OrderSummary } from "./OrderSummary";
 
-const dateFormat = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jerusalem" });
-
-/** Shown after a successful payment: the plan, the monthly charge and when the commitment ends. */
-export function CheckoutSuccess({ plan, businessId, paidAt }: { plan: Plan; businessId: string; paidAt: Date }) {
-  const rows = [
-    ["מסלול", `פרסום ל-${monthsLabel(plan.months)}`],
-    ["חיוב חודשי", `${formatPrice(plan.monthlyPrice)} (כולל מע"מ)`],
-    ["סיום ההתחייבות", dateFormat.format(commitmentEnd(paidAt, plan.months))],
-  ];
-
+/**
+ * Shown once the listing is saved and its order placed, while card payment is not online yet:
+ * the team collects the payment by phone and marks it paid in the admin (actions/billingAdmin.ts).
+ */
+export function CheckoutSuccess({ planId, installments, businessId }: { planId: PlanId; installments: number; businessId: string }) {
+  const plan = getPricingPlan(planId)!;
   return (
     <div className="mx-auto max-w-xl py-4 text-center">
-      <h1 className="text-2xl font-extrabold text-slate-900 md:text-3xl">העסק שלך באוויר! 🎉</h1>
+      <h1 className="text-2xl font-extrabold text-slate-900 md:text-3xl">ההזמנה התקבלה</h1>
       <p className="mt-3 text-slate-600">
-        המודעה נשמרה ועוברת בדיקה קצרה של צוות Ownit, כמו כל מודעה חדשה. נעדכן אותך במייל כשהיא תתפרסם.
+        המודעה נשמרה וממתינה לתשלום. נציג Ownit יתקשר אליך תוך יום עסקים אחד להשלמת התשלום, והמודעה תעלה לאתר תוך 24 שעות
+        מהתשלום. נעדכן אותך במייל כשהיא מתפרסמת.
       </p>
 
-      <dl className="mt-8 space-y-2 rounded-2xl border border-slate-200 bg-slate-50 p-5 text-start text-sm">
-        {rows.map(([label, value]) => (
-          <div key={label} className="flex justify-between gap-4">
-            <dt className="text-slate-600">{label}</dt>
-            <dd className="font-semibold text-slate-900">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="mt-8 text-start">
+        <OrderSummary plan={plan} installments={installments} />
+      </div>
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
         <Link

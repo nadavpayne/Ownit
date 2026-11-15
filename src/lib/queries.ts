@@ -5,6 +5,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { getRegionCities, type RegionValue } from "@/lib/regions";
 import { getListingPath } from "@/lib/seo/slugs";
 import { typesForGroupSlug } from "@/lib/listingTypeGroups";
+import { activePlanWhere, sortByTier } from "@/lib/listingTiers";
 
 // Public queries use explicit `select`s so the private contact fields
 // (contactName / contactEmail / contactPhone) can never leak into public pages.
@@ -17,6 +18,10 @@ export const CARD_SELECT = {
   type: true,
   verificationStatus: true,
   listingNumber: true, category: { select: { name: true, slug: true } },
+  // The paid package, for the bigger cards and the order of results (lib/listingTiers)
+  tier: true,
+  billingStatus: true,
+  planEndsAt: true,
   city: { select: { name: true } },
   // The exact turnover only shows where the seller chose exact numbers (BusinessCard checks).
   // Card rows stay on the server: cards are server components, never props of client ones.
@@ -28,14 +33,24 @@ function priceDistance(price: ListingPrice, target: number) {
   return price == null ? Infinity : Math.abs(Number(price) - target);
 }
 
+/** "עסקים נבחרים": listings on a running מכירה מהירה package first, then the ones featured in the admin. */
 export async function getFeaturedBusinesses(limit = 6) {
-  const rows = await prisma.business.findMany({
-    where: { status: "PUBLISHED", isFeatured: true },
-    select: CARD_SELECT,
-    orderBy: [{ featuredAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
-    take: limit,
-  });
-  return rows;
+  const [fast, featured] = await Promise.all([
+    prisma.business.findMany({
+      where: { status: "PUBLISHED", ...activePlanWhere("fast") },
+      select: CARD_SELECT,
+      orderBy: { planStartsAt: "asc" },
+      take: limit,
+    }),
+    prisma.business.findMany({
+      where: { status: "PUBLISHED", isFeatured: true },
+      select: CARD_SELECT,
+      orderBy: [{ featuredAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
+      take: limit,
+    }),
+  ]);
+  const seen = new Set(fast.map((b) => b.id));
+  return [...fast, ...featured.filter((b) => !seen.has(b.id))].slice(0, limit);
 }
 
 export async function getRecentBusinesses(limit = 8) {
@@ -182,7 +197,8 @@ export async function searchBusinesses(filters: BusinessSearchFilters) {
     select: CARD_SELECT,
     orderBy,
   });
-  return rows;
+  // On the default order, listings on a paid package come first
+  return filters.sort === "price_asc" || filters.sort === "price_desc" ? rows : sortByTier(rows);
 }
 
 export async function countBusinesses(filters: BusinessSearchFilters) {

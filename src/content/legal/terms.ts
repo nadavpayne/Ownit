@@ -1,7 +1,50 @@
 import { LEGAL_DETAILS as L, TERMS_UPDATED } from "@/content/legal/config";
-import type { LegalDocumentContent } from "@/content/legal/types";
+import type { LegalDocumentContent, LegalSection } from "@/content/legal/types";
+import { CHARGES_ONLY_FOR_ADS, PRICING_PLANS, periodLabel } from "@/lib/pricing";
+import { formatPrice } from "@/lib/format";
 
 // Terms of use. Bump TERMS_VERSION in config.ts after a change in substance.
+
+const plan = PRICING_PLANS[0];
+
+/** "פרסום בתשלום": the paid packages, agreed to on the last step of the add-business wizard. */
+const PAID_LISTINGS: LegalSection = {
+  id: "paid-listings",
+  title: "פרסום בתשלום",
+  blocks: [
+    {
+      type: "p",
+      text: `**השירותים והמחירים:** פרסום מודעה של עסק למכירה נעשה באחת מחבילות הפרסום: ${PRICING_PLANS.map((p) => `${p.name} (${formatPrice(p.price)})`).join(", ")}. כל חבילה היא ל-${periodLabel(plan)} (${plan.durationDays} יום). המחירים כוללים מע"מ, וההטבות של כל חבילה מפורטות בעמוד [המחירים](/pricing). ${CHARGES_ONLY_FOR_ADS}`,
+    },
+    {
+      type: "ul",
+      items: [
+        `**אמצעי ותנאי התשלום:** התשלום על כל התקופה נעשה מראש בכרטיס אשראי, בתשלום אחד או בעד ${plan.maxInstallments} תשלומים ללא ריבית. הסליקה נעשית אצל ספק סליקה חיצוני, ופרטי הכרטיס אינם נשמרים אצל Ownit. עד שהתשלום המקוון באתר נפתח, נציג Ownit יוצר קשר עם המפרסם להשלמת התשלום.`,
+        "**אספקת השירות:** המודעה עולה לאתר תוך 24 שעות מקבלת התשלום, אחרי בדיקה של צוות Ownit לפי פרק [פרסום מודעות](#listings). אם Ownit דוחה את המודעה לפני שעלתה לאתר, התשלום יוחזר במלואו.",
+        "**משך השירות:** תקופת הפרסום מתחילה ביום שהתשלום התקבל ומסתיימת כעבור 90 יום. החבילה אינה מתחדשת אוטומטית. בסוף התקופה אפשר לחדש אותה במחיר החידוש שמוצג באתר באותה עת.",
+        "**אין התחייבות לתוצאה.** Ownit אינה מתחייבת שהעסק יימכר, למספר צפיות, פניות או קונים, למחיר כלשהו או לזמן מכירה. ההטבות של כל חבילה נוגעות לאופן ההצגה של המודעה באתר ובערוצי Ownit בלבד.",
+        "**האחריות לתוכן המודעה** ולנכונותו מוטלת על המפרסם, כמפורט בפרק [פרסום מודעות](#listings).",
+      ],
+    },
+  ],
+};
+
+/** "ביטולים והחזרים": its own chapter, with the full policy on /refund-policy. */
+const CANCELLATIONS: LegalSection = {
+  id: "cancellations",
+  title: "ביטולים והחזרים",
+  blocks: [
+    {
+      type: "ul",
+      items: [
+        "**אין ביטולים ואין החזרים כספיים.** התשלום על חבילת פרסום הוא סופי ואינו מוחזר מרגע שהמודעה עלתה לאתר.",
+        "אין החזר, מלא או חלקי, גם כשהעסק נמכר במהלך תקופת הפרסום (דרך Ownit או בכל דרך אחרת), כשהמפרסם מחליט להסיר את המודעה, או כשהמפרסם מבקש לבטל מכל סיבה אחרת.",
+        "המודעה ממשיכה להיות זמינה עד סוף התקופה ששולמה. אם העסק נמכר, אפשר לסמן אותו \"נמכר\" או להסיר את המודעה.",
+        "כל הפרטים ודרכי הפנייה בנושא חיובים ב[מדיניות הביטולים וההחזרים](/refund-policy).",
+      ],
+    },
+  ],
+};
 
 export const TERMS_OF_USE: LegalDocumentContent = {
   title: "תקנון ותנאי שימוש",
@@ -49,7 +92,7 @@ export const TERMS_OF_USE: LegalDocumentContent = {
           items: [
             "**Ownit אינה צד לעסקה** בין הקונה למוכר, ואינה אחראית לקיומה, לתנאיה או לתוצאותיה. המשא ומתן, הבדיקות וההסכם נעשים ישירות בין הצדדים.",
             "**המידע באתר אינו ייעוץ** משפטי, חשבונאי, פיננסי או מיסויי. לפני קנייה או מכירה של עסק מומלץ להיעזר בעורך דין, ברואה חשבון ובאנשי מקצוע מתאימים.",
-            "השירות ניתן כיום ללא תשלום. אם Ownit תחליט לגבות תשלום על שירות כלשהו, היא תודיע על כך מראש, והתשלום יחול רק על מי שיבחר להשתמש בשירות בתשלום.",
+            "פרסום מודעה של עסק למכירה כרוך בתשלום לפי החבילה שנבחרה, כמפורט בפרק [פרסום בתשלום](#paid-listings). החיפוש, הצפייה במודעות והפנייה על עסק הם בלי תשלום לקונים.",
           ],
         },
       ],
@@ -91,6 +134,8 @@ export const TERMS_OF_USE: LegalDocumentContent = {
         },
       ],
     },
+    PAID_LISTINGS,
+    CANCELLATIONS,
     {
       id: "verified-revenue",
       title: "\"מחזור מאומת\"",

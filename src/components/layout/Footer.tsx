@@ -5,6 +5,8 @@ import { SocialLinks } from "@/components/layout/SocialLinks";
 import { GUIDES } from "@/content/guides";
 import { getTopCategoryGroups } from "@/lib/queries";
 import { CONTACT } from "@/lib/seo/site";
+import { LEGAL_DETAILS as L } from "@/content/legal/config";
+import { PaymentBadges } from "@/components/checkout/PaymentBadges";
 import { browsePath } from "@/lib/seo/slugs";
 
 const LINK = "hover:text-brand-600";
@@ -49,6 +51,7 @@ export async function Footer() {
             )}
             <Column title="כלים ומידע">
               <li><Link href="/add-business" className={LINK}>פרסום עסק</Link></li>
+              <li><Link href="/pricing" className={LINK}>מחירים</Link></li>
               <li><Link href="/calculator" className={LINK}>מחשבון שווי עסק</Link></li>
               <li><Link href="/dream-business" className={LINK}>עסק החלומות</Link></li>
               {GUIDES.length > 0 && <li><Link href="/guides" className={LINK}>מדריכים</Link></li>}
@@ -76,10 +79,16 @@ export async function Footer() {
           <p>© {new Date().getFullYear()} Ownit. כל הזכויות שמורות.</p>
           <Link href="/terms" className={LINK}>תקנון</Link>
           <Link href="/privacy" className={LINK}>מדיניות פרטיות</Link>
+          <Link href="/refund-policy" className={LINK}>מדיניות ביטולים והחזרים</Link>
           <CookieSettingsButton className={LINK} />
           <Link href="/accessibility" className={LINK}>הצהרת נגישות</Link>
           <Link href="/licenses" className={LINK}>רישיונות וקרדיטים</Link>
         </div>
+        {/* The business behind the site, as card companies and consumer law expect to see it */}
+        <p className="mt-3 text-center text-xs text-slate-500">
+          {L.entityName} | {L.entityId} | {L.address} | <span dir="ltr">{L.phone}</span> | {L.privacyEmail}
+        </p>
+        <PaymentBadges className="mt-3 justify-center" />
       </div>
     </footer>
   );

@@ -8,7 +8,7 @@ import { getListingPath, type ListingPathData } from "@/lib/seo/slugs";
 // No server-only imports: the forward modal renders the same HTML as a preview.
 
 export function siteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://ownit-il.com").replace(/\/$/, "");
 }
 
 export function layout(title: string, body: string): string {

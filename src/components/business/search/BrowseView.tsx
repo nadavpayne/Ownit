@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import { BusinessCard } from "@/components/business/BusinessCard";
+import { TierCard } from "@/components/business/TierCard";
 import { AlertPromptCard } from "@/components/business/search/AlertPromptCard";
-
-const ALERT_PROMPT_AFTER = 9;
+import { activeTier } from "@/lib/listingTiers";
+import { getDescriptionSnippets } from "@/lib/tierCardQueries";
 import { BusinessSearch } from "@/components/business/search/BusinessSearch";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getBrowseData } from "@/lib/browse";
@@ -12,6 +13,8 @@ import { toBusinessFilters, type SearchState } from "@/lib/businessSearch";
 import { browseJsonLd, type Crumb } from "@/lib/seo/jsonLd";
 import { getListingPath } from "@/lib/seo/slugs";
 import { typePathFor } from "@/lib/seo/typePages";
+
+const ALERT_PROMPT_AFTER = 9;
 
 /**
  * What "שמירת חיפוש" can store, or null when it can't store this search as-is.
@@ -57,6 +60,9 @@ export async function BrowseView({
     getBrowseData(),
     searchBusinesses(toBusinessFilters(state)),
   ]);
+  // Listings on the מכירה מהירה and מודגש packages get the bigger TierCard with a description
+  const tierOf = (b: (typeof businesses)[number]) => activeTier(b);
+  const snippets = await getDescriptionSnippets(businesses.filter((b) => tierOf(b) !== "basic").map((b) => b.id));
 
   return (
     <>
@@ -99,17 +105,29 @@ export async function BrowseView({
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-            {businesses.map((business, i) => (
-              <Fragment key={business.id}>
-                <BusinessCard
-                  business={business}
-                  rowOnMobile
-                  categoryHref={ownCategories?.includes(business.category.slug) ? undefined : typePathFor(business.category.slug)}
-                />
-                {/* The alert prompt after the 9th result, or after the last one in a shorter list */}
-                {i === Math.min(ALERT_PROMPT_AFTER, businesses.length) - 1 && <AlertPromptCard />}
-              </Fragment>
-            ))}
+            {businesses.map((business, i) => {
+              const tier = tierOf(business);
+              const card =
+                tier === "basic" ? (
+                  <BusinessCard
+                    business={business}
+                    rowOnMobile
+                    categoryHref={ownCategories?.includes(business.category.slug) ? undefined : typePathFor(business.category.slug)}
+                  />
+                ) : (
+                  <div className="col-span-full">
+                    <TierCard business={business} tier={tier} description={snippets[business.id] ?? ""} />
+                  </div>
+                );
+              // The alert prompt after the 9th result, or after the last one in a shorter list
+              const promptHere = i === Math.min(ALERT_PROMPT_AFTER, businesses.length) - 1;
+              return (
+                <Fragment key={business.id}>
+                  {card}
+                  {promptHere && <AlertPromptCard />}
+                </Fragment>
+              );
+            })}
           </div>
         )}
       </BusinessSearch>

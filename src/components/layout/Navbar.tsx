@@ -12,6 +12,7 @@ const NAV_LINKS = [
   { href: "/add-business", label: "פרסום עסק למכירה" },
   { href: "/dream-business", label: "עסק החלומות" },
   { href: "/calculator", label: "מחשבון שווי" },
+  { href: "/pricing", label: "מחירים" },
 ];
 
 export function Navbar() {
@@ -57,6 +58,7 @@ export function Navbar() {
             <circle cx="12" cy="8" r="4.5" />
             <path d="M3.5 21.5c0-4.7 3.8-7.5 8.5-7.5s8.5 2.8 8.5 7.5z" />
           </svg>
+          <span className="sr-only">{status === "authenticated" ? "החשבון שלי" : "התחברות או הרשמה"}</span>
         </Link>
       </nav>
 

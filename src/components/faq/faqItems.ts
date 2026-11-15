@@ -1,7 +1,6 @@
 import { SHOW_DRAFTS } from "@/lib/drafts";
 import { formatPrice } from "@/lib/format";
-import { PLANS, SOLD_STOPS_BILLING } from "@/lib/plans";
-import { PAYMENTS_ENABLED } from "@/lib/payments/enabled";
+import { PRICING_PLANS, periodLabel } from "@/lib/pricing";
 
 // Shared by the FAQ page, the FAQ section at the bottom of the home page and the FAQPage
 // structured data on /faq, so the visible answers and the structured ones never drift apart.
@@ -9,11 +8,15 @@ import { PAYMENTS_ENABLED } from "@/lib/payments/enabled";
 
 type FaqItem = { question: string; answer: string; todo?: true };
 
-/** The cost answer follows the site: the plan prices once payments are on, free until then. */
-const COST_ANSWER = PAYMENTS_ENABLED
-  ? `${PLANS.map((p) => `${formatPrice(p.monthlyPrice)} לחודש בהתחייבות ל-${p.months} חודשים`).join(", ")} (המחירים כוללים מע״מ). ` +
-    `תנאי הפרסום זהים בכל המסלולים, ואין עמלה על המכירה. ${SOLD_STOPS_BILLING.body}`
-  : "כרגע פרסום עסק ב-Ownit הוא ללא עלות, ואין עמלה על המכירה.";
+/** The cost answer: the packages from lib/pricing (all the details on /pricing). */
+const COST_ANSWER =
+  `${PRICING_PLANS.map((p) => `${p.name} ${formatPrice(p.price)}`).join(", ")}, כל חבילה ל-${periodLabel(PRICING_PLANS[0])} בתשלום אחד מראש, ` +
+  `עד ${PRICING_PLANS[0].maxInstallments} תשלומים ללא ריבית (המחירים כוללים מע״מ). כל ההטבות בעמוד המחירים באתר. ` +
+  "אין עמלה על המכירה, ולקונים החיפוש והפנייה הם בלי תשלום.";
+
+const REFUND_ANSWER =
+  "לא. התשלום על חבילת פרסום סופי ואינו מוחזר מרגע שהמודעה עלתה לאתר, גם אם העסק נמכר במהלך התקופה, גם אם מסירים את המודעה וגם בביטול מכל סיבה אחרת. " +
+  "המודעה נשארת באתר עד סוף התקופה ששולמה. כל הפרטים במדיניות הביטולים וההחזרים, ושאלות על חיובים: help@ownit-il.com או 053-532-2209.";
 
 const ALL_ITEMS: FaqItem[] = [
   {
@@ -29,6 +32,10 @@ const ALL_ITEMS: FaqItem[] = [
   {
     question: "כמה עולה לפרסם עסק?",
     answer: COST_ANSWER,
+  },
+  {
+    question: "האם אפשר לקבל החזר?",
+    answer: REFUND_ANSWER,
   },
   {
     question: "מה זה תג \"מחזור מאומת\" ואיך מקבלים אותו?",
