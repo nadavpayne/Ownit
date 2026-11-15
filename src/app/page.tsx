@@ -15,7 +15,9 @@ import {
   getFeaturedBusinesses,
   getRecentBusinesses,
   getRecentlySoldBusinesses,
+  getSiteStats,
 } from "@/lib/queries";
+import { AboutOwnit } from "@/components/home/AboutOwnit";
 import { FAQ_ITEMS } from "@/components/faq/faqItems";
 import { faqJsonLd, siteJsonLd, webPageJsonLd } from "@/lib/seo/jsonLd";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -38,13 +40,14 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [categoryGroups, cities, featured, recent, sold, lastUpdate] = await Promise.all([
+  const [categoryGroups, cities, featured, recent, sold, lastUpdate, stats] = await Promise.all([
     getCategoryGroups(),
     getCities(),
     getFeaturedBusinesses(),
     getRecentBusinesses(20),
     getRecentlySoldBusinesses(),
     getLastListingUpdate(),
+    getSiteStats(),
   ]);
 
   return (
@@ -140,6 +143,8 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      <AboutOwnit stats={stats} />
 
       <FaqSection />
 
