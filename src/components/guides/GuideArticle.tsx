@@ -1,4 +1,10 @@
+import Link from "next/link";
 import type { MarkdownGuide } from "@/content/guides/markdownGuides";
+import { ORG_FACTS } from "@/lib/seo/site";
+
+/** "2026-11-13" → "13 בנובמבר 2026" */
+const formatGuideDate = (iso: string) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jerusalem" });
 
 // Typography for the rendered markdown: headings, lists, tables, links and the checklist.
 // Kept here as child selectors so the markdown HTML needs no classes of its own.
@@ -28,6 +34,15 @@ export function GuideArticle({ guide }: { guide: MarkdownGuide }) {
         </p>
       )}
       <h1 className="text-2xl font-extrabold text-slate-900 md:text-3xl">{guide.title}</h1>
+      {/* Who wrote it and when: what Google and AI engines look for before trusting a guide */}
+      <p className="mt-3 text-sm text-slate-500">
+        נכתב על ידי{" "}
+        <Link href="/about" className="font-semibold text-slate-700 underline-offset-2 hover:underline">
+          {ORG_FACTS.founder.name}
+        </Link>
+        , מייסד Ownit · עודכן ב-
+        <time dateTime={guide.modified}>{formatGuideDate(guide.modified)}</time>
+      </p>
       <div className={GUIDE_BODY_CLASS} dangerouslySetInnerHTML={{ __html: guide.html }} />
     </article>
   );

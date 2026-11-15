@@ -198,7 +198,15 @@ export function articleJsonLd(article: { title: string; description: string; pat
     datePublished: article.published,
     dateModified: article.updated,
     mainEntityOfPage: absoluteUrl(article.path),
-    author: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    // The founder as the named author (matches the byline on the page), working for Ownit
+    author: {
+      "@type": "Person",
+      name: ORG_FACTS.founder.nameEn,
+      alternateName: ORG_FACTS.founder.name,
+      jobTitle: "Founder",
+      url: absoluteUrl("/about"),
+      worksFor: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
+    },
     publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: absoluteUrl("/brand/logo.png") } },
   };
 }

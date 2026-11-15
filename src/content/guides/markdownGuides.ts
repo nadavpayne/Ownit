@@ -22,7 +22,7 @@ export type MarkdownGuide = {
   html: string;
   /** FAQ pairs for FAQPage JSON-LD, only when the file asks for it (faq_schema: true) */
   faqs: FaqPair[];
-  /** ISO date of this build: the files carry no dates, so Article.dateModified and the sitemap use it */
+  /** ISO date the guide was last edited: its `updated:` frontmatter, else this build date. Shown on the page and used by Article.dateModified and the sitemap */
   modified: string;
 };
 
@@ -46,7 +46,8 @@ function loadGuide(file: string): MarkdownGuide {
     reviewed: !data.review_required,
     html: renderGuideMarkdown(body),
     faqs: data.faq_schema === true ? extractFaqs(body) : [],
-    modified: BUILD_DATE,
+    // `updated:` must be YYYY-MM-DD; anything else falls back to the build date
+    modified: /^\d{4}-\d{2}-\d{2}$/.test(String(data.updated ?? "")) ? String(data.updated) : BUILD_DATE,
   };
 }
 
