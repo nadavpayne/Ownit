@@ -55,7 +55,7 @@ export default function PricingPage() {
 
       <div className="mx-auto mt-10 max-w-3xl space-y-3 rounded-2xl bg-slate-50 p-5 text-sm leading-relaxed text-slate-700">
         <p>
-          <strong>אין ביטולים ואין החזרים.</strong> התשלום על חבילה סופי מרגע שהמודעה עלתה לאתר, גם אם העסק נמכר במהלך
+          <strong>אין ביטולים ואין החזרים.</strong> התשלום על חבילה סופי ואינו מוחזר בשום מקרה, גם אם העסק נמכר במהלך
           התקופה. הפרטים ב
           <Link href="/refund-policy" className={LINK}>
             מדיניות הביטולים

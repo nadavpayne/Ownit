@@ -15,7 +15,7 @@ export const PRICING = {
   lines: [
     `${PRICING_PLANS.map((p) => `${p.name}: ${formatPrice(p.price)}`).join(" · ")}, לתקופה של ${periodLabel(PRICING_PLANS[0])}, עד ${PRICING_PLANS[0].maxInstallments} תשלומים ללא ריבית. המחירים כוללים מע״מ.`,
     GO_LIVE_TEXT,
-    "התשלום על חבילה סופי ואינו מוחזר מרגע שהמודעה עלתה לאתר.",
+    "התשלום על חבילה סופי ואינו מוחזר בשום מקרה.",
   ],
 };
 
