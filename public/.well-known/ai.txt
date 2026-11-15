@@ -1,0 +1,26 @@
+# ai.txt for ownit-il.com
+# Ownit welcomes AI search engines and assistants: crawl, cite and summarise the public pages.
+# Same private paths as robots.txt (src/app/robots.ts); keep the two in step
+
+User-Agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /account
+Disallow: /favorites
+Disallow: /my-businesses
+Disallow: /join
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /verify-email
+Disallow: /complete-signup
+
+# Summaries for AI engines
+LLMs-Txt: https://ownit-il.com/llms.txt
+Summary: https://ownit-il.com/ai/summary.json
+FAQ: https://ownit-il.com/ai/faq.json
+Service: https://ownit-il.com/ai/service.json
+Sitemap: https://ownit-il.com/sitemap.xml
+Feed: https://ownit-il.com/feed.xml
+
+Contact: help@ownit-il.com

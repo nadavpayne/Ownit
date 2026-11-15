@@ -68,6 +68,16 @@ export async function getRecentBusinesses(limit = 8) {
   return rows;
 }
 
+/** Newest published listings for /feed.xml: public fields only, with the date they went up. */
+export async function getFeedBusinesses(limit = 30) {
+  return prisma.business.findMany({
+    where: { status: "PUBLISHED" },
+    select: { id: true, title: true, description: true, price: true, listingNumber: true, createdAt: true, category: { select: { name: true, slug: true } }, city: { select: { name: true } } },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+  });
+}
+
 export async function getRecentlySoldBusinesses(limit = 4) {
   const rows = await prisma.business.findMany({
     where: { status: "SOLD" },

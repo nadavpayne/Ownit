@@ -39,6 +39,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="he" dir="rtl" className={`${heebo.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: A11Y_BOOT_SCRIPT }} />
+        {/* New-listings feed (app/feed.xml) on every page; a plain tag, since pages' own `alternates` would replace a metadata one */}
+        <link rel="alternate" type="application/rss+xml" title="Ownit – עסקים חדשים למכירה" href="/feed.xml" />
       </head>
       <body className="flex min-h-full flex-col">
         <DevStylesheetRefresh />
