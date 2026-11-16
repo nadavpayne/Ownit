@@ -9,13 +9,12 @@ export type TierFields = { listingNumber: number; tier: TierId; billingStatus: s
 /** Showcase מכירה מהירה listings, in the order they fill "עסקים נבחרים" on the home page. */
 export const SHOWCASE_FAST_ORDER = [1047, 1007, 1022, 1020, 1046];
 
+/** Showcase מודגש listings. */
+export const SHOWCASE_FEATURED = [1054, 1023, 1053, 1032, 1044];
+
 const SHOWCASE_TIERS: Record<number, TierId> = {
+  ...Object.fromEntries(SHOWCASE_FEATURED.map((n) => [n, "featured" as const])),
   ...Object.fromEntries(SHOWCASE_FAST_ORDER.map((n) => [n, "fast" as const])),
-  1054: "featured",
-  1023: "featured",
-  1053: "featured",
-  1032: "featured",
-  1044: "featured",
 };
 
 /** Prisma filter: paid listings of this tier whose period is still running. */

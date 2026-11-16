@@ -6,7 +6,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { getRegionCities, type RegionValue } from "@/lib/regions";
 import { getListingPath } from "@/lib/seo/slugs";
 import { typesForGroupSlug } from "@/lib/listingTypeGroups";
-import { activePlanWhere, activeTier, SHOWCASE_FAST_ORDER, sortByTier } from "@/lib/listingTiers";
+import { activePlanWhere, activeTier, SHOWCASE_FAST_ORDER, SHOWCASE_FEATURED, sortByTier } from "@/lib/listingTiers";
 
 // Public queries use explicit `select`s so the private contact fields
 // (contactName / contactEmail / contactPhone) can never leak into public pages.
@@ -59,14 +59,28 @@ export async function getFeaturedBusinesses(limit = 6) {
   return [...fastRows, ...featured.filter((b) => !seen.has(b.id))].slice(0, limit);
 }
 
+/**
+ * The home page's "עסקים שנוספו לאחרונה": listings on the מודגש package (399 ₪) always come first,
+ * newest first, then the real newest listings fill the rest. Fast-package listings are left to
+ * "עסקים נבחרים".
+ */
 export async function getRecentBusinesses(limit = 8) {
-  const rows = await prisma.business.findMany({
-    where: { status: "PUBLISHED" },
-    select: CARD_SELECT,
-    orderBy: { createdAt: "desc" },
-    take: limit,
-  });
-  return rows;
+  const [promoted, recent] = await Promise.all([
+    prisma.business.findMany({
+      where: { status: "PUBLISHED", OR: [activePlanWhere("featured"), { listingNumber: { in: SHOWCASE_FEATURED } }] },
+      select: CARD_SELECT,
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.business.findMany({
+      where: { status: "PUBLISHED" },
+      select: CARD_SELECT,
+      orderBy: { createdAt: "desc" },
+      take: limit,
+    }),
+  ]);
+  const top = promoted.filter((b) => activeTier(b) === "featured").slice(0, limit);
+  const seen = new Set(top.map((b) => b.id));
+  return [...top, ...recent.filter((b) => !seen.has(b.id))].slice(0, limit);
 }
 
 /**
