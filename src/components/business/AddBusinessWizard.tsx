@@ -224,6 +224,7 @@ export function AddBusinessWizard({
   isSignedIn,
   directUpload,
   initialPlan,
+  fastFull,
 }: {
   categoryGroups: CategoryGroup[];
   cities: City[];
@@ -241,6 +242,8 @@ export function AddBusinessWizard({
   directUpload: boolean;
   /** The package chosen before the wizard (/add-business?plan=…) */
   initialPlan?: PlanId;
+  /** No מכירה מהירה slot is free: the plan step shows it as full */
+  fastFull?: boolean;
 }) {
   const router = useRouter();
 
@@ -561,6 +564,7 @@ export function AddBusinessWizard({
           onChoiceChange={setCheckoutChoice}
           onBackToDetails={() => setShowCheckout(false)}
           startCheckout={checkout}
+          fastFull={fastFull}
           preview={
             <WizardListingPreview
               title={state.title}

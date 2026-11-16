@@ -16,6 +16,7 @@ export function PlanTierCard({
   onSelect,
   action,
   footnote,
+  soldOut = false,
   className = "",
 }: {
   plan: PricingPlan;
@@ -24,6 +25,8 @@ export function PlanTierCard({
   action?: ReactNode;
   /** A line under the benefits, e.g. when the listing goes live */
   footnote?: string;
+  /** No slot free (מכירה מהירה is capped): shown greyed out, can't be picked */
+  soldOut?: boolean;
   className?: string;
 }) {
   const recommended = plan.badge === "recommended";
@@ -31,12 +34,14 @@ export function PlanTierCard({
   return (
     // shortcut: the click on the card is for pointers; keyboards and screen readers use the button below
     <article
-      onClick={onSelect}
-      className={`relative flex ${onSelect ? "cursor-pointer" : ""} flex-col gap-4 rounded-2xl border-2 bg-white p-5 transition-shadow hover:shadow-md ${
+      onClick={soldOut ? undefined : onSelect}
+      className={`relative flex ${onSelect && !soldOut ? "cursor-pointer" : ""} ${soldOut ? "opacity-60" : ""} flex-col gap-4 rounded-2xl border-2 bg-white p-5 transition-shadow hover:shadow-md ${
         selected ? "border-brand-600 shadow-md ring-4 ring-brand-100" : recommended ? "border-brand-400" : "border-slate-200"
       } ${className}`}
     >
-      {plan.badge && (
+      {soldOut ? (
+        <span className="absolute -top-3 right-4 rounded-full bg-slate-700 px-3 py-1 text-xs font-bold text-white shadow">מלא כרגע</span>
+      ) : plan.badge && (
         <span
           className={`absolute -top-3 right-4 rounded-full px-3 py-1 text-xs font-bold text-white shadow ${
             recommended ? "bg-brand-600" : "bg-navy-900"
@@ -71,7 +76,9 @@ export function PlanTierCard({
 
       {footnote && <p className="text-xs text-slate-500">{footnote}</p>}
 
-      {action ?? (
+      {soldOut ? (
+        <p className="rounded-xl bg-slate-100 px-4 py-3 text-center text-sm font-semibold text-slate-600">כל המקומות תפוסים כרגע</p>
+      ) : action ?? (
       <Button
         type="button"
         variant={selected ? "primary" : "outline"}

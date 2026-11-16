@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
 import { DEFAULT_PLAN, getPricingPlan } from "@/lib/pricing";
+import { FAST_FULL_MESSAGE, isFastFull } from "@/lib/payments/fastCap";
 
 export const metadata: Metadata = {
   title: "תשלום",
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 /** /checkout?plan=…: the payment page for one package (an unknown plan falls back to the recommended one). */
 export default async function CheckoutPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const plan = getPricingPlan((await searchParams).plan) ?? getPricingPlan(DEFAULT_PLAN)!;
+  const full = plan.id === "fast" && (await isFastFull());
   return (
     <div className="mx-auto max-w-lg px-4 py-10">
       <h1 className="text-2xl font-extrabold text-slate-900 md:text-3xl">תשלום על חבילת {plan.name}</h1>
@@ -21,7 +23,11 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
         </Link>
       </p>
       <div className="mt-6">
-        <CheckoutForm planId={plan.id} />
+        {full ? (
+          <p className="rounded-2xl bg-slate-50 p-5 text-slate-700">{FAST_FULL_MESSAGE}</p>
+        ) : (
+          <CheckoutForm planId={plan.id} />
+        )}
       </div>
       <p className="mt-6 text-center text-xs text-slate-500">
         <Link href="/terms" className="hover:underline">

@@ -20,12 +20,14 @@ export function WizardCheckout({
   onChoiceChange,
   onBackToDetails,
   startCheckout,
+  fastFull,
 }: {
   preview: ReactNode;
   choice: CheckoutChoice;
   onChoiceChange: (choice: CheckoutChoice) => void;
   onBackToDetails: () => void;
   startCheckout: (choice: CheckoutChoice) => Promise<StartCheckoutResult>;
+  fastFull?: boolean;
 }) {
   const [businessId, setBusinessId] = useState<string | null>(null);
 
@@ -62,6 +64,7 @@ export function WizardCheckout({
           preview={preview}
           onBack={onBackToDetails}
           onPay={pay}
+          fastFull={fastFull}
         />
       </div>
     </div>

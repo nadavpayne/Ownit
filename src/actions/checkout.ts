@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getPricingPlan, parseInstallments } from "@/lib/pricing";
 import { createCheckout } from "@/lib/payments/checkout";
+import { FAST_FULL_MESSAGE, isFastFull } from "@/lib/payments/fastCap";
 import { createBusiness } from "@/actions/business";
 import { PAID_TERMS_VERSION } from "@/content/legal/config";
 
@@ -25,6 +26,8 @@ export async function startCheckout(formData: FormData): Promise<StartCheckoutRe
   const installments = parseInstallments(plan, formData.get("installments"));
   if (!installments) return { success: false, error: "מספר התשלומים לא תקין" };
   if (formData.get("termsAccepted") !== "true") return { success: false, error: "יש לאשר את התקנון ואת תנאי הפרסום בתשלום" };
+  // Before the listing is saved, so a full מכירה מהירה doesn't leave a listing behind without an order
+  if (plan.id === "fast" && (await isFastFull())) return { success: false, error: FAST_FULL_MESSAGE };
 
   const created = await createBusiness(formData);
   if (!created.success) return created;

@@ -26,6 +26,7 @@ export function PlanStep({
   preview,
   onBack,
   onPay,
+  fastFull,
 }: {
   planId: PlanId;
   installments: number;
@@ -37,6 +38,8 @@ export function PlanStep({
   onBack: () => void;
   /** Saves the listing and starts the payment; resolves to an error message, or null */
   onPay: () => Promise<string | null>;
+  /** No מכירה מהירה slot is free */
+  fastFull?: boolean;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
@@ -55,7 +58,7 @@ export function PlanStep({
 
   return (
     <div className="space-y-8">
-      <PlanPicker selected={planId} onSelect={onPlanChange} />
+      <PlanPicker selected={planId} onSelect={onPlanChange} fastFull={fastFull} />
 
       <div className="grid gap-6 md:grid-cols-2">
         <section>

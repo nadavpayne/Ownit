@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getPricingPlan, parseInstallments, planEndDate } from "@/lib/pricing";
+import { FAST_FULL_MESSAGE, isFastFull } from "@/lib/payments/fastCap";
 
 // Server code only (Prisma). The one place a listing's payment starts and ends. No payment provider is connected yet:
 // createCheckout records the order and returns no payment page. A provider's hosted payment
@@ -19,6 +20,7 @@ export async function createCheckout(listingId: string, planId: string, installm
   if (!plan) return { ok: false, error: "יש לבחור מסלול פרסום" };
   const count = parseInstallments(plan, installments);
   if (!count) return { ok: false, error: "מספר התשלומים לא תקין" };
+  if (plan.id === "fast" && (await isFastFull(listingId))) return { ok: false, error: FAST_FULL_MESSAGE };
 
   await prisma.business.update({
     where: { id: listingId },

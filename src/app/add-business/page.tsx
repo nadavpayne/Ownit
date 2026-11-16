@@ -13,6 +13,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { faqJsonLd } from "@/lib/seo/jsonLd";
 import { ADD_BUSINESS_DESCRIPTION, SELL_FAQ } from "@/content/addBusiness/sellContent";
 import { getPricingPlan } from "@/lib/pricing";
+import { isFastFull } from "@/lib/payments/fastCap";
 
 const TITLE = "פרסום עסק למכירה";
 const DESCRIPTION = ADD_BUSINESS_DESCRIPTION;
@@ -25,7 +26,10 @@ export const metadata: Metadata = {
 };
 
 export default async function AddBusinessPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
-  const initialPlan = getPricingPlan((await searchParams).plan)?.id;
+  const fastFull = await isFastFull();
+  const chosen = getPricingPlan((await searchParams).plan)?.id;
+  // A full מכירה מהירה can't start preselected; the wizard falls back to its default
+  const initialPlan = chosen === "fast" && fastFull ? undefined : chosen;
   // Open to everyone: a visitor who isn't signed in fills in the whole wizard and
   // signs up or in on its last screen (see AddBusinessWizard / PublishAuthStep)
   const session = await auth();
@@ -71,6 +75,7 @@ export default async function AddBusinessPage({ searchParams }: { searchParams: 
         isSignedIn={!!session?.user}
         directUpload={isDirectUploadEnabled()}
         initialPlan={initialPlan}
+        fastFull={fastFull}
       />
       <p className="mx-auto max-w-3xl px-4 pt-6 text-center text-sm text-slate-600">
         לפני שמפרסמים, כדאי לקרוא את{" "}

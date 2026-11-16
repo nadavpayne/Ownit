@@ -5,6 +5,7 @@ import { PaymentBadges } from "@/components/checkout/PaymentBadges";
 import { CHARGES_ONLY_FOR_ADS, GO_LIVE_TEXT, PRICING_PLANS, periodLabel } from "@/lib/pricing";
 import { formatPrice } from "@/lib/format";
 import { socialMetadata } from "@/lib/seo/social";
+import { isFastFull } from "@/lib/payments/fastCap";
 
 const TITLE = "מחירים";
 const DESCRIPTION = `חבילות פרסום לעסק למכירה ב-Ownit: ${PRICING_PLANS.map((p) => `${p.name} ${formatPrice(p.price)}`).join(", ")}, ל-${periodLabel(PRICING_PLANS[0])}, כולל מע״מ. בלי עמלת תיווך על המכירה.`;
@@ -20,8 +21,12 @@ export const metadata: Metadata = {
 const DESKTOP_ORDER = { basic: "md:order-1", featured: "md:order-2", fast: "md:order-3" } as const;
 const LINK = "font-semibold text-brand-700 underline underline-offset-2";
 
+// Re-checked every minute: whether מכירה מהירה still has a free slot
+export const revalidate = 60;
+
 /** /pricing: the three packages with price, period and benefits, each with a buy button to /checkout. */
-export default function PricingPage() {
+export default async function PricingPage() {
+  const fastFull = await isFastFull();
   const plan = PRICING_PLANS[0];
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
@@ -38,6 +43,7 @@ export default function PricingPage() {
             key={p.id}
             plan={p}
             footnote={GO_LIVE_TEXT}
+            soldOut={fastFull && p.id === "fast"}
             className={DESKTOP_ORDER[p.id]}
             action={
               <Link
