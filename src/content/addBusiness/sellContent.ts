@@ -7,11 +7,11 @@ import { GO_LIVE_TEXT, PRICING_PLANS, periodLabel } from "@/lib/pricing";
 
 /** Meta description */
 export const ADD_BUSINESS_DESCRIPTION =
-  "פרסמו את העסק שלכם למכירה ב-Ownit מול קונים רציניים. מדברים ישירות עם הקונה, בחבילת פרסום לשלושה חודשים ובלי עמלת תיווך על המכירה.";
+  "פרסמו את העסק שלכם למכירה ב-Ownit מול קונים רציניים. מדברים ישירות עם הקונה, בחבילת פרסום לארבעה חודשים ובלי עמלת תיווך על המכירה.";
 
 /** "כמה זה עולה": the direct answer and the lines under it (the packages in full on /pricing). */
 export const PRICING = {
-  answer: "הפרסום הוא בחבילה ל-3 חודשים בתשלום אחד מראש, ואין עמלת תיווך על המכירה.",
+  answer: "הפרסום הוא בחבילה ל-4 חודשים בתשלום אחד מראש, ואין עמלת תיווך על המכירה.",
   lines: [
     `${PRICING_PLANS.map((p) => `${p.name}: ${formatPrice(p.price)}`).join(" · ")}, לתקופה של ${periodLabel(PRICING_PLANS[0])}, עד ${PRICING_PLANS[0].maxInstallments} תשלומים ללא ריבית. המחירים כוללים מע״מ.`,
     GO_LIVE_TEXT,

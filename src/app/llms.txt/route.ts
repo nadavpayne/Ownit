@@ -31,7 +31,7 @@ export async function GET() {
     "- Sellers publish their business themselves; buyer inquiries go to the Ownit team, which reviews them and passes relevant ones to the seller.",
     '- Listings whose owners submitted financial documents and passed a check carry a "מחזור מאומת" (verified revenue) badge.',
     "- Searching and inquiring are free for buyers. Saved searches send an email when a matching business is listed.",
-    "- Sellers pay for a 90-day advertising package (prices on the pricing page). Ownit takes no commission on the sale and is not a party to it.",
+    "- Sellers pay for a 120-day (4-month) advertising package (prices on the pricing page). Ownit takes no commission on the sale and is not a party to it.",
     "",
     "## Main pages",
     `- [עסקים למכירה – all businesses for sale](${url("/businesses")})`,

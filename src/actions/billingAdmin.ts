@@ -8,7 +8,7 @@ import type { ActionResult } from "@/actions/moderation";
 
 /**
  * Admin: the payment for a listing's package was collected outside the site (phone, Bit),
- * so its 90 days start now and it may be approved. Only for an order that is waiting.
+ * so its 120 days start now and it may be approved. Only for an order that is waiting.
  */
 export async function markListingPaid(businessId: string): Promise<ActionResult> {
   const session = await auth();

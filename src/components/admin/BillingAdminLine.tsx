@@ -40,7 +40,7 @@ export function BillingAdminLine({ businessId, billing }: { businessId: string; 
 
   /** Records the payment collected by phone, then reloads the page so approval opens up. */
   function markPaid() {
-    if (!window.confirm("לסמן שהתשלום על החבילה התקבל? תקופת 90 הימים תתחיל עכשיו.")) return;
+    if (!window.confirm("לסמן שהתשלום על החבילה התקבל? תקופת 120 הימים תתחיל עכשיו.")) return;
     setError(null);
     startTransition(async () => {
       const result = await markListingPaid(businessId);

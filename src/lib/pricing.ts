@@ -1,4 +1,4 @@
-// Seller pricing: three packages, each for 90 days, paid once up front (in up to 3
+// Seller pricing: three packages, each for 120 days (4 months), paid once up front (in up to 3
 // installments). Prices include VAT. Every price, benefit and tag lives here; no component
 // holds a number of its own.
 
@@ -20,7 +20,7 @@ export type PricingPlan = {
   badge?: PlanBadge;
 };
 
-const DURATION_DAYS = 90;
+const DURATION_DAYS = 120;
 const MAX_INSTALLMENTS = 3;
 
 export const PRICING_PLANS: readonly PricingPlan[] = [
@@ -31,7 +31,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
     renewalPrice: 159,
     durationDays: DURATION_DAYS,
     maxInstallments: MAX_INSTALLMENTS,
-    benefits: ["מודעה באתר Ownit למשך 90 יום", "הפניות של קונים עוברות דרך Ownit", "דוח פניות חודשי"],
+    benefits: ["מודעה באתר Ownit למשך 120 יום", "הפניות של קונים עוברות דרך Ownit", "דוח פניות חודשי"],
   },
   {
     id: "featured",
@@ -80,7 +80,7 @@ export function parseInstallments(plan: PricingPlan, value: unknown): number | u
   return Number.isInteger(n) && n >= 1 && n <= plan.maxInstallments ? n : undefined;
 }
 
-/** "3 חודשים", for a plan's period. */
+/** "4 חודשים", for a plan's period. */
 export const periodLabel = (plan: PricingPlan) => `${Math.round(plan.durationDays / 30)} חודשים`;
 
 /** "תשלום אחד" / "3 תשלומים". */

@@ -306,7 +306,7 @@ export async function setBusinessSold(businessId: string, sold: boolean): Promis
     data: sold ? { status: "SOLD", soldAt: new Date() } : { status: "PUBLISHED", soldAt: null },
     select: { id: true },
   });
-  // Marking sold never stops or refunds the 3-month payment (see the refund policy); billing isn't stored here anyway
+  // Marking sold never stops or refunds the 4-month payment (see the refund policy); billing isn't stored here anyway
   refreshListingPages(businessId);
   return { success: true };
 }

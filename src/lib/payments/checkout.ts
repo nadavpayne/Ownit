@@ -28,7 +28,7 @@ export async function createCheckout(listingId: string, planId: string, installm
   return { ok: true, amount: plan.price, installments: count, checkoutUrl: null };
 }
 
-/** For the provider's webhook: the payment went through, so the plan's 90 days start now. */
+/** For the provider's webhook: the payment went through, so the plan's 120 days start now. */
 export async function markCheckoutPaid(listingId: string, paidAt: Date = new Date()): Promise<void> {
   const listing = await prisma.business.findUniqueOrThrow({ where: { id: listingId }, select: { tier: true } });
   const plan = getPricingPlan(listing.tier)!;

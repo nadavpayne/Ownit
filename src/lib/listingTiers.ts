@@ -1,6 +1,6 @@
 import type { PlanId as TierId } from "@/lib/pricing";
 
-// Which package a listing shows as. A paid package counts while its 90 days run; on top of that,
+// Which package a listing shows as. A paid package counts while its 120 days run; on top of that,
 // a fixed showcase list (chosen by the owner, 2026-11-15) shows as מכירה מהירה / מודגש without paying.
 // Drives the bigger cards (TierCard), the order of results and "עסקים נבחרים".
 
