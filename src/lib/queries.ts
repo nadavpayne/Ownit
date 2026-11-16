@@ -38,6 +38,7 @@ function priceDistance(price: ListingPrice, target: number) {
  * "עסקים נבחרים": מכירה מהירה listings first (running paid packages, then the showcase list in its
  * order), then the ones featured in the admin.
  */
+// 6 matches the "6 מקומות בלבד" promise in lib/pricing (מכירה מהירה)
 export async function getFeaturedBusinesses(limit = 6) {
   const [fast, featured] = await Promise.all([
     prisma.business.findMany({
