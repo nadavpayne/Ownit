@@ -306,9 +306,7 @@ export async function setBusinessSold(businessId: string, sold: boolean): Promis
     data: sold ? { status: "SOLD", soldAt: new Date() } : { status: "PUBLISHED", soldAt: null },
     select: { id: true },
   });
-  // shortcut: billing isn't stored yet (mock payments, no subscription table), so "sold" stops nothing
-  // here; with a real provider, cancel the listing's recurring charge at this point (and decide
-  // whether "החזרה למכירה" restarts it)
+  // Marking sold never stops or refunds the 3-month payment (see the refund policy); billing isn't stored here anyway
   refreshListingPages(businessId);
   return { success: true };
 }

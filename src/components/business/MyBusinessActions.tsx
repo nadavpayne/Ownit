@@ -44,8 +44,8 @@ export function MyBusinessActions({
       <div role="alertdialog" aria-label={`${title} נמכר`} className="rounded-xl bg-emerald-50 p-4">
         <p className="text-sm font-semibold text-emerald-900">מזל טוב! לסמן את &quot;{title}&quot; כנמכר?</p>
         <p className="mt-1 text-sm text-slate-700">
-          החיוב החודשי על המודעה ייעצר מהיום, גם אם תקופת ההתחייבות עוד לא הסתיימה, והעסק יעבור לרשימת &quot;עסקים שנמכרו
-          לאחרונה&quot; באתר.
+          העסק יעבור לרשימת &quot;עסקים שנמכרו לאחרונה&quot; באתר. התשלום על 3 חודשי הפרסום נשאר בתוקף ואינו מוחזר, גם אם
+          העסק נמכר לפני סוף התקופה.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Button loading={isPending} onClick={() => run(() => setBusinessSold(businessId, true))}>
