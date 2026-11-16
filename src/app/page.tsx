@@ -78,14 +78,6 @@ export default async function HomePage() {
 
       <SellBusinessCta />
 
-      {/* Phones get the card above instead: the search box already picks a category */}
-      <section className="hidden px-4 pb-8 pt-8 md:block">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="mb-4 text-lg font-bold text-slate-800">חיפוש לפי תחום</h2>
-          <CategoryCarousel groups={categoryGroups} />
-        </div>
-      </section>
-
       <BusinessSection
         title="עסקים נבחרים"
         subtitle="נבחרו במיוחד עבורכם"
@@ -94,6 +86,14 @@ export default async function HomePage() {
         layout="single"
         phonePeek="quarter"
       />
+
+      {/* Desktop: under "עסקים נבחרים" (owner's choice, 16.11). Phones get the row lower down instead */}
+      <section className="hidden px-4 pb-8 pt-8 md:block">
+        <div className="mx-auto max-w-6xl">
+          <h2 className="mb-4 text-lg font-bold text-slate-800">חיפוש לפי תחום</h2>
+          <CategoryCarousel groups={categoryGroups} />
+        </div>
+      </section>
 
       <BusinessSection
         title="עסקים שנוספו לאחרונה"
