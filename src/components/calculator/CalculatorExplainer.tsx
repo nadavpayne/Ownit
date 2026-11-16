@@ -12,7 +12,7 @@ const EXAMPLE = { groupSlug: "restaurants", city: "נתניה", annualRevenue: 1
 // set for each; only the ones published here are linked.
 const RELATED_GUIDES = [
   { path: "/guides/small-business-valuation", label: "איך מחושב השווי" },
-  { path: "/guides/business-goodwill", label: "מה זה מוניטין" },
+  { path: "/guides/business-goodwill", label: "איך מחשבים מוניטין של עסק" },
   { path: "/guides/selling-a-business-in-israel", label: "המדריך המלא למכירת עסק" },
 ];
 
