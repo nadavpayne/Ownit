@@ -10,13 +10,14 @@ const isDev = process.env.NODE_ENV === "development";
 // - Google Maps (maps.googleapis.com, places.googleapis.com, gstatic, fonts): the address
 //   suggestions and map on the add-business / edit forms (lib/googleMaps)
 // - googletagmanager, google-analytics: Google Analytics (components/layout/GoogleAnalytics)
+// - va.vercel-scripts.com, vitals.vercel-insights.com: Vercel Web Analytics (app/layout.tsx)
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://maps.googleapis.com https://*.gstatic.com https://*.googletagmanager.com${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://maps.googleapis.com https://*.gstatic.com https://*.googletagmanager.com${isDev ? " https://va.vercel-scripts.com 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://challenges.cloudflare.com https://maps.googleapis.com https://places.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
+  "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://challenges.cloudflare.com https://maps.googleapis.com https://places.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://vitals.vercel-insights.com",
   "frame-src https://challenges.cloudflare.com",
   "object-src 'none'",
   "base-uri 'self'",
