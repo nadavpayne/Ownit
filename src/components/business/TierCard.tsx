@@ -33,7 +33,8 @@ export function TierCard({
   description: string;
 }) {
   const fast = tier === "fast";
-  const revenue = revenueText(business.financials);
+  // A sold listing keeps only its price
+  const revenue = business.status === "SOLD" ? null : revenueText(business.financials);
   const type = BUSINESS_TYPE_LABELS[business.type] ?? business.type;
 
   return (

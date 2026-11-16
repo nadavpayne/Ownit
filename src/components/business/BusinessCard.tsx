@@ -58,7 +58,8 @@ export function BusinessCard({
   const showHeart = business.id !== "preview" && !isSold;
   // The exact figure where the seller chose exact numbers, otherwise the range
   const f = business.financials;
-  const revenue =
+  // A sold listing keeps only its price
+  const revenue = isSold ? null :
     f?.financialsVisibility === "EXACT" && f.annualRevenue != null
       ? formatPrice(f.annualRevenue)
       : f?.revenueRange
