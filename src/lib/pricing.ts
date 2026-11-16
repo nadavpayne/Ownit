@@ -21,7 +21,7 @@ export type PricingPlan = {
 };
 
 const DURATION_DAYS = 120;
-const MAX_INSTALLMENTS = 3;
+const MAX_INSTALLMENTS = 4; // one per month of the 4-month period
 
 export const PRICING_PLANS: readonly PricingPlan[] = [
   {
