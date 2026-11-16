@@ -7,10 +7,10 @@ import type { PlanId as TierId } from "@/lib/pricing";
 export type TierFields = { listingNumber: number; tier: TierId; billingStatus: string; planEndsAt: Date | null };
 
 /** Showcase מכירה מהירה listings, in the order they fill "עסקים נבחרים" on the home page. */
-export const SHOWCASE_FAST_ORDER = [1047, 1007, 1022, 1020, 1046];
+export const SHOWCASE_FAST_ORDER = [1047, 1007, 1022, 1020];
 
 /** Showcase מודגש listings. */
-export const SHOWCASE_FEATURED = [1054, 1023, 1053, 1032, 1044];
+export const SHOWCASE_FEATURED = [1054, 1023, 1053, 1032, 1044, 1046];
 
 const SHOWCASE_TIERS: Record<number, TierId> = {
   ...Object.fromEntries(SHOWCASE_FEATURED.map((n) => [n, "featured" as const])),
