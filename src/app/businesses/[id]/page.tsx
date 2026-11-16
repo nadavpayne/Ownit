@@ -30,6 +30,7 @@ import { whatsappShareHref } from "@/lib/listingContact";
 import { ModerationActions } from "@/components/business/ModerationActions";
 import { BillingAdminLine } from "@/components/admin/BillingAdminLine";
 import { RemoveListingButton } from "@/components/admin/RemoveListingButton";
+import { SoldToggleButton } from "@/components/admin/SoldToggleButton";
 import { FeaturedToggleButton } from "@/components/admin/FeaturedToggleButton";
 import { AdminListingTools } from "@/components/admin/AdminListingTools";
 import { trafficSourceLabel } from "@/lib/leadSource";
@@ -246,6 +247,7 @@ export default async function BusinessDetailPage({
             {business.status === "PUBLISHED" && (
               <FeaturedToggleButton businessId={business.id} isFeatured={business.isFeatured} />
             )}
+            <SoldToggleButton businessId={business.id} isSold={business.status === "SOLD"} />
             <RemoveListingButton businessId={business.id} />
           </div>
         </div>
