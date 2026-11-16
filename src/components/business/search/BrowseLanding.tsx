@@ -11,7 +11,8 @@ import { RelatedBrowseLinks } from "@/components/business/search/RelatedBrowseLi
 import { BrowseSeoText } from "@/components/business/search/BrowseSeoText";
 import { browseSeo } from "@/lib/seo/browseSeo";
 import { RestaurantTypes } from "@/components/business/search/RestaurantTypes";
-import { RESTAURANTS_LEAD, RESTAURANTS_SLUG, restaurantsDescription } from "@/lib/seo/restaurantsPage";
+import { RESTAURANTS_LEAD, RESTAURANTS_SLUG, RESTAURANTS_TYPES_LINE, restaurantsDescription } from "@/lib/seo/restaurantsPage";
+import { CityLinks } from "@/components/seo/CityLinks";
 
 // The category / city landing pages (/businesses/category/[slug], /businesses/city/[city],
 // /businesses/category/[slug]/[city]): the /businesses search preset to one group and/or city,
@@ -63,7 +64,7 @@ export async function BrowseLanding({ slugs }: { slugs: Slugs }) {
         heading={browseHeading(scope)}
         intro={(listings) => (
           <>
-            {isRestaurants(scope) && <p className="mb-2">{RESTAURANTS_LEAD}</p>}
+            {isRestaurants(scope) && <p className="mb-2">{RESTAURANTS_LEAD} {RESTAURANTS_TYPES_LINE}</p>}
             <p>{browseIntro(scope, listings)}</p>
           </>
         )}
@@ -73,6 +74,8 @@ export async function BrowseLanding({ slugs }: { slugs: Slugs }) {
       <BrowseSeoText seo={browseSeo({ group: scope.group, city: scope.city })} />
       {scope.group && !scope.city && <RestaurantTypes groupSlug={scope.group.slug} />}
       <RelatedBrowseLinks groups={related} />
+      {/* No city has enough restaurants for its own page yet, so the whole-city pages are linked instead */}
+      {isRestaurants(scope) && <CityLinks />}
     </>
   );
 }
