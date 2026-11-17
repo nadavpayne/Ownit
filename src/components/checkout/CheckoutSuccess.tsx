@@ -4,7 +4,7 @@ import { OrderSummary } from "./OrderSummary";
 
 /**
  * Shown once the listing is saved and its order placed, while card payment is not online yet:
- * the team collects the payment by phone and marks it paid in the admin (actions/billingAdmin.ts).
+ * the team sends a payment link on WhatsApp and marks it paid in the admin (actions/billingAdmin.ts).
  */
 export function CheckoutSuccess({ planId, installments, businessId }: { planId: PlanId; installments: number; businessId: string }) {
   const plan = getPricingPlan(planId)!;
@@ -12,8 +12,8 @@ export function CheckoutSuccess({ planId, installments, businessId }: { planId: 
     <div className="mx-auto max-w-xl py-4 text-center">
       <h1 className="text-2xl font-extrabold text-slate-900 md:text-3xl">ההזמנה התקבלה</h1>
       <p className="mt-3 text-slate-600">
-        המודעה נשמרה וממתינה לתשלום. נציג Ownit יתקשר אליך תוך יום עסקים אחד להשלמת התשלום, והמודעה תעלה לאתר תוך 24 שעות
-        מהתשלום. נעדכן אותך במייל כשהיא מתפרסמת.
+        קישור לתשלום נשלח אליך בוואטסאפ, למספר הטלפון שמסרת. ברגע שהתשלום יושלם, המודעה תעלה לאתר, ונעדכן אותך במייל
+        כשהיא מתפרסמת.
       </p>
 
       <div className="mt-8 text-start">
