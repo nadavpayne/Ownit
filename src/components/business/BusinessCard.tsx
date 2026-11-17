@@ -77,10 +77,11 @@ export function BusinessCard({
     // The heart sits beside the link, not inside it: a button can't live in an <a>
     <div className="relative h-full">
     <CardShell
-      href={getListingPath(business)}
+      // A sold business is shown as a success story only: its card doesn't open the listing
+      href={isSold ? null : getListingPath(business)}
       title={business.title}
       overlay={!!categoryHref}
-      className={`group flex h-full overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow hover:shadow-lg ${
+      className={`group flex h-full overflow-hidden rounded-2xl border border-slate-200 bg-white transition-shadow ${isSold ? "" : "hover:shadow-lg"} ${
         rowOnMobile ? "flex-row sm:flex-col" : "flex-col"
       }`}
     >
@@ -169,10 +170,11 @@ export function BusinessCard({
 }
 
 /**
- * The card's clickable shell: one link around everything, or, when the card holds a link of its own
+ * The card's clickable shell (a plain box when `href` is null): one link around everything, or, when the card holds a link of its own
  * (the category tag), a box with the listing link stretched over it, since a link can't sit inside another.
  */
-function CardShell({ href, title, overlay, className, children }: { href: string; title: string; overlay: boolean; className: string; children: ReactNode }) {
+function CardShell({ href, title, overlay, className, children }: { href: string | null; title: string; overlay: boolean; className: string; children: ReactNode }) {
+  if (!href) return <div className={className}>{children}</div>;
   if (!overlay) return <Link href={href} className={className}>{children}</Link>;
   return (
     <div className={`relative ${className}`}>
