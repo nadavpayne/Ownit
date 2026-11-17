@@ -340,7 +340,6 @@ export function BusinessSearch({
       </div>
 
       <div className="mx-auto max-w-6xl px-4 pb-8 pt-3 md:pt-6">
-        {intro && <div className="mb-4 max-w-3xl text-sm leading-relaxed text-slate-600 md:text-base">{intro}</div>}
         <div className="mb-3 flex items-center justify-between gap-2 md:mb-4">
           {resultsHeading ? (
             <h2 className="text-sm font-medium text-slate-600" aria-live="polite">
@@ -380,6 +379,8 @@ export function BusinessSearch({
         <div className={`transition-opacity ${isPending ? "opacity-60" : ""}`} aria-busy={isPending}>
           {children}
         </div>
+        {/* The page's summary paragraph (for search engines) sits under the results, not above them */}
+        {intro && <div className="mt-10 max-w-3xl text-sm leading-relaxed text-slate-600">{intro}</div>}
       </div>
 
       {sheetOpen && (
