@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getBrowseData } from "@/lib/browse";
 import { countBusinesses } from "@/lib/queries";
-import { TYPE_PAGES, TYPE_PAGE_MIN_LISTINGS, typePath } from "@/lib/seo/typePages";
+import { TYPE_PAGES, typePageMinListings, typePath } from "@/lib/seo/typePages";
 
 /** The type pages (in one group, or all) with enough live listings to be indexed, and their counts. */
 async function getTypeLinks(groupSlug?: string) {
@@ -11,10 +11,10 @@ async function getTypeLinks(groupSlug?: string) {
     Object.entries(TYPE_PAGES).map(async ([slug, page]) => {
       const ids = categories.filter((c) => page.categories.includes(c.slug)).map((c) => c.id);
       const count = ids.length ? await countBusinesses({ categoryId: ids.join(",") }) : 0;
-      return { name: page.linkName, href: typePath(slug), count };
+      return { name: page.linkName, href: typePath(slug), count, min: typePageMinListings(slug) };
     })
   );
-  return links.filter((l) => l.count >= TYPE_PAGE_MIN_LISTINGS);
+  return links.filter((l) => l.count >= l.min);
 }
 
 /** "לפי סוג עסק": links to the type pages, under a group page's results (its own types) and /businesses' (all). */

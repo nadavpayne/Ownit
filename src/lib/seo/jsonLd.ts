@@ -110,7 +110,7 @@ export function listingProductJsonLd(listing: JsonLdListing, url: string, descri
     name: listing.title,
     description,
     ...(images.length ? { image: [...new Set(images)] } : {}),
-    category: listing.category.name,
+    // No `category`: Google reads it as its product taxonomy and flags a free-text value as invalid
     offers: listingOffer(listing, listing.price.toString(), url),
   };
 }

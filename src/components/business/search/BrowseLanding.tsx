@@ -14,6 +14,7 @@ import { BrowseSeoText } from "@/components/business/search/BrowseSeoText";
 import { browseSeo } from "@/lib/seo/browseSeo";
 import { RestaurantTypes } from "@/components/business/search/RestaurantTypes";
 import { RESTAURANTS_LEAD, RESTAURANTS_SLUG, RESTAURANTS_TYPES_LINE, restaurantsDescription } from "@/lib/seo/restaurantsPage";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { CityLinks } from "@/components/seo/CityLinks";
 
 // The category / city landing pages (/businesses/category/[slug], /businesses/city/[city],

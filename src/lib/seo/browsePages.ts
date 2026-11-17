@@ -1,7 +1,7 @@
 import { minListingsToIndex } from "@/lib/browse";
 import { listingGroupSlugs } from "@/lib/listingTypeGroups";
 import { CITY_SLUGS, browsePath } from "@/lib/seo/slugs";
-import { TYPE_PAGE_MIN_LISTINGS, typePathFor } from "@/lib/seo/typePages";
+import { typePageMinListings, typePath, typeSlugFor } from "@/lib/seo/typePages";
 
 // Which category / city browse pages a listing shows on, and which of them are indexable.
 // One rule for the sitemap and IndexNow. No DB, no UI.
@@ -20,10 +20,10 @@ export function listingBrowsePages(listing: BrowseListing): { path: string; min:
     ...(city ? [{ city }] : []),
     ...listingGroupSlugs(listing).flatMap((category) => [{ category }, ...(city ? [{ category, city }] : [])]),
   ];
-  const type = typePathFor(listing.category.slug);
+  const type = typeSlugFor(listing.category.slug);
   return [
     ...scopes.map((scope) => ({ path: browsePath(scope), min: minListingsToIndex(scope) })),
-    ...(type ? [{ path: type, min: TYPE_PAGE_MIN_LISTINGS }] : []),
+    ...(type ? [{ path: typePath(type), min: typePageMinListings(type) }] : []),
   ];
 }
 

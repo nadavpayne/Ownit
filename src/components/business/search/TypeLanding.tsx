@@ -9,7 +9,7 @@ import { countBusinesses } from "@/lib/queries";
 import { faqJsonLd } from "@/lib/seo/jsonLd";
 import { socialMetadata } from "@/lib/seo/social";
 import { browsePath } from "@/lib/seo/slugs";
-import { TYPE_PAGES, TYPE_PAGE_MIN_LISTINGS, typePath, type FaqItem, type GuideSection, type Rich } from "@/lib/seo/typePages";
+import { TYPE_PAGES, typePageMinListings, typePath, type FaqItem, type GuideSection, type Rich } from "@/lib/seo/typePages";
 
 // One kind of business across the country (/businesses/type/pizzeria): the /businesses search
 // preset to its categories, with its own title, intro, guide and FAQ. 404 for unknown slugs.
@@ -36,7 +36,7 @@ export async function typeLandingMetadata(slug: string): Promise<Metadata> {
     description: page.description,
     alternates: { canonical: path },
     // Too few listings is thin content: out of search results, links still followed (the category pages' rule)
-    robots: count < TYPE_PAGE_MIN_LISTINGS ? { index: false, follow: true } : undefined,
+    robots: count < typePageMinListings(slug) ? { index: false, follow: true } : undefined,
     ...socialMetadata({ title, description: page.description, url: path }),
   };
 }

@@ -220,7 +220,7 @@ export const TYPE_PAGES: Record<string, TypePage> = {
       "פיצריות פעילות למכירה בכל הארץ, ישירות מהבעלים וללא עמלת תיווך. מחפשים פיצרייה למכירה? כאן תמצאו מודעות עם מיקום ומחיר מבוקש.",
     heading: "פיצריות למכירה – ישירות מהבעלים",
     intro:
-      "כאן מרוכזות הפיצריות שמוצעות למכירה ב-Ownit. כל מודעה מתפרסמת על ידי בעל העסק, כך שאתם מדברים איתו ישירות, בלי מתווך באמצע ובלי עמלת תיווך. מחפשים פיצרייה למכירה באזור מסוים? אפשר לסנן לפי עיר או לפי טווח מחיר.",
+      "כאן מרוכזות הפיצריות שמוצעות למכירה ב-Ownit. כל מודעה מתפרסמת על ידי בעל העסק, כך שאתם מדברים איתו ישירות, בלי מתווך באמצע ובלי עמלת תיווך. מחפשים פיצריה / פיצרייה למכירה באזור מסוים? אפשר לסנן לפי עיר או לפי טווח מחיר.",
     resultsHeading: (n) => (n === 1 ? "פיצרייה אחת למכירה" : `${n} פיצריות למכירה`),
     faq: faq({ one: "פיצרייה", sellIt: "למכור אותה", belongs: "הפיצרייה שייכת" }),
   },
@@ -284,6 +284,14 @@ export const typeSlugFor = (categorySlug: string) =>
   Object.keys(TYPE_PAGES).find((slug) => TYPE_PAGES[slug].categories.includes(categorySlug));
 
 /** The type page for a category, if it has one ("/businesses/type/cafe"), else undefined. */
+/**
+ * Live listings a type page needs before it's indexed, in the sitemap and linked: a page with its own
+ * guide text (מאפיות, ~800 words) stands on one listing; the others need TYPE_PAGE_MIN_LISTINGS.
+ */
+export function typePageMinListings(slug: string): number {
+  return TYPE_PAGES[slug]?.guide?.length ? 1 : TYPE_PAGE_MIN_LISTINGS;
+}
+
 export function typePathFor(categorySlug: string) {
   const slug = typeSlugFor(categorySlug);
   return slug ? typePath(slug) : undefined;

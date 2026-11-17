@@ -14,3 +14,4 @@ export function restaurantsDescription(count: number): string {
   return count > 0 ? `${RESTAURANTS_LEAD} ${live}. סננו לפי מחיר, אזור ומחזור.` : `${RESTAURANTS_LEAD} סננו לפי מחיר, אזור ומחזור.`;
 }
 
+
