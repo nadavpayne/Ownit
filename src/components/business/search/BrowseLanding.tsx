@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BrowseView } from "@/components/business/search/BrowseView";
+import { LandingSections } from "@/components/business/search/LandingSections";
+import { getLandingContent } from "@/content/landing";
 import { browseDescription, browseHeading, browseIntro, browseResultsHeading, browseTitle, minListingsToIndex, resolveBrowse } from "@/lib/browse";
 import { parseSearchParams } from "@/lib/businessSearch";
 import { countBusinesses } from "@/lib/queries";
@@ -51,6 +53,7 @@ export async function browseLandingMetadata(slugs: Slugs): Promise<Metadata> {
 export async function BrowseLanding({ slugs }: { slugs: Slugs }) {
   const { scope, state } = await load(slugs);
   const related = await getRelatedBrowseLinks(scope);
+  const landing = getLandingContent(slugs);
   const crumbs = [
     { name: "דף הבית", path: "/" },
     { name: "עסקים למכירה", path: "/businesses" },
@@ -72,6 +75,8 @@ export async function BrowseLanding({ slugs }: { slugs: Slugs }) {
         crumbs={crumbs}
       />
       <BrowseSeoText seo={browseSeo({ group: scope.group, city: scope.city })} />
+      {/* Extra sections and FAQ (with FAQPage JSON-LD) for the pages that have them in content/landing.ts */}
+      {landing && <LandingSections content={landing} />}
       {scope.group && !scope.city && <RestaurantTypes groupSlug={scope.group.slug} />}
       <RelatedBrowseLinks groups={related} />
       {/* No city has enough restaurants for its own page yet, so the whole-city pages are linked instead */}
