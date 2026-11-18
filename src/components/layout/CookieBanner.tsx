@@ -36,11 +36,16 @@ export function CookieBanner() {
           פרטים נוספים
         </Link>
       </p>
-      <div className="mt-3 flex gap-2">
-        <Button className="flex-1 py-2.5" onClick={() => saveConsent("granted")}>
+      {/* Big, bold tap targets (min 52px) on phones and desktop; decline keeps a strong border so both answers weigh the same */}
+      <div className="mt-4 flex gap-3">
+        <Button className="min-h-13 flex-1 text-lg! font-bold! shadow-md" onClick={() => saveConsent("granted")}>
           אישור
         </Button>
-        <Button variant="outline" className="flex-1 py-2.5" onClick={() => saveConsent("denied")}>
+        <Button
+          variant="outline"
+          className="min-h-13 flex-1 border-2! border-navy-700! text-lg! font-bold! text-navy-700!"
+          onClick={() => saveConsent("denied")}
+        >
           דחייה
         </Button>
       </div>
