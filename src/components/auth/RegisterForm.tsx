@@ -12,6 +12,7 @@ import { BotCheck } from "@/components/ui/BotCheck";
 import { EmailCodeForm } from "@/components/auth/EmailCodeForm";
 import { safeCallbackUrl } from "@/lib/safeRedirect";
 import { appendTrafficSource } from "@/lib/trafficSource";
+import { trackMetaEvent } from "@/lib/metaPixel";
 
 const ROLE_OPTIONS = [
   { value: "BUYER", title: "אני מחפש/ת לקנות עסק", desc: "אשמור עסקים במועדפים ואצור קשר עם מוכרים" },
@@ -87,6 +88,8 @@ export function RegisterForm({
             setError(result.error);
             return;
           }
+          // The account exists from here on, also when its email code is still to be typed
+          trackMetaEvent("CompleteRegistration");
           const email = String(formData.get("email") ?? "");
           const password = String(formData.get("password") ?? "");
           if (result.needsVerification) {

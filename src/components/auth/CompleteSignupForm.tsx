@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ErrorText, Input, Label } from "@/components/ui/Field";
 import { SKIP_SESSION_PING_ATTR } from "@/components/providers/SessionActivity";
 import { appendTrafficSource } from "@/lib/trafficSource";
+import { trackMetaEventBeforeLeaving } from "@/lib/metaPixel";
 
 const ROLE_OPTIONS = [
   { value: "BUYER", title: "אני מחפש/ת לקנות עסק" },
@@ -52,6 +53,8 @@ export function CompleteSignupForm({
           // Refreshes the session token, so the proxy stops sending us back here.
           // update() needs an argument: without one it only re-reads the session.
           await update({ consentAccepted: true });
+          // A new Google / Apple account finishing sign-up; not an older account that only adds its phone
+          if (isNew && needsTerms) await trackMetaEventBeforeLeaving("CompleteRegistration");
           // A full page load, not router.replace: while this screen was open the
           // router prefetched the Navbar links, and the proxy answered each with a
           // redirect back here. Reusing those landed on a blank /complete-signup.

@@ -9,6 +9,7 @@ import { createBusiness } from "@/actions/business";
 import { PAYMENTS_ENABLED } from "@/lib/payments/enabled";
 import type { PlanId } from "@/lib/pricing";
 import { trackEvent } from "@/lib/trackEvent";
+import { trackMetaEvent, trackMetaEventBeforeLeaving } from "@/lib/metaPixel";
 import {
   INITIAL_CHECKOUT_CHOICE,
   WizardCheckout,
@@ -458,6 +459,8 @@ export function AddBusinessWizard({
 
     const result = await startCheckout(formData);
     if (result.success) {
+      // The listing is saved now; the payment page (a full page load) comes next
+      await trackMetaEventBeforeLeaving("SubmitApplication");
       clearDraft();
       router.refresh();
     }
@@ -476,6 +479,7 @@ export function AddBusinessWizard({
       return;
     }
     trackEvent("listing_submitted", {});
+    trackMetaEvent("SubmitApplication");
     clearDraft();
     // The bare-id URL redirects to the listing's canonical address, keeping ?created=1
     router.push(`/businesses/${result.businessId}?created=1`);

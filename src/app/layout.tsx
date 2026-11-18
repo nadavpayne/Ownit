@@ -8,6 +8,7 @@ import { Footer } from "@/components/layout/Footer";
 import { DevStylesheetRefresh } from "@/components/layout/DevStylesheetRefresh";
 import { TrafficSourceTracker } from "@/components/layout/TrafficSourceTracker";
 import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics";
+import { MetaPixel } from "@/components/layout/MetaPixel";
 import { Analytics } from "@vercel/analytics/next";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
@@ -53,6 +54,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Script>
         )}
         <GoogleAnalytics />
+        {/* Meta Pixel: loads only after the visitor accepts cookies on the banner */}
+        <MetaPixel />
         {/* Vercel Web Analytics: cookieless, so it counts visitors who declined the GA cookies too */}
         <Analytics />
         <Suspense fallback={null}>

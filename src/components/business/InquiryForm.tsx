@@ -10,6 +10,7 @@ import { ErrorText, Input, Label, Textarea } from "@/components/ui/Field";
 import { formatPrice } from "@/lib/format";
 import { isValidIsraeliPhoneAny, LEAD_ERRORS } from "@/lib/validations/lead";
 import { appendTrafficSource } from "@/lib/trafficSource";
+import { trackMetaEvent } from "@/lib/metaPixel";
 
 /** Plain values only: props of a client component can't carry Prisma Decimals. */
 export type SimilarListing = {
@@ -92,8 +93,10 @@ export function InquiryForm({
         }
         startTransition(async () => {
           const result = await createLead(listingId, formData);
-          if (result.success) setSent(true);
-          else setError(result.error);
+          if (result.success) {
+            trackMetaEvent("Lead");
+            setSent(true);
+          } else setError(result.error);
         });
       }}
       className="flex flex-col gap-4"
