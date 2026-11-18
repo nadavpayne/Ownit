@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { saveSearch } from "@/actions/savedSearches";
+import { trackMetaEvent } from "@/lib/metaPixel";
 import { Select, Label } from "@/components/ui/Field";
 import { MultiSelect } from "@/components/ui/MultiSelect";
 import { toDreamSearches, type DreamChoice, type DreamSearch } from "@/lib/dreamSearchCombos";
@@ -40,6 +41,7 @@ async function saveDreamSearches(values: DreamBusinessValues) {
     const result = await saveSearch(valuesToFormData(search));
     if (!result.success) return false;
   }
+  trackMetaEvent("Subscribe");
   return true;
 }
 

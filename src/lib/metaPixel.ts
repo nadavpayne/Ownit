@@ -2,36 +2,67 @@
 // after the visitor accepts cookies, so before that, and wherever NEXT_PUBLIC_META_PIXEL_ID is unset,
 // these calls do nothing.
 
+import { hasMarketingConsent, META_PIXEL_ID } from "@/lib/analyticsConsent";
+
 /**
- * The standard events the site sends. None carries parameters: nothing personal (name, phone, email,
- * message text) and nothing the visitor typed ever goes to Meta.
+ * The standard events the site sends, and the only parameters each may carry: listing ids and
+ * category names, never anything personal (name, phone, email, message text) or anything typed.
+ * - ViewContent: a listing page was opened (BusinessViewCounter)
+ * - Search: a search or filter on the business list; the typed text is not sent (BusinessSearch)
+ * - AddToWishlist: a listing was saved to favorites (FavoriteButton, CardFavoriteHeart)
  * - Lead: a buyer's inquiry on a listing was received (InquiryForm)
+ * - Contact: a click on Ownit's phone / WhatsApp, or a question sent from the FAQ (MetaPixel, AskQuestionForm)
+ * - Subscribe: a saved search or a "עסק החלומות" alert (SaveSearchButton, DreamBusinessForm)
  * - CompleteRegistration: a new account was created, by email or by Google / Apple (RegisterForm, CompleteSignupForm)
+ * - InitiateCheckout: a seller reached the plan and payment step (AddBusinessWizard)
  * - SubmitApplication: a seller sent a new business listing (AddBusinessWizard)
  */
-export type MetaEvent = "Lead" | "CompleteRegistration" | "SubmitApplication";
+export type MetaEventParams = {
+  ViewContent: { content_ids: string[]; content_type: "product" };
+  Search: Record<string, never>;
+  AddToWishlist: { content_ids: string[]; content_type: "product" };
+  Lead: { content_ids: string[]; content_type: "product" };
+  Contact: Record<string, never>;
+  Subscribe: Record<string, never>;
+  CompleteRegistration: Record<string, never>;
+  InitiateCheckout: Record<string, never>;
+  SubmitApplication: Record<string, never>;
+};
+export type MetaEvent = keyof MetaEventParams;
 
-type Fbq = (command: "track", name: string) => void;
+type Fbq = (command: "track", name: string, params?: object) => void;
 
-/** True only on pages where the pixel was loaded (consent given, /reset-password excluded). */
-function getFbq(): Fbq | null {
-  if (typeof window === "undefined") return null;
-  const fbq = (window as unknown as { fbq?: Fbq }).fbq;
-  return typeof fbq === "function" ? fbq : null;
+// Events sent in the moment between consent and fbevents' base code running (e.g. a listing page's
+// ViewContent on first render); the base code flushes them right after its own PageView.
+const QUEUE_KEY = "__ownitMetaQueue";
+
+function send(name: MetaEvent, params: object | undefined): boolean {
+  if (typeof window === "undefined" || !META_PIXEL_ID || !hasMarketingConsent()) return false;
+  // Never on /reset-password, whose URL carries a live token (the pixel isn't loaded there either),
+  // and not for the team's own clicks in the admin
+  if (location.pathname.startsWith("/reset-password") || location.pathname.startsWith("/admin")) return false;
+  const w = window as unknown as { fbq?: Fbq; [QUEUE_KEY]?: [string, object | undefined][] };
+  if (typeof w.fbq === "function") w.fbq("track", name, params);
+  else (w[QUEUE_KEY] ??= []).push([name, params]);
+  return true;
 }
 
-/** Sends a Meta standard event, if the pixel is on this page. */
-export function trackMetaEvent(name: MetaEvent) {
-  getFbq()?.("track", name);
+/** Sends a Meta standard event, once the visitor has accepted cookies. */
+export function trackMetaEvent<N extends MetaEvent>(name: N, ...params: MetaEventParams[N] extends Record<string, never> ? [] : [MetaEventParams[N]]) {
+  send(name, params[0]);
 }
 
 /**
  * Same, for an event that is followed straight away by a full page load (window.location): gives the
- * request a moment to leave before the page is torn down. Resolves at once when the pixel is off.
+ * request a moment to leave before the page is torn down. Resolves at once when nothing was sent.
  */
-export function trackMetaEventBeforeLeaving(name: MetaEvent, waitMs = 300): Promise<void> {
-  const fbq = getFbq();
-  if (!fbq) return Promise.resolve();
-  fbq("track", name);
-  return new Promise((resolve) => setTimeout(resolve, waitMs));
+export function trackMetaEventBeforeLeaving<N extends MetaEvent>(
+  name: N,
+  ...params: MetaEventParams[N] extends Record<string, never> ? [] : [MetaEventParams[N]]
+): Promise<void> {
+  if (!send(name, params[0])) return Promise.resolve();
+  return new Promise((resolve) => setTimeout(resolve, 300));
 }
+
+/** The base code's last line: sends whatever was queued before fbq existed. */
+export const META_QUEUE_FLUSH = `(window.${QUEUE_KEY}||[]).forEach(function(e){fbq('track',e[0],e[1]);});window.${QUEUE_KEY}=[];`;

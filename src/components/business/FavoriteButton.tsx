@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { toggleFavorite } from "@/actions/interactions";
 import { Button } from "@/components/ui/Button";
+import { trackMetaEvent } from "@/lib/metaPixel";
 
 export function FavoriteButton({
   businessId,
@@ -33,7 +34,9 @@ export function FavoriteButton({
       onClick={() =>
         startTransition(async () => {
           const result = await toggleFavorite(businessId);
-          if (result.success) setFavorited(!!result.favorited);
+          if (!result.success) return;
+          setFavorited(!!result.favorited);
+          if (result.favorited) trackMetaEvent("AddToWishlist", { content_ids: [businessId], content_type: "product" });
         })
       }
     >

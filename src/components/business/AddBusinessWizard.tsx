@@ -488,7 +488,10 @@ export function AddBusinessWizard({
 
   /** After the last step (and sign-in): the plan and payment screens, or straight to publishing. */
   function continueToPublish() {
-    if (PAYMENTS_ENABLED) setShowCheckout(true);
+    if (PAYMENTS_ENABLED) {
+      trackMetaEvent("InitiateCheckout");
+      setShowCheckout(true);
+    }
     else void publishFree();
   }
 

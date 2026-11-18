@@ -94,7 +94,7 @@ export function InquiryForm({
         startTransition(async () => {
           const result = await createLead(listingId, formData);
           if (result.success) {
-            trackMetaEvent("Lead");
+            trackMetaEvent("Lead", { content_ids: [listingId], content_type: "product" });
             setSent(true);
           } else setError(result.error);
         });

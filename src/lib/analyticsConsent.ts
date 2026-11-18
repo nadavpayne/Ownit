@@ -75,6 +75,11 @@ export function useAnalyticsConsent() {
   return useSyncExternalStore(subscribe, getConsent, () => null);
 }
 
+/** Whether Meta events may be sent right now (outside React). */
+export function hasMarketingConsent(): boolean {
+  return getMarketingConsent();
+}
+
 /** Whether the Meta Pixel may load, live. False on the server. */
 export function useMarketingConsent() {
   return useSyncExternalStore(subscribe, getMarketingConsent, () => false);

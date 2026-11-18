@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { sendFaqQuestion } from "@/actions/faq";
+import { trackMetaEvent } from "@/lib/metaPixel";
 import { BotCheck } from "@/components/ui/BotCheck";
 import { Button } from "@/components/ui/Button";
 import { ErrorText, Input, Label, Textarea } from "@/components/ui/Field";
@@ -33,7 +34,10 @@ export function AskQuestionForm({ defaultName, defaultEmail }: { defaultName: st
             setError(null);
             startTransition(async () => {
               const result = await sendFaqQuestion(formData);
-              if (result.success) setSent(true);
+              if (result.success) {
+                trackMetaEvent("Contact");
+                setSent(true);
+              }
               else setError(result.error);
             });
           }}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { recordBusinessView } from "@/actions/views";
 import type { ViewCounts } from "@/lib/views";
+import { trackMetaEvent } from "@/lib/metaPixel";
 
 const viewed = (n: number) => (n === 1 ? "צפה" : "צפו");
 
@@ -14,6 +15,7 @@ export function BusinessViewCounter({ businessId, initial, visible }: { business
   const [counts, setCounts] = useState(initial);
 
   useEffect(() => {
+    trackMetaEvent("ViewContent", { content_ids: [businessId], content_type: "product" });
     let active = true;
     recordBusinessView(businessId).then(
       (fresh) => {

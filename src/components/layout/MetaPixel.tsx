@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { META_PIXEL_ID, useMarketingConsent } from "@/lib/analyticsConsent";
+import { META_QUEUE_FLUSH, trackMetaEvent } from "@/lib/metaPixel";
 
 // Like GA, the pixel stays off on /reset-password, whose URL carries a live token
 const EXCLUDED_PATH = "/reset-password";
@@ -12,7 +13,7 @@ const EXCLUDED_PATH = "/reset-password";
  * Meta (Facebook) Pixel on every page, loaded only once the visitor has accepted cookies on the banner
  * that names it (useMarketingConsent). Before that, nothing from Meta is requested and no _fbp cookie
  * is set. The base code sends the first PageView; RoutePageViews sends one per client-side navigation.
- * Conversion events go through lib/metaPixel. Only where NEXT_PUBLIC_META_PIXEL_ID is set.
+ * Conversion events go through lib/metaPixel; ContactClicks sends Contact for Ownit's phone / WhatsApp links. Only where NEXT_PUBLIC_META_PIXEL_ID is set.
  */
 export function MetaPixel() {
   const consented = useMarketingConsent();
@@ -31,7 +32,8 @@ n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
 document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', ${JSON.stringify(META_PIXEL_ID)});
-fbq('track', 'PageView');`}
+fbq('track', 'PageView');
+${META_QUEUE_FLUSH}`}
       </Script>
       {/* Meta's no-JavaScript fallback. Consent can only be given with JavaScript, so it is only ever rendered after it */}
       <noscript>
@@ -47,6 +49,7 @@ fbq('track', 'PageView');`}
       <Suspense fallback={null}>
         <RoutePageViews />
       </Suspense>
+      <ContactClicks />
     </>
   );
 }
@@ -65,6 +68,24 @@ function RoutePageViews() {
     const fbq = (window as unknown as { fbq?: (command: "track", name: "PageView") => void }).fbq;
     fbq?.("track", "PageView");
   }, [url, pathname]);
+
+  return null;
+}
+
+/**
+ * Contact for a click on a phone link or a WhatsApp chat with Ownit (footer, about, legal pages).
+ * Not the listing's "share on WhatsApp" link (wa.me/?text=…), which opens a chat with nobody in particular.
+ */
+function ContactClicks() {
+  useEffect(() => {
+    function onClick(e: MouseEvent) {
+      const link = (e.target as Element | null)?.closest?.("a[href]");
+      const href = link?.getAttribute("href") ?? "";
+      if (href.startsWith("tel:") || /^https:\/\/wa\.me\/\d/.test(href)) trackMetaEvent("Contact");
+    }
+    document.addEventListener("click", onClick, { capture: true });
+    return () => document.removeEventListener("click", onClick, { capture: true });
+  }, []);
 
   return null;
 }

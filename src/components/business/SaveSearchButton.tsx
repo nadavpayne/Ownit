@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { saveSearch } from "@/actions/savedSearches";
+import { trackMetaEvent } from "@/lib/metaPixel";
 
 // Small enough to share the results bar with the count and the sort on phones
 const LINK =
@@ -57,7 +58,10 @@ export function SaveSearchButton({
           if (filters.type) formData.set("type", filters.type);
           if (filters.priceRange) formData.set("priceRange", filters.priceRange);
           const result = await saveSearch(formData);
-          if (result.success) setSaved(true);
+          if (result.success) {
+            trackMetaEvent("Subscribe");
+            setSaved(true);
+          }
         })
       }
     >

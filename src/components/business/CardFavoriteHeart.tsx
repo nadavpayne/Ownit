@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { usePathname, useRouter } from "next/navigation";
 import { getMyFavoriteIds } from "@/actions/favoriteIds";
 import { toggleFavorite } from "@/actions/interactions";
+import { trackMetaEvent } from "@/lib/metaPixel";
 
 // A business the visitor tried to save before signing up; saved once they come back signed in
 const PENDING_KEY = "pendingFavorite";
@@ -38,6 +39,7 @@ export function CardFavoriteHeart({ businessId, className = "" }: { businessId: 
           startTransition(async () => {
             const result = await toggleFavorite(businessId);
             if (result.success && result.favorited) {
+              trackMetaEvent("AddToWishlist", { content_ids: [businessId], content_type: "product" });
               ids.add(businessId);
               setSaved(true);
             }
@@ -62,6 +64,7 @@ export function CardFavoriteHeart({ businessId, className = "" }: { businessId: 
       const result = await toggleFavorite(businessId);
       if (!result.success) return;
       setSaved(!!result.favorited);
+      if (result.favorited) trackMetaEvent("AddToWishlist", { content_ids: [businessId], content_type: "product" });
       const ids = await loadFavoriteIds();
       if (result.favorited) ids.add(businessId);
       else ids.delete(businessId);

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useOptimistic, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { trackMetaEvent } from "@/lib/metaPixel";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
 import { LocationPicker } from "@/components/ui/LocationPicker";
 import { SaveSearchButton } from "@/components/business/SaveSearchButton";
@@ -129,9 +130,18 @@ export function BusinessSearch({
   const queryTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(queryTimer.current), []);
 
+  // Meta's Search: a search that arrived in the URL (the home page's search bar, a shared link)…
+  useEffect(() => {
+    if (window.location.search && (countActiveFilters(serverState) > 0 || serverState.q)) trackMetaEvent("Search");
+    // Once, for the search the page opened with; later ones are sent by navigate
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const navigate = useCallback(
     (next: SearchState, mode: "push" | "replace" = "push") => {
       clearTimeout(queryTimer.current);
+      // …and every search or filter change made here (never the typed text itself)
+      if (countActiveFilters(next) > 0 || next.q) trackMetaEvent("Search");
       setSyncedQ(next.q);
       startTransition(() => {
         setOptimisticState(next);
