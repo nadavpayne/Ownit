@@ -241,6 +241,10 @@ model Business {
   utmSource       String?
   utmMedium       String?
   utmCampaign     String?
+  // Meta's browser ids (_fbp / _fbc) from the order, only with cookie consent: matches the Purchase
+  // sent to the Conversions API when the listing is paid (lib/metaConversions)
+  metaFbp         String?
+  metaFbc         String?
 
   status              BusinessStatus     @default(PENDING)
   // Set to PENDING once the seller uploads at least one verification document

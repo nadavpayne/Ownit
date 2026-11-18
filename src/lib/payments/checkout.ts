@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getPricingPlan, parseInstallments, planEndDate } from "@/lib/pricing";
 import { FAST_FULL_MESSAGE, isFastFull } from "@/lib/payments/fastCap";
+import { sendPurchaseToMeta } from "@/lib/metaConversions";
 
 // Server code only (Prisma). The one place a listing's payment starts and ends. No payment provider is connected yet:
 // createCheckout records the order and returns no payment page. A provider's hosted payment
@@ -30,14 +31,21 @@ export async function createCheckout(listingId: string, planId: string, installm
   return { ok: true, amount: plan.price, installments: count, checkoutUrl: null };
 }
 
-/** For the provider's webhook: the payment went through, so the plan's 120 days start now. */
+/**
+ * For the provider's webhook: the payment went through, so the plan's 120 days start now.
+ * Also tells Meta about the sale (Purchase, Conversions API), the first time it is marked paid.
+ */
 export async function markCheckoutPaid(listingId: string, paidAt: Date = new Date()): Promise<void> {
-  const listing = await prisma.business.findUniqueOrThrow({ where: { id: listingId }, select: { tier: true } });
+  const listing = await prisma.business.findUniqueOrThrow({
+    where: { id: listingId },
+    select: { tier: true, billingStatus: true, planAmount: true, metaFbp: true, metaFbc: true },
+  });
   const plan = getPricingPlan(listing.tier)!;
   await prisma.business.update({
     where: { id: listingId },
     data: { billingStatus: "paid", planStartsAt: paidAt, planEndsAt: planEndDate(plan, paidAt) },
   });
+  if (listing.billingStatus !== "paid") await sendPurchaseToMeta({ id: listingId, ...listing }, paidAt);
 }
 
 /** For the provider's webhook: the payment was declined or abandoned. */

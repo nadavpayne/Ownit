@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { adminEmail, sendEmail } from "@/lib/email";
 import { adminNewListingEmail } from "@/lib/adminEmails";
 import { trafficSourceFromForm } from "@/lib/leadSource";
+import { metaIdsFromForm } from "@/lib/metaConversions";
 import { prisma } from "@/lib/prisma";
 import { saveImage, saveImages } from "@/lib/storage";
 import { deleteVerificationDocuments, saveVerificationDocument, verifyUploadedDocument } from "@/lib/privateStorage";
@@ -149,6 +150,8 @@ export async function createBusiness(
       sellerId: session.user.id,
       // Where the seller came from (Google, Instagram, a campaign…), shown to the admin
       ...trafficSourceFromForm(formData),
+      // Meta's browser ids, sent only with cookie consent: match the Purchase when the package is paid
+      ...metaIdsFromForm(formData),
       images: galleryUrls.length
         ? { create: galleryUrls.map((url, order) => ({ url, order })) }
         : undefined,

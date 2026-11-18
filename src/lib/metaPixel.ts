@@ -16,6 +16,7 @@ import { hasMarketingConsent, META_PIXEL_ID } from "@/lib/analyticsConsent";
  * - CompleteRegistration: a new account was created, by email or by Google / Apple (RegisterForm, CompleteSignupForm)
  * - InitiateCheckout: a seller reached the plan and payment step (AddBusinessWizard)
  * - SubmitApplication: a seller sent a new business listing (AddBusinessWizard)
+ * Purchase (a package paid) is sent by the server instead: lib/metaConversions.
  */
 export type MetaEventParams = {
   ViewContent: { content_ids: string[]; content_type: "product" };
@@ -62,6 +63,19 @@ export function trackMetaEventBeforeLeaving<N extends MetaEvent>(
 ): Promise<void> {
   if (!send(name, params[0])) return Promise.resolve();
   return new Promise((resolve) => setTimeout(resolve, 300));
+}
+
+/**
+ * Adds Meta's browser ids (_fbp / _fbc cookies) to a form, only when the visitor accepted cookies.
+ * The add-business order sends them, so the server can report the payment later (lib/metaConversions).
+ */
+export function appendMetaBrowserIds(formData: FormData): void {
+  if (typeof document === "undefined" || !META_PIXEL_ID || !hasMarketingConsent()) return;
+  for (const cookie of document.cookie.split("; ")) {
+    const [name, value] = [cookie.slice(0, cookie.indexOf("=")), cookie.slice(cookie.indexOf("=") + 1)];
+    if (name === "_fbp") formData.set("meta_fbp", value);
+    if (name === "_fbc") formData.set("meta_fbc", value);
+  }
 }
 
 /** The base code's last line: sends whatever was queued before fbq existed. */

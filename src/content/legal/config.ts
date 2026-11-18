@@ -2,7 +2,7 @@
 // Bump a version whenever the text changes in substance: new sign-ups and inquiries record the
 // version they agreed to (User.termsVersion / privacyVersion, Lead.privacyVersion).
 
-export const PRIVACY_VERSION = "2026-11-18.2"; // .2: the full list of Meta Pixel events
+export const PRIVACY_VERSION = "2026-11-18.3"; // .3: Purchase via the Conversions API
 export const TERMS_VERSION = "2026-11-16.2"; // .2: up to 4 installments
 // The "פרסום בתשלום" chapter of the terms, recorded on each paid listing (Business.paidTermsVersion)
 export const PAID_TERMS_VERSION = "2026-11-16.2";

@@ -9,7 +9,7 @@ import { createBusiness } from "@/actions/business";
 import { PAYMENTS_ENABLED } from "@/lib/payments/enabled";
 import type { PlanId } from "@/lib/pricing";
 import { trackEvent } from "@/lib/trackEvent";
-import { trackMetaEvent, trackMetaEventBeforeLeaving } from "@/lib/metaPixel";
+import { appendMetaBrowserIds, trackMetaEvent, trackMetaEventBeforeLeaving } from "@/lib/metaPixel";
 import {
   INITIAL_CHECKOUT_CHOICE,
   WizardCheckout,
@@ -499,6 +499,7 @@ export function AddBusinessWizard({
   async function listingFormData(): Promise<FormData | string> {
     const formData = new FormData();
     appendTrafficSource(formData);
+    appendMetaBrowserIds(formData);
     formData.set("type", state.type);
     formData.set("categoryId", state.categoryId);
     formData.set("title", state.title);
