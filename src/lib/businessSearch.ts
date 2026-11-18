@@ -39,6 +39,12 @@ export type SearchState = {
 
 const MAX_QUERY_LENGTH = 100;
 
+/** Marks a single category in the "category" param: "c:<category id>" (see SINGLE_CATEGORY_OPTIONS). */
+export const SINGLE_CATEGORY_PREFIX = "c:";
+
+/** Categories the home search's "תחום" also lists on their own, under their group, with the label shown. */
+export const SINGLE_CATEGORY_OPTIONS: Record<string, string> = { cafe: "בתי קפה" };
+
 type RawParams = Record<string, string | string[] | undefined>;
 
 function first(params: RawParams, ...names: string[]): string {
@@ -58,17 +64,20 @@ export function parseSearchParams(params: RawParams): SearchState {
   const profit = first(params, "profit");
   const sort = first(params, "sort");
   const type = first(params, "type");
+  // The home search's "תחום" sends a group id, or "c:<category id>" for a category listed on its own (בתי קפה)
+  const rawCategory = first(params, "category", "groupId");
+  const single = rawCategory.startsWith(SINGLE_CATEGORY_PREFIX) ? rawCategory.slice(SINGLE_CATEGORY_PREFIX.length) : "";
 
   return {
     q: first(params, "q").slice(0, MAX_QUERY_LENGTH),
     // One location at a time: a city wins over a region
     region: !city && isRegionValue(region) ? region : "",
     city,
-    category: first(params, "category", "groupId"),
+    category: single ? "" : rawCategory,
     price: PRICE_RANGES.some((r) => r.value === price) ? price : "",
     profit: PROFIT_RANGES.some((r) => r.value === profit) ? profit : "",
     sort: SORT_OPTIONS.some((o) => o.value === sort) ? (sort as SortValue) : "newest",
-    categoryId: first(params, "categoryId"),
+    categoryId: single || first(params, "categoryId"),
     type: (BUSINESS_TYPES as readonly string[]).includes(type) ? (type as BusinessTypeValue) : "",
   };
 }

@@ -1,11 +1,12 @@
 import { Button } from "@/components/ui/Button";
 import { ANY_PRICE_RANGE, PRICE_RANGES } from "@/lib/priceRanges";
 import { LocationFields } from "@/components/home/LocationFields";
+import { SINGLE_CATEGORY_OPTIONS, SINGLE_CATEGORY_PREFIX } from "@/lib/businessSearch";
 
 type CategoryGroupWithCategories = {
   id: string;
   name: string;
-  categories: { id: string; name: string }[];
+  categories: { id: string; name: string; slug: string }[];
 };
 
 // Phones: three stacked, borderless fields separated by hairlines, with a
@@ -63,11 +64,19 @@ export function SearchBar({
       <div className={`relative ${DIVIDER}`}>
         <select name="category" aria-label="תחום" defaultValue="" className={SELECT}>
           <option value="">בחר תחום</option>
-          {categoryGroups.map((group) => (
+          {categoryGroups.flatMap((group) => [
             <option key={group.id} value={group.id}>
               {group.name}
-            </option>
-          ))}
+            </option>,
+            // A category searched for on its own (בתי קפה), right under its group
+            ...group.categories
+              .filter((c) => SINGLE_CATEGORY_OPTIONS[c.slug])
+              .map((c) => (
+                <option key={c.id} value={`${SINGLE_CATEGORY_PREFIX}${c.id}`}>
+                  {SINGLE_CATEGORY_OPTIONS[c.slug]}
+                </option>
+              )),
+          ])}
         </select>
         <SelectCaret />
       </div>
