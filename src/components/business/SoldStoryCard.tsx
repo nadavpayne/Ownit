@@ -15,8 +15,8 @@ export type SoldStoryData = BusinessCardData & {
 };
 
 /**
- * A sold business as a success story: a tall photo with a "נמכר" stamp and how long it took to
- * sell, and, when the seller sent one, their WhatsApp message as a chat bubble over the photo.
+ * A sold business as a success story: a tall photo with how long it took to
+ * sell ("נמכר" in red beside the category), and, when the seller sent one, their WhatsApp message as a chat bubble over the photo.
  * Not a link: a sold listing has nothing left to open. Only the asking price, never the turnover.
  */
 export function SoldStoryCard({ business }: { business: SoldStoryData }) {
@@ -32,10 +32,6 @@ export function SoldStoryCard({ business }: { business: SoldStoryData }) {
         )}
         {isIllustrativeImage(business.mainImageUrl) && <IllustrativeIcon credit={getImageCredit(business.mainImageUrl)} />}
 
-        {/* The stamp, tilted like a rubber stamp */}
-        <span className="absolute left-3 top-3 -rotate-[8deg] rounded-md border-2 border-red-600 bg-white/95 px-3 py-0.5 text-sm font-extrabold text-red-700 shadow-sm">
-          נמכר
-        </span>
         <div className="absolute right-3 top-3 flex flex-col items-start gap-2">
           {days != null && (
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50/95 px-3 py-1 text-xs font-bold text-emerald-800 shadow-sm">
@@ -72,6 +68,7 @@ export function SoldStoryCard({ business }: { business: SoldStoryData }) {
       <div className="flex flex-1 flex-col gap-1.5 p-4">
         <div className="flex flex-wrap gap-2">
           <Badge color="brand">{business.category.name}</Badge>
+          <Badge color="danger">נמכר</Badge>
         </div>
         <h3 className="line-clamp-2 text-base font-bold text-slate-900">{business.title}</h3>
         <p className="text-sm text-slate-500">
