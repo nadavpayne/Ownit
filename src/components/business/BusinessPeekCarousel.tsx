@@ -10,7 +10,16 @@ import { useDragScroll } from "@/components/business/useDragScroll";
  * scroll it, and from sm up the side arrows move one card at a time.
  * In RTL the first card is the rightmost one and scrollLeft runs from 0 down to negative values.
  */
-export function BusinessPeekCarousel({ children, label }: { children: ReactNode; label: string }) {
+export function BusinessPeekCarousel({
+  children,
+  label,
+  itemWidth = "w-[85%] sm:w-[45%]",
+}: {
+  children: ReactNode;
+  label: string;
+  /** Each card's width as Tailwind classes, phone then sm up */
+  itemWidth?: string;
+}) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(true);
@@ -59,7 +68,7 @@ export function BusinessPeekCarousel({ children, label }: { children: ReactNode;
         className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 py-2 focus-visible:outline-2 focus-visible:outline-brand-600 sm:-mx-1 sm:scroll-px-1 sm:gap-5 sm:px-1"
       >
         {Children.map(children, (child) => (
-          <div className="grid w-[85%] shrink-0 snap-start sm:w-[45%]">{child}</div>
+          <div className={`grid shrink-0 snap-start ${itemWidth}`}>{child}</div>
         ))}
       </div>
 

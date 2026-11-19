@@ -121,7 +121,8 @@ export default async function HomePage() {
             <h2 className="text-2xl font-extrabold text-slate-900">עסקים שנמכרו לאחרונה</h2>
             <p className="mt-1 text-sm text-slate-500">דוגמאות להצלחה — כאן זה עובד</p>
           </div>
-          <BusinessPeekCarousel label="עסקים שנמכרו לאחרונה">
+          {/* Story cards are tall: about 30% narrower than the other rows, so more of them show */}
+          <BusinessPeekCarousel label="עסקים שנמכרו לאחרונה" itemWidth="w-[60%] sm:w-[31%]">
             {sold.map((business) => (
               <SoldStoryCard key={business.id} business={business} />
             ))}

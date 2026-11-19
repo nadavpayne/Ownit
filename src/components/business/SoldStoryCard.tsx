@@ -27,7 +27,7 @@ export function SoldStoryCard({ business }: { business: SoldStoryData }) {
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
       <div className="relative aspect-[4/5] w-full overflow-hidden bg-slate-100">
         {business.mainImageUrl ? (
-          <Image src={business.mainImageUrl} alt={business.title} fill className="object-cover" sizes="(max-width: 640px) 85vw, 45vw" />
+          <Image src={business.mainImageUrl} alt={business.title} fill className="object-cover" sizes="(max-width: 640px) 60vw, 31vw" />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-sm text-slate-300">אין תמונה</div>
         )}
