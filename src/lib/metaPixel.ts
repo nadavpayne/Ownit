@@ -80,14 +80,9 @@ function send(name: string, params: object | undefined): boolean {
   return true;
 }
 
-/** A PageView (after a client-side navigation), through the same search-text guard as the events. */
-export function trackMetaPageView() {
-  send("PageView", undefined);
-}
-
 /**
- * Waits for the pixel to be ready, then sends the page's first PageView and everything queued before it.
- * Once per page load (the component can remount, e.g. after /reset-password); gives up after ~10 s if
+ * Waits for the pixel to be ready, then sends the page's first PageView and everything
+ * queued before it. Later PageViews (client-side navigations) are Meta's own. Once per page load (the component can remount, e.g. after /reset-password); gives up after ~10 s if
  * Meta's script never loads (e.g. an ad blocker).
  */
 export function flushPixelQueue(): () => void {
