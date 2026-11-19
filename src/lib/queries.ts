@@ -65,6 +65,19 @@ export async function getFeaturedBusinesses(limit = 6) {
  * newest first, then the real newest listings fill the rest. Fast-package listings are left to
  * "עסקים נבחרים".
  */
+/**
+ * Listings the Ownit team added on owners' behalf (inquiries come to the admin): they sit at the bottom of the
+ * default order and stay out of "עסקים שנוספו לאחרונה". Set by the owner on 19 Nov 2026.
+ */
+export const LISTED_BY_OWNIT_FROM = 1071;
+export const LISTED_BY_OWNIT_TO = 1118;
+const listedByOwnit = (n: number) => n >= LISTED_BY_OWNIT_FROM && n <= LISTED_BY_OWNIT_TO;
+
+/** Moves listings added by the Ownit team to the end, keeping the order within each part (the sort is stable). */
+function listedByOwnitLast<T extends { listingNumber: number }>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => Number(listedByOwnit(a.listingNumber)) - Number(listedByOwnit(b.listingNumber)));
+}
+
 export async function getRecentBusinesses(limit = 8) {
   const [promoted, recent] = await Promise.all([
     prisma.business.findMany({
@@ -73,7 +86,7 @@ export async function getRecentBusinesses(limit = 8) {
       orderBy: { createdAt: "desc" },
     }),
     prisma.business.findMany({
-      where: { status: "PUBLISHED" },
+      where: { status: "PUBLISHED", NOT: { listingNumber: { gte: LISTED_BY_OWNIT_FROM, lte: LISTED_BY_OWNIT_TO } } },
       select: CARD_SELECT,
       orderBy: { createdAt: "desc" },
       take: limit,
@@ -262,8 +275,8 @@ export async function searchBusinesses(filters: BusinessSearchFilters) {
     select: CARD_SELECT,
     orderBy,
   });
-  // On the default order, listings on a paid package come first
-  return filters.sort === "price_asc" || filters.sort === "price_desc" ? rows : sortByTier(rows);
+  // On the default order, listings on a paid package come first and listings added by the Ownit team last
+  return filters.sort === "price_asc" || filters.sort === "price_desc" ? rows : listedByOwnitLast(sortByTier(rows));
 }
 
 export async function countBusinesses(filters: BusinessSearchFilters) {
