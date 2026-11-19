@@ -254,6 +254,12 @@ const IMAGE_CREDITS: Record<string, ImageCredit> = {
     licenseUrl: "https://creativecommons.org/licenses/by-sa/2.0/",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Taiwanese_guests_enjoying_the_wedding_reception_at_HOLE_Banquet_Hall.jpg",
   },
+  [`${ILLUSTRATIVE_IMAGE_PREFIX}bar-copper-counter.jpg`]: {
+    author: "Achim Schleuning",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Cocktail-Bar_(Kleines_Phi)_in_Hamburg.jpg",
+  },
 };
 
 export function getImageCredit(url: string | null | undefined): ImageCredit | null {
