@@ -10,19 +10,16 @@ export function SellBusinessCta() {
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:flex md:items-center md:justify-between md:gap-8 md:px-8">
         <div>
         <h2 className="text-lg font-bold text-slate-800 md:text-xl">מוכרים עסק?</h2>
-        {/* Two fixed lines, the dot beside the first, so the sentence never breaks mid-phrase */}
-        <p className="mt-2 text-sm leading-relaxed text-slate-600 md:text-base">
-          <span className="flex items-center gap-2">
+        {/* Exactly two lines, never wrapping: the font shrinks a little on narrow phones (about 12px at 360px wide) */}
+        <div className="mt-2 space-y-1 whitespace-nowrap text-[clamp(10px,3.3vw,15px)] text-slate-600 md:text-base">
+          <p className="flex items-center gap-2">
             <LiveDot />
-            בשבוע האחרון היו באתר
-          </span>
-          <span className="block ps-[18px]">
-            <strong className="font-bold text-navy-900">{WEEKLY_VIEWS.toLocaleString("en-US")}</strong> צפיות של מבקרים מתעניינים
-          </span>
-        </p>
-        <p className="mt-1 text-balance text-sm leading-relaxed text-slate-600 md:text-base">
-          הציגו את העסק לקונים רציניים&nbsp;– בלי לשלם עמלת תיווך
-        </p>
+            <span>
+              <strong className="font-bold text-navy-900">{WEEKLY_VIEWS.toLocaleString("en-US")}</strong> צפיות של מבקרים מתעניינים בשבוע האחרון
+            </span>
+          </p>
+          <p>הציגו את העסק לקונים רציניים&nbsp;– בלי עמלת תיווך</p>
+        </div>
         </div>
         <Link href="/add-business" className="mt-4 block md:mt-0 md:shrink-0">
           <Button className="w-full md:w-auto md:px-8">פרסום עסק למכירה</Button>
