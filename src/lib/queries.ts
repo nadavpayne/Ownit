@@ -123,15 +123,19 @@ export async function getFeedBusinesses(limit = 30) {
   });
 }
 
+/** Sold listings the owner put first in "נמכרו לאחרונה", in this order (sale dates untouched: they drive "נמכר תוך…"). */
+const SOLD_PINNED_FIRST = [1006];
+
 export async function getRecentlySoldBusinesses(limit = 4) {
   const rows = await prisma.business.findMany({
     where: { status: "SOLD" },
     // The sold card adds how long it took to sell and the seller's message
     select: { ...CARD_SELECT, createdAt: true, soldAt: true, soldMessage: true, soldMessageAt: true },
     orderBy: { soldAt: "desc" },
-    take: limit,
   });
-  return rows;
+  // Pinned first, the rest newest sale first (the sort is stable)
+  const rank = (n: number) => (SOLD_PINNED_FIRST.includes(n) ? SOLD_PINNED_FIRST.indexOf(n) : SOLD_PINNED_FIRST.length);
+  return rows.sort((a, b) => rank(a.listingNumber) - rank(b.listingNumber)).slice(0, limit);
 }
 
 export async function getCategoryGroups() {
