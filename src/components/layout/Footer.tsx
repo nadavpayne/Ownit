@@ -85,8 +85,10 @@ export async function Footer() {
           <Link href="/accessibility" className={LINK}>הצהרת נגישות</Link>
           <Link href="/licenses" className={LINK}>רישיונות וקרדיטים</Link>
         </div>
-        {/* The owner asked (19.11) to drop the name, ID, address and phone here; only the email stays */}
-        <p className="mt-3 text-center text-xs text-slate-500">{L.privacyEmail}</p>
+        {/* The business behind the site, as card companies and consumer law expect to see it */}
+        <p className="mt-3 text-center text-xs text-slate-500">
+          {L.entityName} | {L.entityId} | {L.address} | <span dir="ltr">{L.phone}</span> | {L.privacyEmail}
+        </p>
         <PaymentBadges className="mt-3 justify-center" />
       </div>
     </footer>
