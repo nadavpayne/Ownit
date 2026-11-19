@@ -16,10 +16,12 @@ function Chevron({ up }: { up: boolean }) {
 /**
  * The seller's message over the sold card's photo, as it looks in WhatsApp: a white incoming
  * bubble on the chat's beige, WhatsApp's font and colours, and the time it was sent. A small
- * arrow folds it away (leaving a pill to bring it back), so the photo can be seen whole.
+ * arrow folds it away (leaving a pill to bring it back). It starts folded, and when open it never
+ * grows past the photo (a long message scrolls inside it).
  */
 export function SoldMessage({ text, time }: { text: string; time: string | null }) {
-  const [open, setOpen] = useState(true);
+  // Folded by default: the photo shows whole, and the pill invites a tap
+  const [open, setOpen] = useState(false);
 
   if (!open) {
     return (
@@ -35,7 +37,7 @@ export function SoldMessage({ text, time }: { text: string; time: string | null 
     );
   }
   return (
-    <figure className="absolute inset-x-2 bottom-2 rounded-xl bg-[#efeae2] p-2 shadow-md sm:inset-x-3 sm:bottom-3 sm:p-3">
+    <figure className="absolute inset-x-2 bottom-2 max-h-[calc(100%-1rem)] overflow-y-auto rounded-xl bg-[#efeae2] p-2 shadow-md sm:inset-x-3 sm:bottom-3 sm:max-h-[calc(100%-1.5rem)] sm:p-3">
       <div className="mb-1.5 flex items-center justify-between gap-2 sm:mb-2">
         {/* Phones: the short title, so it stays on one line on the narrow card */}
         <figcaption className="text-[11px] font-semibold text-[#54656f] sm:text-xs">הודעה מהמוכר<span className="hidden sm:inline">, אחרי המכירה</span></figcaption>
