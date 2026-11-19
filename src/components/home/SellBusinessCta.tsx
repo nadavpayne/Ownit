@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
-import { MONTHLY_VISITORS } from "@/lib/siteTraffic";
+import { WEEKLY_VIEWS } from "@/lib/siteTraffic";
 
-/** The invitation to list a business, right under the hero, with the site's monthly visitors as proof: a card on phones, a strip from md up. */
+/** The invitation to list a business, right under the hero, with the site's page views in the last week as proof: a card on phones, a strip from md up. */
 export function SellBusinessCta() {
   return (
     // Negative margin: pulls in the next section's own top padding, for an even gap either side
@@ -10,9 +10,14 @@ export function SellBusinessCta() {
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:flex md:items-center md:justify-between md:gap-8 md:px-8">
         <div>
         <h2 className="text-lg font-bold text-slate-800 md:text-xl">מוכרים עסק?</h2>
-        <p className="mt-2 text-balance text-sm leading-relaxed text-slate-600 md:text-base">
-          מעל <strong className="font-bold text-navy-900">{MONTHLY_VISITORS.toLocaleString("en-US")} מבקרים</strong> בחודש
-          באתר. הציגו את העסק לקונים רציניים&nbsp;– בלי לשלם עמלת תיווך
+        <p className="mt-2 flex items-center gap-2 text-sm text-slate-600 md:text-base">
+          <LiveDot />
+          <span>
+            בשבוע האחרון היו באתר <strong className="font-bold text-navy-900">{WEEKLY_VIEWS.toLocaleString("en-US")}</strong> צפיות
+          </span>
+        </p>
+        <p className="mt-1 text-balance text-sm leading-relaxed text-slate-600 md:text-base">
+          הציגו את העסק לקונים רציניים&nbsp;– בלי לשלם עמלת תיווך
         </p>
         </div>
         <Link href="/add-business" className="mt-4 block md:mt-0 md:shrink-0">
@@ -20,5 +25,15 @@ export function SellBusinessCta() {
         </Link>
       </div>
     </section>
+  );
+}
+
+/** A small green dot that gently pulses, like a "live" indicator; still for visitors who prefer reduced motion. */
+function LiveDot() {
+  return (
+    <span aria-hidden="true" className="relative flex h-2.5 w-2.5 shrink-0">
+      <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
+      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
+    </span>
   );
 }
