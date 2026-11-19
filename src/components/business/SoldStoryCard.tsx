@@ -50,17 +50,18 @@ export function SoldStoryCard({ business }: { business: SoldStoryData }) {
         </div>
 
         {message && (
-          <figure className="absolute inset-x-3 bottom-3 rounded-xl bg-white/95 p-3 shadow-md">
-            <figcaption className="mb-2 text-xs font-semibold text-slate-500">הודעה מהמוכר, אחרי המכירה</figcaption>
-            {/* WhatsApp-style bubble of the seller's own words: green, sent, with the time and ✓✓ */}
-            <blockquote className="ms-auto max-w-[92%] whitespace-pre-line rounded-xl rounded-bl-sm bg-[#dcf8c6] px-3 pb-1.5 pt-2 text-sm leading-relaxed text-[#173404]">
+          <figure className="absolute inset-x-3 bottom-3 rounded-xl bg-[#efeae2] p-3 shadow-md">
+            <figcaption className="mb-2 text-xs font-semibold text-[#54656f]">הודעה מהמוכר, אחרי המכירה</figcaption>
+            {/* The seller's message as it looks in WhatsApp: a white incoming bubble on the chat's beige,
+                WhatsApp's font and colours, and the time it was sent at the bottom left */}
+            <blockquote
+              className="max-w-[94%] whitespace-pre-line rounded-[7.5px] bg-white px-[9px] pb-[6px] pt-[6px] text-[14.2px] leading-[19px] text-[#111b21] shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]"
+              style={{ fontFamily: '"Segoe UI", "Helvetica Neue", Helvetica, "Lucida Grande", Arial, sans-serif' }}
+            >
               {message}
               {business.soldMessageAt && (
-                <span className="mt-0.5 flex items-center justify-end gap-1 text-[11px] text-[#3b6d11]" dir="ltr">
+                <span className="mt-0.5 block text-left text-[11px] leading-[15px] text-[#667781]" dir="ltr">
                   {messageTime(business.soldMessageAt)}
-                  <svg aria-hidden="true" viewBox="0 0 24 16" fill="none" stroke="#34b7f1" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="h-3 w-4">
-                    <path d="M1 8l4 4 8-9M9 12l1 1 8-9" />
-                  </svg>
                 </span>
               )}
             </blockquote>
