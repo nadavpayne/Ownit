@@ -6,6 +6,7 @@ import { daysToSell, messageTime, soldInLabel } from "@/lib/soldStory";
 import { IllustrativeIcon } from "@/components/business/IllustrativeLabel";
 import { VerifiedBadge } from "@/components/business/VerifiedBadge";
 import type { BusinessCardData } from "@/components/business/BusinessCard";
+import { SoldMessage } from "@/components/business/SoldMessage";
 
 export type SoldStoryData = BusinessCardData & {
   createdAt: Date;
@@ -45,24 +46,8 @@ export function SoldStoryCard({ business }: { business: SoldStoryData }) {
           {!message && business.verificationStatus === "VERIFIED" && <VerifiedBadge />}
         </div>
 
-        {message && (
-          <figure className="absolute inset-x-3 bottom-3 rounded-xl bg-[#efeae2] p-3 shadow-md">
-            <figcaption className="mb-2 text-xs font-semibold text-[#54656f]">הודעה מהמוכר, אחרי המכירה</figcaption>
-            {/* The seller's message as it looks in WhatsApp: a white incoming bubble on the chat's beige,
-                WhatsApp's font and colours, and the time it was sent at the bottom left */}
-            <blockquote
-              className="max-w-[94%] whitespace-pre-line rounded-[7.5px] bg-white px-[9px] pb-[6px] pt-[6px] text-[14.2px] leading-[19px] text-[#111b21] shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]"
-              style={{ fontFamily: '"Segoe UI", "Helvetica Neue", Helvetica, "Lucida Grande", Arial, sans-serif' }}
-            >
-              {message}
-              {business.soldMessageAt && (
-                <span className="mt-0.5 block text-left text-[11px] leading-[15px] text-[#667781]" dir="ltr">
-                  {messageTime(business.soldMessageAt)}
-                </span>
-              )}
-            </blockquote>
-          </figure>
-        )}
+        {/* The time is formatted here, on the server, so it's always Israel time */}
+        {message && <SoldMessage text={message} time={business.soldMessageAt ? messageTime(business.soldMessageAt) : null} />}
       </div>
 
       <div className="flex flex-1 flex-col gap-1.5 p-4">
