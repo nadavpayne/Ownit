@@ -13,7 +13,7 @@ export function SellBusinessCta() {
         <p className="mt-2 flex items-center gap-2 text-sm text-slate-600 md:text-base">
           <LiveDot />
           <span>
-            בשבוע האחרון היו באתר <strong className="font-bold text-navy-900">{WEEKLY_VIEWS.toLocaleString("en-US")}</strong> צפיות
+            בשבוע האחרון היו באתר <strong className="font-bold text-navy-900">{WEEKLY_VIEWS.toLocaleString("en-US")}</strong> צפיות של מבקרים מתעניינים
           </span>
         </p>
         <p className="mt-1 text-balance text-sm leading-relaxed text-slate-600 md:text-base">
