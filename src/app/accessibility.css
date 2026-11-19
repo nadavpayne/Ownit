@@ -18,6 +18,12 @@
 /* A listing's contact bar (components/business/ContactBar) marks <html> while it covers the bottom on phones */
 .a11y-widget-button {
   transition: bottom 0.2s;
+  /* The cookie bar (components/layout/CookieBanner) publishes its height while open; the button rides above it */
+  margin-bottom: var(--cookie-bar-h, 0px);
+}
+/* The page's end (footer) scrolls clear of the open cookie bar */
+body {
+  padding-bottom: var(--cookie-bar-h, 0px);
 }
 @media (max-width: 1023.98px) {
   html[data-contact-bar] .a11y-widget-button {
