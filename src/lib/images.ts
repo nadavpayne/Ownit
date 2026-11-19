@@ -74,6 +74,24 @@ const IMAGE_CREDITS: Record<string, ImageCredit> = {
     licenseUrl: "https://creativecommons.org/licenses/by-sa/3.0/",
     sourceUrl: "https://commons.wikimedia.org/wiki/File:Running_in_the_grass_yard@Affectionate_Pet_Care.JPG",
   },
+  [`${ILLUSTRATIVE_IMAGE_PREFIX}kindergarten-play-rug.jpg`]: {
+    author: "Shixart1985",
+    license: "CC BY 2.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:Child_and_adult_play_with_picture_cards_on_a_classroom_rug.jpg",
+  },
+  [`${ILLUSTRATIVE_IMAGE_PREFIX}cleaning-mall-mopping.jpg`]: {
+    author: "Arayabee",
+    license: "CC BY-SA 4.0",
+    licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:%E0%B8%9A%E0%B8%A3%E0%B8%B4%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%81%E0%B8%A1%E0%B9%88%E0%B8%9A%E0%B9%89%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%B3%E0%B8%84%E0%B8%A7%E0%B8%B2%E0%B8%A1%E0%B8%AA%E0%B8%B0%E0%B8%AD%E0%B8%B2%E0%B8%94_%E0%B9%81%E0%B8%9A%E0%B8%9A%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%88%E0%B8%B3.jpg",
+  },
+  [`${ILLUSTRATIVE_IMAGE_PREFIX}moving-truck-boxes.jpg`]: {
+    author: "brownpau",
+    license: "CC BY 2.0",
+    licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+    sourceUrl: "https://commons.wikimedia.org/wiki/File:An_Overview_of_Moving_Companies_and_Their_Use_of_Moving_Boxes.jpg",
+  },
 };
 
 export function getImageCredit(url: string | null | undefined): ImageCredit | null {
