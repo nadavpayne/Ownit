@@ -10,10 +10,14 @@ export function SellBusinessCta() {
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:flex md:items-center md:justify-between md:gap-8 md:px-8">
         <div>
         <h2 className="text-lg font-bold text-slate-800 md:text-xl">מוכרים עסק?</h2>
-        <p className="mt-2 flex items-center gap-2 text-sm text-slate-600 md:text-base">
-          <LiveDot />
-          <span>
-            בשבוע האחרון היו באתר <strong className="font-bold text-navy-900">{WEEKLY_VIEWS.toLocaleString("en-US")}</strong> צפיות של מבקרים מתעניינים
+        {/* Two fixed lines, the dot beside the first, so the sentence never breaks mid-phrase */}
+        <p className="mt-2 text-sm leading-relaxed text-slate-600 md:text-base">
+          <span className="flex items-center gap-2">
+            <LiveDot />
+            בשבוע האחרון היו באתר
+          </span>
+          <span className="block ps-[18px]">
+            <strong className="font-bold text-navy-900">{WEEKLY_VIEWS.toLocaleString("en-US")}</strong> צפיות של מבקרים מתעניינים
           </span>
         </p>
         <p className="mt-1 text-balance text-sm leading-relaxed text-slate-600 md:text-base">
