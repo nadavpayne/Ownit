@@ -13,6 +13,7 @@ const EXAMPLE = { groupSlug: "restaurants", city: "נתניה", annualRevenue: 1
 const RELATED_GUIDES = [
   { path: "/guides/small-business-valuation", label: "איך מחושב השווי" },
   { path: "/guides/business-goodwill", label: "איך מחשבים מוניטין של עסק" },
+  { path: "/guides/business-valuation-for-sale", label: "הערכת שווי עסק למכירה" },
   { path: "/guides/selling-a-business-in-israel", label: "המדריך המלא למכירת עסק" },
 ];
 

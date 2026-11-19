@@ -831,6 +831,12 @@ export function AddBusinessWizard({
                 </span>
               </button>
             )}
+            {/* New tab, so the half-filled wizard isn't lost */}
+            {state.type !== "RENT" && (
+              <Link href="/guides/business-valuation-for-sale" target="_blank" className="mt-2 inline-block text-sm text-brand-700 underline underline-offset-2 hover:text-brand-800">
+                איך קובעים מחיר מבוקש?
+              </Link>
+            )}
             {calculatorOpen && (
               <CalculatorDialog
                 groups={categoryGroups.map((g) => ({ id: g.id, slug: g.slug, name: g.name }))}
