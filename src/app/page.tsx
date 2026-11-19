@@ -5,6 +5,8 @@ import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackgro
 import { CategoryCarousel } from "@/components/home/CategoryCarousel";
 import { SellBusinessCta } from "@/components/home/SellBusinessCta";
 import { BusinessSection } from "@/components/business/BusinessSection";
+import { BusinessPeekCarousel } from "@/components/business/BusinessPeekCarousel";
+import { SoldStoryCard } from "@/components/business/SoldStoryCard";
 import { CalculatorPromo } from "@/components/home/CalculatorPromo";
 import { FaqSection } from "@/components/home/FaqSection";
 import { DreamAlertStrip } from "@/components/home/DreamAlertStrip";
@@ -112,13 +114,20 @@ export default async function HomePage() {
 
       <DreamAlertStrip />
 
-      <BusinessSection
-        title="עסקים שנמכרו לאחרונה"
-        subtitle="דוגמאות להצלחה — כאן זה עובד"
-        businesses={sold}
-        emptyText="עדיין אין עסקים שנמכרו"
-        layout="peek"
-      />
+      {/* Sold businesses as success stories: how long they took to sell and the seller's own message */}
+      {sold.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 py-8 md:py-10">
+          <div className="mb-5">
+            <h2 className="text-2xl font-extrabold text-slate-900">עסקים שנמכרו לאחרונה</h2>
+            <p className="mt-1 text-sm text-slate-500">דוגמאות להצלחה — כאן זה עובד</p>
+          </div>
+          <BusinessPeekCarousel label="עסקים שנמכרו לאחרונה">
+            {sold.map((business) => (
+              <SoldStoryCard key={business.id} business={business} />
+            ))}
+          </BusinessPeekCarousel>
+        </section>
+      )}
 
       <CalculatorPromo />
 

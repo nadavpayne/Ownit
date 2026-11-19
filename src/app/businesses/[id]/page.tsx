@@ -31,6 +31,7 @@ import { ModerationActions } from "@/components/business/ModerationActions";
 import { BillingAdminLine } from "@/components/admin/BillingAdminLine";
 import { RemoveListingButton } from "@/components/admin/RemoveListingButton";
 import { SoldToggleButton } from "@/components/admin/SoldToggleButton";
+import { SoldMessageEditor } from "@/components/admin/SoldMessageEditor";
 import { FeaturedToggleButton } from "@/components/admin/FeaturedToggleButton";
 import { AdminListingTools } from "@/components/admin/AdminListingTools";
 import { trafficSourceLabel } from "@/lib/leadSource";
@@ -250,6 +251,10 @@ export default async function BusinessDetailPage({
             <SoldToggleButton businessId={business.id} isSold={business.status === "SOLD"} />
             <RemoveListingButton businessId={business.id} />
           </div>
+          {/* A sold listing can carry the seller's WhatsApp message, shown on the home page's sold card */}
+          {business.status === "SOLD" && (
+            <SoldMessageEditor businessId={business.id} message={business.soldMessage} sentAt={business.soldMessageAt?.toISOString() ?? null} />
+          )}
         </div>
       )}
 

@@ -126,7 +126,8 @@ export async function getFeedBusinesses(limit = 30) {
 export async function getRecentlySoldBusinesses(limit = 4) {
   const rows = await prisma.business.findMany({
     where: { status: "SOLD" },
-    select: CARD_SELECT,
+    // The sold card adds how long it took to sell and the seller's message
+    select: { ...CARD_SELECT, createdAt: true, soldAt: true, soldMessage: true, soldMessageAt: true },
     orderBy: { soldAt: "desc" },
     take: limit,
   });
@@ -346,6 +347,9 @@ export async function getBusinessById(where: Prisma.BusinessWhereUniqueInput) {
       mainImageUrl: true,
       verificationStatus: true,
       isFeatured: true,
+      // The seller's message on a sold listing, for the admin's editor (public on the sold card anyway)
+      soldMessage: true,
+      soldMessageAt: true,
       sellerId: true,
       categoryId: true,
       cityId: true,

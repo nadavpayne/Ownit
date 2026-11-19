@@ -264,6 +264,10 @@ model Business {
   paidTermsAcceptedAt DateTime?
   viewCount           Int                @default(0)
   soldAt              DateTime?
+  // The seller's own words after the sale, copied exactly from their WhatsApp with their OK, and when
+  // they sent it; shown on the sold card. Empty unless an admin adds it.
+  soldMessage         String?
+  soldMessageAt       DateTime?
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @updatedAt
 
