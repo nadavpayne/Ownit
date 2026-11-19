@@ -35,9 +35,10 @@ export function SoldMessage({ text, time }: { text: string; time: string | null 
     );
   }
   return (
-    <figure className="absolute inset-x-3 bottom-3 rounded-xl bg-[#efeae2] p-3 shadow-md">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <figcaption className="text-xs font-semibold text-[#54656f]">הודעה מהמוכר, אחרי המכירה</figcaption>
+    <figure className="absolute inset-x-2 bottom-2 rounded-xl bg-[#efeae2] p-2 shadow-md sm:inset-x-3 sm:bottom-3 sm:p-3">
+      <div className="mb-1.5 flex items-center justify-between gap-2 sm:mb-2">
+        {/* Phones: the short title, so it stays on one line on the narrow card */}
+        <figcaption className="text-[11px] font-semibold text-[#54656f] sm:text-xs">הודעה מהמוכר<span className="hidden sm:inline">, אחרי המכירה</span></figcaption>
         <button
           type="button"
           onClick={() => setOpen(false)}
@@ -49,12 +50,12 @@ export function SoldMessage({ text, time }: { text: string; time: string | null 
         </button>
       </div>
       <blockquote
-        className="max-w-[94%] whitespace-pre-line rounded-[7.5px] bg-white px-[9px] pb-[6px] pt-[6px] text-[14.2px] leading-[19px] text-[#111b21] shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]"
+        className="max-w-full whitespace-pre-line rounded-[7.5px] bg-white px-[7px] pb-[4px] pt-[5px] text-[12px] leading-[16px] text-[#111b21] sm:max-w-[94%] sm:px-[9px] sm:pb-[6px] sm:pt-[6px] sm:text-[14.2px] sm:leading-[19px] shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]"
         style={{ fontFamily: WHATSAPP_FONT }}
       >
         {text}
         {time && (
-          <span className="mt-0.5 block text-left text-[11px] leading-[15px] text-[#667781]" dir="ltr">
+          <span className="mt-0.5 block text-left text-[10px] leading-[13px] text-[#667781] sm:text-[11px] sm:leading-[15px]" dir="ltr">
             {time}
           </span>
         )}
