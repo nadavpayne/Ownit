@@ -20,7 +20,6 @@ import {
   getSiteStats,
 } from "@/lib/queries";
 import { AboutOwnit } from "@/components/home/AboutOwnit";
-import { HeroStats } from "@/components/home/HeroStats";
 import { FAQ_ITEMS } from "@/components/faq/faqItems";
 import { faqJsonLd, siteJsonLd, webPageJsonLd } from "@/lib/seo/jsonLd";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -72,9 +71,6 @@ export default async function HomePage() {
           <div className="mx-auto mt-3.5 max-w-[17rem] md:mt-8 md:max-w-4xl">
             <SearchBar cities={cities} categoryGroups={categoryGroups} />
           </div>
-
-          {/* Live numbers on the photo: businesses for sale now, cities, fields, no brokerage */}
-          <HeroStats stats={stats} />
 
           <p className="mx-auto mt-2 max-w-[17rem] text-[10px] text-white/70 md:mt-5 md:max-w-xl md:text-sm">
             ✓ כל העסקים המוצעים למכירה עוברים בדיקת עומק לביצוע אימות, ורק אז נכנסים למערכת
