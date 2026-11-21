@@ -14,7 +14,8 @@ const NAV_LINKS = [
   { href: "/calculator", label: "מחשבון שווי" },
 ];
 
-export function Navbar() {
+/** `listingCount`: live listings, shown beside "עסקים למכירה" in the phone menu. */
+export function Navbar({ listingCount }: { listingCount: number }) {
   const { data: session, status } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const router = useRouter();
@@ -136,6 +137,9 @@ export function Navbar() {
                 onClick={() => setMenuOpen(false)}
               >
                 {link.label}
+                {link.href === "/businesses" && listingCount > 0 && (
+                  <span className="ms-1.5 text-slate-400">({listingCount})</span>
+                )}
               </Link>
             ))}
             <hr className="border-slate-200" />

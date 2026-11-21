@@ -5,6 +5,7 @@ import Script from "next/script";
 import { AuthSessionProvider } from "@/components/providers/AuthSessionProvider";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { getSiteStats } from "@/lib/queries";
 import { DevStylesheetRefresh } from "@/components/layout/DevStylesheetRefresh";
 import { TrafficSourceTracker } from "@/components/layout/TrafficSourceTracker";
 import { GoogleAnalytics } from "@/components/layout/GoogleAnalytics";
@@ -35,7 +36,9 @@ export const metadata: Metadata = {
   ...socialMetadata({ title: DEFAULT_TITLE }),
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // The live listing count beside "עסקים למכירה" in the phone menu (cached for an hour)
+  const { listings } = await getSiteStats();
   // suppressHydrationWarning: the boot script adds saved accessibility classes to <html> before hydration
   return (
     <html lang="he" dir="rtl" className={`${heebo.variable} h-full antialiased`} suppressHydrationWarning>
@@ -68,7 +71,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           דילוג לתוכן הראשי
         </a>
         <AuthSessionProvider>
-          <Navbar />
+          <Navbar listingCount={listings} />
           <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
           <Footer />
         </AuthSessionProvider>
