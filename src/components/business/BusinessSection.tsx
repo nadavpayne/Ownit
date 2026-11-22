@@ -32,7 +32,7 @@ export function BusinessSection({
         </div>
         {viewAllHref && businesses.length > 0 && (
           <Link href={viewAllHref} className="shrink-0 text-sm font-semibold text-brand-700 hover:underline">
-            לכל העסקים ←
+            לכל העסקים למכירה ←
           </Link>
         )}
       </div>

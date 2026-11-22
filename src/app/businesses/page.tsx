@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { BrowseView } from "@/components/business/search/BrowseView";
 import { CityLinks } from "@/components/seo/CityLinks";
 import { RestaurantTypes } from "@/components/business/search/RestaurantTypes";
+import { BuyerFaq } from "@/components/business/search/BuyerFaq";
+import { countBusinesses } from "@/lib/queries";
 import { browseHeading, browseResultsHeading, getBrowseData } from "@/lib/browse";
 import { parseSearchParams, searchPath } from "@/lib/businessSearch";
 import { permanentRedirect } from "next/navigation";
@@ -54,12 +56,15 @@ export default async function BusinessesPage({
     const tags = Object.entries(params).filter(([k, v]) => TRACKING.test(k) && typeof v === "string") as [string, string][];
     permanentRedirect(tags.length ? `${clean}?${new URLSearchParams(tags)}` : clean);
   }
+  // Live listings with no filters: the same query as the results count (the H2) on the unfiltered page
+  const total = await countBusinesses({});
   return (
     <>
       {/* The count line is an H2, so the page's headings run H1 → H2 → H3 (the listing cards) */}
       <BrowseView
         state={state}
         resultsHeading={(count) => browseResultsHeading({}, count)}
+        lead={`באתר יש היום ${total} עסקים למכירה בכל הארץ: מסעדות ובתי קפה, קיוסקים ומינימרקטים, חנויות, מכוני יופי, זכיינויות ועוד. העסקים מוצעים ישירות על ידי הבעלים, בלי מתווך ובלי עמלה. אפשר לסנן לפי תחום, עיר ומחיר, ולשלוח פנייה לכל עסק בחינם.`}
         intro={() => (
           <p>
             לפני שקונים:{" "}
@@ -69,6 +74,7 @@ export default async function BusinessesPage({
       />
       <RestaurantTypes />
       <CityLinks />
+      <BuyerFaq />
     </>
   );
 }

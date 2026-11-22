@@ -41,6 +41,7 @@ function savableFilters(state: SearchState) {
 export async function BrowseView({
   state,
   heading,
+  lead,
   intro,
   resultsHeading,
   crumbs,
@@ -48,6 +49,8 @@ export async function BrowseView({
 }: {
   state: SearchState;
   heading?: string;
+  /** A paragraph under the H1 (see BusinessSearch) */
+  lead?: ReactNode;
   intro?: (businesses: Awaited<ReturnType<typeof searchBusinesses>>) => ReactNode;
   /** Category / city pages: the H2 above the results, from their count */
   resultsHeading?: (count: number) => string | undefined;
@@ -86,6 +89,7 @@ export async function BrowseView({
         groupSlugs={groupSlugs}
         citySlugs={citySlugs}
         heading={heading}
+        lead={lead}
         intro={intro?.(businesses)}
         resultCount={businesses.length}
         resultsHeading={resultsHeading?.(businesses.length)}
