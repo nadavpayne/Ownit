@@ -44,6 +44,16 @@ export function GuideArticle({ guide }: { guide: MarkdownGuide }) {
         <time dateTime={guide.modified}>{formatGuideDate(guide.modified)}</time>
       </p>
       <div className={GUIDE_BODY_CLASS} dangerouslySetInnerHTML={{ __html: guide.html }} />
+      {/* One link to /businesses per guide: added here only when the text doesn't already have one */}
+      {!guide.html.includes('href="/businesses"') && (
+        <p className="mt-10 border-t border-slate-200 pt-6 leading-relaxed text-slate-700">
+          רוצים לראות מה מוצע עכשיו? עברו על{" "}
+          <Link href="/businesses" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
+            עסקים למכירה
+          </Link>{" "}
+          ב-Ownit, ישירות מהבעלים.
+        </p>
+      )}
     </article>
   );
 }

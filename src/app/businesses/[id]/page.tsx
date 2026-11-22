@@ -10,7 +10,8 @@ import { getBusinessHealthSummary } from "@/lib/healthCheck";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, TREND_LABELS } from "@/lib/financials";
 import { isPublicListing, listingMetaDescription, listingMetaTitle, listingUrl } from "@/lib/listingMeta";
-import { cityPath, getListingPath, listingWhereFromParam } from "@/lib/seo/slugs";
+import { browsePath, cityPath, getListingPath, listingWhereFromParam } from "@/lib/seo/slugs";
+import { browseHeading } from "@/lib/browse";
 import { breadcrumbJsonLd, listingPageJsonLd, listingProductJsonLd } from "@/lib/seo/jsonLd";
 import { listingCrumbs } from "@/lib/seo/listingCrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -187,7 +188,11 @@ export default async function BusinessDetailPage({
   const moreInCity = cityPath(business.city.name);
   // "עוד מאפיות למכירה": the type page for this listing's category, if it has one
   const typeSlug = typeSlugFor(business.category.slug);
-  const moreOfType = typeSlug ? { href: typePath(typeSlug), name: TYPE_PAGES[typeSlug].linkName } : undefined;
+  // No type page: the category group's page instead ("מסעדות ובתי קפה למכירה")
+  const group = business.category.group;
+  const moreOfType = typeSlug
+    ? { href: typePath(typeSlug), name: `עוד ${TYPE_PAGES[typeSlug].linkName}` }
+    : { href: browsePath({ category: group.slug }), name: browseHeading({ group }) };
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
@@ -367,20 +372,19 @@ export default async function BusinessDetailPage({
             </div>
           )}
 
-          {(moreInCity || moreOfType) && (
-            <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-slate-200 pt-6">
-              {moreOfType && (
-                <a href={moreOfType.href} className="font-semibold text-brand-700 hover:underline">
-                  עוד {moreOfType.name}
-                </a>
-              )}
-              {moreInCity && (
-                <a href={moreInCity} className="font-semibold text-brand-700 hover:underline">
-                  עוד עסקים למכירה ב{business.city.name}
-                </a>
-              )}
-            </p>
-          )}
+          <p className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-slate-200 pt-6">
+            <a href={moreOfType.href} className="font-semibold text-brand-700 hover:underline">
+              {moreOfType.name}
+            </a>
+            {moreInCity && (
+              <a href={moreInCity} className="font-semibold text-brand-700 hover:underline">
+                עוד עסקים למכירה ב{business.city.name}
+              </a>
+            )}
+            <a href="/businesses" className="font-semibold text-brand-700 hover:underline">
+              כל העסקים למכירה
+            </a>
+          </p>
         </div>
 
         {/* Not sticky: with the inquiry form it's taller than the screen */}

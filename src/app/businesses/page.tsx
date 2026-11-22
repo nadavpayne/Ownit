@@ -28,13 +28,17 @@ export async function generateMetadata({
   const { groups, cities, groupSlugs, citySlugs } = await getBrowseData();
   const group = category ? groups.find((g) => g.id === category) : undefined;
   const cityRow = city && citySlugs[city] ? cities.find((c) => c.id === city) : undefined;
-  const title = browseHeading({ group, city: cityRow });
+  // The plain /businesses page leads with the live count (SEO task of 22.11.2026); its filters fold into it
+  const title =
+    group || cityRow
+      ? browseHeading({ group, city: cityRow })
+      : `עסקים למכירה – ${await countBusinesses({})} עסקים פעילים בכל הארץ, בלי מתווך`;
   const description = "עסקים למכירה בכל הארץ – מסעדות, קיוסקים, חנויות, זכיינות ועוד. סננו לפי תחום, מיקום ומחיר.";
   const canonical =
     (await typePageFor(state)) ??
     browsePath({ category: group && groupSlugs[group.id], city: cityRow && citySlugs[cityRow.id] });
   return {
-    title,
+    title: group || cityRow ? title : { absolute: `${title} | Ownit` },
     description,
     alternates: { canonical },
     ...socialMetadata({ title: `${title} | Ownit`, description, url: canonical }),

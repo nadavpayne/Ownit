@@ -59,6 +59,14 @@ export function CalculatorExplainer() {
         </p>
       </div>
 
+      <p className="mt-6 leading-relaxed">
+        רוצים להשוות למחירים מבוקשים אמיתיים? עברו על{" "}
+        <Link href="/businesses" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
+          עסקים למכירה
+        </Link>{" "}
+        מאותו תחום ובאזור דומה.
+      </p>
+
       <h2 className="mt-12 text-2xl font-extrabold text-slate-900">שאלות נפוצות על המחשבון</h2>
       <FaqList className="mt-5" items={CALCULATOR_FAQ} />
 
