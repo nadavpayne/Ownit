@@ -237,7 +237,12 @@ export const TYPE_PAGES: Record<string, TypePage> = {
     faq: faq({ one: "בית קפה", sellIt: "למכור אותו", belongs: "בית הקפה שייך" }),
   },
   bakery,
-  kiosk: listPage({ categories: ["kiosk"], plural: "קיוסקים", thePlural: "הקיוסקים", pluralF: false, one: "קיוסק", theOne: "הקיוסק", oneF: false }),
+  // Own title and meta (strategist plan 23.11.2026: position 6 for "קיוסקים למכירה", no clicks); "פיצוציה" is what many searchers type
+  kiosk: {
+    ...listPage({ categories: ["kiosk"], plural: "קיוסקים", thePlural: "הקיוסקים", pluralF: false, one: "קיוסק", theOne: "הקיוסק", oneF: false }),
+    title: "קיוסקים ופיצוציות למכירה – ישירות מהבעלים, בלי תיווך",
+    description: "קיוסקים ופיצוציות פעילים למכירה בכל הארץ, ישירות מהבעלים ובלי עמלת תיווך. סננו לפי עיר ומחיר ושלחו פנייה לבעל העסק בחינם.",
+  },
   grocery: listPage({
     categories: ["grocery", "neighborhood-supermarket"],
     plural: "מכולות וסופרים שכונתיים",
