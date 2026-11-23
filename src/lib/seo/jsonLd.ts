@@ -141,6 +141,8 @@ export function siteJsonLd() {
       "@context": CONTEXT,
       "@type": "Organization",
       name: SITE_NAME,
+      // People also search the brand as two words ("own it")
+      alternateName: "Own it",
       url: SITE_URL,
       logo: absoluteUrl("/brand/logo.png"),
       ...(sameAs.length ? { sameAs } : {}),

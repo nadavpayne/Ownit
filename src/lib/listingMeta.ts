@@ -66,15 +66,18 @@ export function cutAtWord(text: string, max: number): string {
 }
 
 /**
- * "{title} ב{city}" (no city when the title already names it), with "נמכר: " in front once sold,
- * within 52 characters: a long title is cut at a word, and the city stays at the end.
+ * "{title} למכירה ב{city}" (no city when the title already names it), with "נמכר: " in front once
+ * sold, within 52 characters: a long title is cut at a word, and "למכירה" and the city stay at the end.
+ * "למכירה" (what buyers search) is added only to a live sale or franchise whose title doesn't say it.
  */
 export function listingMetaTitle(b: ListingSummary): string {
   const title = b.title.trim();
   // "תל אביב-יפו" also counts as named when the title says just "תל אביב"
   const named = title.includes(b.city.name) || title.includes(b.city.name.split("-")[0]);
-  const prefix = b.status === "SOLD" ? "נמכר: " : "";
-  const suffix = named ? "" : ` ב${b.city.name}`;
+  const sold = b.status === "SOLD";
+  const prefix = sold ? "נמכר: " : "";
+  const forSale = !sold && (b.type === "SALE" || b.type === "FRANCHISE") && !title.includes("למכירה") ? " למכירה" : "";
+  const suffix = `${forSale}${named ? "" : ` ב${b.city.name}`}`;
   return `${prefix}${cutAtWord(title, TITLE_MAX - prefix.length - suffix.length)}${suffix}`;
 }
 
