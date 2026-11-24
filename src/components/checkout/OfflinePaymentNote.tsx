@@ -1,7 +1,7 @@
 import { ONLINE_PAYMENT_READY } from "@/lib/payments/enabled";
 import { LEGAL_DETAILS } from "@/content/legal/config";
 
-/** Until Grow is connected: how the payment is completed after the order. Renders nothing once card payment is online. */
+/** While card payment is offline (ONLINE_PAYMENT_READY false): how the payment is completed after the order. Renders nothing once card payment is online. */
 export function OfflinePaymentNote() {
   if (ONLINE_PAYMENT_READY) return null;
   return (

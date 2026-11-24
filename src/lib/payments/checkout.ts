@@ -1,10 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { getPricingPlan, parseInstallments, planEndDate } from "@/lib/pricing";
 import { FAST_FULL_MESSAGE, isFastFull } from "@/lib/payments/fastCap";
+import { cardcomConfigured, cardcomTerminal, createPaymentPage, getPaymentResult } from "@/lib/payments/cardcom";
+import { absoluteUrl } from "@/lib/seo/site";
 
-// Server code only (Prisma). The one place a listing's payment starts and ends. No payment provider is connected yet:
-// createCheckout records the order and returns no payment page. A provider's hosted payment
-// page plugs in here, and its webhook calls markCheckoutPaid / markCheckoutFailed.
+// Server code only (Prisma). The one place a listing's payment starts and ends. createCheckout records
+// the order and, when Cardcom is set up, opens its hosted payment page; Cardcom's webhook ends in
+// settleCardcomPayment. Without Cardcom it returns no page and the order is paid offline (billingAdmin).
 
 export type CheckoutResult =
   | { ok: true; amount: number; installments: number; checkoutUrl: string | null }
@@ -22,12 +24,52 @@ export async function createCheckout(listingId: string, planId: string, installm
   if (!count) return { ok: false, error: "מספר התשלומים לא תקין" };
   if (plan.id === "fast" && (await isFastFull(listingId))) return { ok: false, error: FAST_FULL_MESSAGE };
 
-  await prisma.business.update({
+  const listing = await prisma.business.update({
     where: { id: listingId },
     data: { tier: plan.id, billingStatus: "pending", planAmount: plan.price, planInstallments: count, planAutoRenew: false },
+    select: { listingNumber: true, contactName: true, contactEmail: true, contactPhone: true, useCustomContact: true, seller: { select: { fullName: true, email: true, phone: true } } },
   });
-  // shortcut: stub until a provider is chosen; it will create the hosted payment page here and return its URL
-  return { ok: true, amount: plan.price, installments: count, checkoutUrl: null };
+  if (!cardcomConfigured()) return { ok: true, amount: plan.price, installments: count, checkoutUrl: null };
+
+  // The receipt goes to the account holder, or to the listing's own contact if the seller set one
+  const custom = listing.useCustomContact;
+  const page = await createPaymentPage({
+    orderId: listingId,
+    amount: plan.price,
+    installments: count,
+    productName: `חבילת ${plan.name} ל-4 חודשים – מודעה ${listing.listingNumber} ב-Ownit`,
+    customer: {
+      name: (custom && listing.contactName) || listing.seller.fullName,
+      email: (custom && listing.contactEmail) || listing.seller.email,
+      phone: (custom && listing.contactPhone) || listing.seller.phone,
+    },
+    successUrl: absoluteUrl(`/checkout/done?status=success&listing=${listingId}`),
+    failedUrl: absoluteUrl(`/checkout/done?status=failed&listing=${listingId}`),
+    webhookUrl: absoluteUrl("/api/payments/cardcom"),
+  });
+  return { ok: true, amount: plan.price, installments: count, checkoutUrl: page.url };
+}
+
+/**
+ * Cardcom's webhook: looks the payment page up with Cardcom itself and marks the order paid only if
+ * it was charged, on our terminal, for this listing, at the amount the order was saved with.
+ * Safe to call twice (Cardcom may retry): a paid order stays as it is.
+ */
+export async function settleCardcomPayment(lowProfileId: string): Promise<"paid" | "already-paid" | "ignored"> {
+  const result = await getPaymentResult(lowProfileId);
+  if (!result.paid || !result.orderId || result.terminal !== cardcomTerminal()) return "ignored";
+  const listing = await prisma.business.findUnique({
+    where: { id: result.orderId },
+    select: { billingStatus: true, planAmount: true },
+  });
+  if (!listing || listing.planAmount == null) return "ignored";
+  if (listing.billingStatus === "paid") return "already-paid";
+  if (result.amount !== listing.planAmount) {
+    console.error("Cardcom amount mismatch", { listingId: result.orderId, charged: result.amount, expected: listing.planAmount });
+    return "ignored";
+  }
+  await markCheckoutPaid(result.orderId);
+  return "paid";
 }
 
 /** For the provider's webhook: the payment went through, so the plan's 120 days start now. */

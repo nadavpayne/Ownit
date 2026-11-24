@@ -47,3 +47,25 @@ export async function startCheckout(formData: FormData): Promise<StartCheckoutRe
   }
   return { success: true, businessId: created.businessId, checkoutUrl: checkout.checkoutUrl };
 }
+
+/**
+ * "לנסות שוב" after a payment that didn't go through: opens a new Cardcom page for the same order
+ * (same plan, installments and amount, from what was saved). Only the listing's owner, and only
+ * while the order is unpaid.
+ */
+export async function retryCheckout(businessId: string): Promise<{ success: true; checkoutUrl: string | null } | { success: false; error: string }> {
+  const session = await auth();
+  if (!session?.user) return { success: false, error: "יש להתחבר כדי לשלם" };
+  const listing = await prisma.business.findUnique({
+    where: { id: businessId },
+    select: { sellerId: true, tier: true, billingStatus: true, planInstallments: true },
+  });
+  if (!listing || listing.sellerId !== session.user.id) return { success: false, error: "המודעה לא נמצאה" };
+  if (listing.billingStatus !== "pending" && listing.billingStatus !== "failed") {
+    return { success: false, error: "אין למודעה הזו תשלום פתוח" };
+  }
+  const checkout = await createCheckout(businessId, listing.tier, listing.planInstallments ?? 1).catch(
+    () => ({ ok: false, error: "לא הצלחנו לפתוח את התשלום. נסו שוב בעוד רגע." }) as const
+  );
+  return checkout.ok ? { success: true, checkoutUrl: checkout.checkoutUrl } : { success: false, error: checkout.error };
+}
