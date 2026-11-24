@@ -6,6 +6,7 @@
 // The API Password is not needed: it is only for refunds and cancellations.
 
 const API = "https://secure.cardcom.solutions/api/v11/LowProfile";
+const BAD_CREDENTIALS = 603; // "שם משתמש או סיסמה שגויים"
 
 type Config = { TerminalNumber: number; ApiName: string };
 
@@ -29,8 +30,10 @@ async function call<T>(endpoint: "Create" | "GetLpResult", body: object): Promis
     body: JSON.stringify({ ...cfg, ...body }),
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`Cardcom ${endpoint} HTTP ${res.status}`);
-  return (await res.json()) as T;
+  // Cardcom answers its own errors (bad credentials, unknown page) with a 4xx and a JSON ResponseCode
+  const json = (await res.json().catch(() => null)) as T | null;
+  if (!json) throw new Error(`Cardcom ${endpoint} HTTP ${res.status}`);
+  return json;
 }
 
 export type PaymentPageRequest = {
@@ -98,6 +101,8 @@ export async function getPaymentResult(lowProfileId: string): Promise<PaymentRes
     TranzactionId?: number;
     TranzactionInfo?: { ResponseCode: number; Amount: number } | null;
   }>("GetLpResult", { LowProfileId: lowProfileId });
+  // Wrong terminal or API name: our setup is broken, not the payment, so fail loudly (the webhook answers 500 and Cardcom retries)
+  if (res.ResponseCode === BAD_CREDENTIALS) throw new Error("Cardcom rejected the terminal / API name");
   const tx = res.TranzactionInfo;
   return {
     paid: res.ResponseCode === 0 && tx?.ResponseCode === 0,
