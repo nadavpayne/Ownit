@@ -17,25 +17,31 @@ export type CheckoutResult =
  * (never trusting the caller's amount), and saves the order on the listing as "pending".
  * A pending listing is not published (see actions/moderation.ts).
  */
-export async function createCheckout(listingId: string, planId: string, installments: number): Promise<CheckoutResult> {
+// shortcut: temporary 1 ₪ test charge for admins (Cardcom test, 24.11.2026), remove once the live test passed
+export const ADMIN_TEST_AMOUNT = 1;
+
+export async function createCheckout(listingId: string, planId: string, installments: number, adminTest = false): Promise<CheckoutResult> {
   const plan = getPricingPlan(planId);
   if (!plan) return { ok: false, error: "יש לבחור מסלול פרסום" };
-  const count = parseInstallments(plan, installments);
-  if (!count) return { ok: false, error: "מספר התשלומים לא תקין" };
+  const parsed = parseInstallments(plan, installments);
+  if (!parsed) return { ok: false, error: "מספר התשלומים לא תקין" };
+  // The admin test is one payment of 1 ₪; planAmount stores it, so the webhook's amount check still applies
+  const count = adminTest ? 1 : parsed;
+  const amount = adminTest ? ADMIN_TEST_AMOUNT : plan.price;
   if (plan.id === "fast" && (await isFastFull(listingId))) return { ok: false, error: FAST_FULL_MESSAGE };
 
   const listing = await prisma.business.update({
     where: { id: listingId },
-    data: { tier: plan.id, billingStatus: "pending", planAmount: plan.price, planInstallments: count, planAutoRenew: false },
+    data: { tier: plan.id, billingStatus: "pending", planAmount: amount, planInstallments: count, planAutoRenew: false },
     select: { listingNumber: true, contactName: true, contactEmail: true, contactPhone: true, useCustomContact: true, seller: { select: { fullName: true, email: true, phone: true } } },
   });
-  if (!cardcomConfigured()) return { ok: true, amount: plan.price, installments: count, checkoutUrl: null };
+  if (!cardcomConfigured()) return { ok: true, amount, installments: count, checkoutUrl: null };
 
   // The receipt goes to the account holder, or to the listing's own contact if the seller set one
   const custom = listing.useCustomContact;
   const page = await createPaymentPage({
     orderId: listingId,
-    amount: plan.price,
+    amount,
     installments: count,
     productName: `חבילת ${plan.name} ל-4 חודשים – מודעה ${listing.listingNumber} ב-Ownit`,
     customer: {
@@ -47,7 +53,7 @@ export async function createCheckout(listingId: string, planId: string, installm
     failedUrl: absoluteUrl(`/checkout/done?status=failed&listing=${listingId}`),
     webhookUrl: absoluteUrl("/api/payments/cardcom"),
   });
-  return { ok: true, amount: plan.price, installments: count, checkoutUrl: page.url };
+  return { ok: true, amount, installments: count, checkoutUrl: page.url };
 }
 
 /**
