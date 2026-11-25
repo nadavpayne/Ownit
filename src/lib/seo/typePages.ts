@@ -237,11 +237,16 @@ export const TYPE_PAGES: Record<string, TypePage> = {
     faq: faq({ one: "בית קפה", sellIt: "למכור אותו", belongs: "בית הקפה שייך" }),
   },
   bakery,
-  // Own title and meta (strategist plan 23.11.2026: position 6 for "קיוסקים למכירה", no clicks); "פיצוציה" is what many searchers type
+  // Own title and meta (SEO audit 24.11.2026): the title starts with the exact "קיוסקים למכירה" (position 6, no clicks);
+  // "פיצוציה" is what many searchers type. No "מינימרקט" here: that's the category page's term.
   kiosk: {
     ...listPage({ categories: ["kiosk"], plural: "קיוסקים", thePlural: "הקיוסקים", pluralF: false, one: "קיוסק", theOne: "הקיוסק", oneF: false }),
-    title: "קיוסקים ופיצוציות למכירה – ישירות מהבעלים, בלי תיווך",
-    description: "קיוסקים ופיצוציות פעילים למכירה בכל הארץ, ישירות מהבעלים ובלי עמלת תיווך. סננו לפי עיר ומחיר ושלחו פנייה לבעל העסק בחינם.",
+    title: "קיוסקים למכירה – פיצוציות ישירות מהבעלים, בלי תיווך",
+    description: "קיוסקים ופיצוציות למכירה בכל הארץ, ישירות מהבעלים ובלי עמלת תיווך. סננו לפי עיר ומחיר ושלחו פנייה ישירה לבעל העסק.",
+    afterResults: {
+      text: "מחפשים גם מכולת או סופר שכונתי? ראו מכולות וסופרים שכונתיים למכירה.",
+      link: { label: "מכולות וסופרים שכונתיים למכירה", href: "/businesses/type/grocery" },
+    },
   },
   grocery: listPage({
     categories: ["grocery", "neighborhood-supermarket"],

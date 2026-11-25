@@ -24,6 +24,7 @@ import { FAQ_ITEMS } from "@/components/faq/faqItems";
 import { faqJsonLd, siteJsonLd, webPageJsonLd } from "@/lib/seo/jsonLd";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { CityLinks } from "@/components/seo/CityLinks";
+import { RestaurantTypes } from "@/components/business/search/RestaurantTypes";
 import { HomeGuides } from "@/components/guides/HomeGuides";
 import { getLastListingUpdate } from "@/lib/seo/sitemapQueries";
 import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL } from "@/lib/seo/site";
@@ -132,6 +133,8 @@ export default async function HomePage() {
 
       <CalculatorPromo />
 
+      {/* "לפי סוג עסק": the type pages (קיוסקים, פיצריות…) get a link from the home page */}
+      <RestaurantTypes />
       <CityLinks />
 
       <section className="mx-auto max-w-4xl px-4 pb-8 text-center">

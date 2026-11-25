@@ -36,7 +36,8 @@ export async function resolveBrowse(categorySlug?: string, citySlug?: string) {
 type Scope = { group?: { name: string; slug?: string }; city?: { name: string } };
 
 // Where a group's name isn't what buyers type into Google, the page heading uses this instead
-const SEARCH_NAMES: Record<string, string> = { restaurants: "מסעדות ובתי קפה" };
+// kiosk-minimarket: plural, and apart from the kiosks type page ("קיוסקים למכירה", SEO audit 24.11.2026)
+const SEARCH_NAMES: Record<string, string> = { restaurants: "מסעדות ובתי קפה", "kiosk-minimarket": "קיוסקים ומינימרקטים" };
 
 /** The group's name as buyers search for it. */
 export const searchName = (group: { name: string; slug?: string }) => (group.slug && SEARCH_NAMES[group.slug]) || group.name;
