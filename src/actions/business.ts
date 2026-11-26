@@ -1,10 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { after } from "next/server";
 import { auth } from "@/lib/auth";
-import { adminEmail, sendEmail } from "@/lib/email";
-import { adminNewListingEmail } from "@/lib/adminEmails";
 import { trafficSourceFromForm } from "@/lib/leadSource";
 import { prisma } from "@/lib/prisma";
 import { saveImage, saveImages } from "@/lib/storage";
@@ -193,13 +190,7 @@ export async function createBusiness(
     throw error;
   });
 
-  // Tell the admin there's a listing to approve, after the response so the seller doesn't wait
-  after(async () => {
-    const admin = adminEmail();
-    if (!admin) return;
-    const { subject, html } = adminNewListingEmail({ ...business, documentCount: savedDocuments.length });
-    await sendEmail(admin, subject, html, { replyTo: business.seller.email });
-  });
+  // The admin hears about the listing once its package is paid (lib/newListingNotice, from the payment webhook)
 
   return { success: true, businessId: business.id };
 }

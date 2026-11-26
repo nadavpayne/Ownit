@@ -297,7 +297,8 @@ const CONTACT_SELECT = {
  */
 export async function getPendingBusinesses() {
   const rows = await prisma.business.findMany({
-    where: { status: "PENDING" },
+    // Only listings whose package is paid (or older free listings sent back after an edit): an unpaid order isn't for review yet
+    where: { status: "PENDING", billingStatus: { in: ["paid", "legacy_free"] } },
     select: {
       ...CARD_SELECT,
       ...CONTACT_SELECT,

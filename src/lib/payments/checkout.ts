@@ -3,6 +3,7 @@ import { getPricingPlan, parseInstallments, planEndDate } from "@/lib/pricing";
 import { FAST_FULL_MESSAGE, isFastFull } from "@/lib/payments/fastCap";
 import { cardcomConfigured, cardcomTerminal, createPaymentPage, getPaymentResult } from "@/lib/payments/cardcom";
 import { absoluteUrl } from "@/lib/seo/site";
+import { notifyAdminNewListing } from "@/lib/newListingNotice";
 
 // Server code only (Prisma). The one place a listing's payment starts and ends. createCheckout records
 // the order and, when Cardcom is set up, opens its hosted payment page; Cardcom's webhook ends in
@@ -69,6 +70,8 @@ export async function settleCardcomPayment(lowProfileId: string): Promise<"paid"
     return "ignored";
   }
   await markCheckoutPaid(result.orderId);
+  // A failed email must not fail the webhook: the payment is already recorded
+  await notifyAdminNewListing(result.orderId).catch((error) => console.error("New-listing email failed", result.orderId, error));
   return "paid";
 }
 
