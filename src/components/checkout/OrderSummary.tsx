@@ -25,7 +25,7 @@ export function OrderSummary({
             <label htmlFor="installments">תשלומים</label>
           </dt>
           <dd className="font-semibold text-slate-900">
-            {onInstallmentsChange ? (
+            {onInstallmentsChange && plan.maxInstallments > 1 ? (
               <select
                 id="installments"
                 value={installments}
@@ -43,10 +43,10 @@ export function OrderSummary({
             )}
           </dd>
         </div>
-        <Row label="סכום כל תשלום" value={installmentBreakdown(plan.price, installments)} />
+        {installments > 1 && <Row label="סכום כל תשלום" value={installmentBreakdown(plan.price, installments)} />}
       </dl>
       <p className="mt-4 border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-500">
-        תשלום אחד מראש לכל התקופה, אפשר לחלק עד {plan.maxInstallments} תשלומים ללא ריבית. בסוף התקופה אפשר לחדש ב-
+        תשלום אחד מראש לכל התקופה. בסוף התקופה אפשר לחדש ב-
         {formatPrice(plan.renewalPrice)} (כולל מע״מ).
       </p>
     </section>

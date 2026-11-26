@@ -10,8 +10,8 @@ type FaqItem = { question: string; answer: string; todo?: true };
 
 /** The cost answer: the packages from lib/pricing (all the details on /pricing). */
 const COST_ANSWER =
-  `${PRICING_PLANS.map((p) => `${p.name} ${formatPrice(p.price)}`).join(", ")}, כל חבילה ל-${periodLabel(PRICING_PLANS[0])} בתשלום אחד מראש, ` +
-  `עד ${PRICING_PLANS[0].maxInstallments} תשלומים ללא ריבית (המחירים כוללים מע״מ). כל ההטבות בעמוד המחירים באתר. ` +
+  `${PRICING_PLANS.map((p) => `${p.name} ${formatPrice(p.price)}`).join(", ")}, כל חבילה ל-${periodLabel(PRICING_PLANS[0])} בתשלום אחד מראש ` +
+  `(המחירים כוללים מע״מ). כל ההטבות בעמוד המחירים באתר. ` +
   "אין עמלה על המכירה, ולקונים החיפוש והפנייה הם בלי תשלום.";
 
 const REFUND_ANSWER =

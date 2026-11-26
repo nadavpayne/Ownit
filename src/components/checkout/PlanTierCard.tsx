@@ -59,7 +59,6 @@ export function PlanTierCard({
           <span className="text-sm text-slate-500">/ {periodLabel(plan)}</span>
         </span>
         <span className="mt-1 text-xs text-slate-500">כולל מע״מ</span>
-        <span className="mt-2 text-sm font-semibold text-slate-700">עד {plan.maxInstallments} תשלומים ללא ריבית</span>
       </div>
 
       <div className="flex-1 border-t border-slate-100 pt-4">

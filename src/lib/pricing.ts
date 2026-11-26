@@ -21,7 +21,7 @@ export type PricingPlan = {
 };
 
 const DURATION_DAYS = 120;
-const MAX_INSTALLMENTS = 4; // one per month of the 4-month period
+const MAX_INSTALLMENTS = 1; // one payment only (26.11.2026); raise to offer installments again
 
 export const PRICING_PLANS: readonly PricingPlan[] = [
   {

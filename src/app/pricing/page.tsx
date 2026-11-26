@@ -32,8 +32,7 @@ export default async function PricingPage() {
     <div className="mx-auto max-w-5xl px-4 py-10">
       <h1 className="text-3xl font-extrabold text-slate-900 md:text-4xl">מחירים</h1>
       <p className="mt-3 max-w-2xl text-slate-600">
-        פרסום עסק למכירה ב-Ownit הוא חבילה ל-{periodLabel(plan)} ({plan.durationDays} יום), בתשלום אחד מראש או עד{" "}
-        {plan.maxInstallments} תשלומים ללא ריבית. כל המחירים כוללים מע״מ. אין עמלת תיווך על המכירה. לקונים, החיפוש והפנייה על
+        פרסום עסק למכירה ב-Ownit הוא חבילה ל-{periodLabel(plan)} ({plan.durationDays} יום), בתשלום אחד מראש. כל המחירים כוללים מע״מ. אין עמלת תיווך על המכירה. לקונים, החיפוש והפנייה על
         עסק הם בלי תשלום.
       </p>
 

@@ -13,7 +13,7 @@ export const ADD_BUSINESS_DESCRIPTION =
 export const PRICING = {
   answer: "הפרסום הוא בחבילה ל-4 חודשים בתשלום אחד מראש, ואין עמלת תיווך על המכירה.",
   lines: [
-    `${PRICING_PLANS.map((p) => `${p.name}: ${formatPrice(p.price)}`).join(" · ")}, לתקופה של ${periodLabel(PRICING_PLANS[0])}, עד ${PRICING_PLANS[0].maxInstallments} תשלומים ללא ריבית. המחירים כוללים מע״מ.`,
+    `${PRICING_PLANS.map((p) => `${p.name}: ${formatPrice(p.price)}`).join(" · ")}, לתקופה של ${periodLabel(PRICING_PLANS[0])}, בתשלום אחד. המחירים כוללים מע״מ.`,
     GO_LIVE_TEXT,
     "התשלום על חבילה סופי ואינו מוחזר בשום מקרה.",
   ],
