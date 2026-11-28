@@ -8,7 +8,7 @@ import { privateBlobToken } from "@/lib/blobConfig";
 
 // Daily database backup (the /api/cron/backup cron, see vercel.json): every table
 // as JSON, gzipped, into the PRIVATE Blob store under backups/. Kept for
-// RETENTION_DAYS. This is a second line of defence next to Neon's own
+// RETENTION_DAYS. This is a second line of defence next to the database host's own
 // point-in-time restore: it survives the database itself being deleted, and a
 // single table or row can be pulled out of it by hand.
 //

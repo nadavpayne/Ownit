@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { ADMIN_PATH_HEADER } from "@/lib/adminPath";
+import { isMaintenance, maintenanceResponse } from "@/lib/maintenance";
 
 // Pages a Google / Apple sign-up may open before accepting the terms. Login and
 // register stay open too: a session whose user is gone is sent to /login, and
@@ -13,6 +14,9 @@ function isConsentFree(pathname: string) {
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  if (isMaintenance()) return maintenanceResponse();
+  // The API is in the matcher only for maintenance mode; otherwise it passes straight through
+  if (pathname.startsWith("/api/")) return NextResponse.next();
 
   // A Google / Apple sign-up that hasn't accepted the terms yet (see
   // /complete-signup) can't use the site until it does. Only the session
@@ -44,6 +48,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Pages only: not the API (including Auth.js itself), build assets or public files
-  matcher: ["/((?!api/|_next/|images/|uploads/|brand/|favicon.ico|icon.png|apple-icon.png|robots.txt|sitemap.xml).*)"],
+  // Pages and the API (the API only for maintenance mode); not build assets or public files
+  matcher: ["/((?!_next/|images/|uploads/|brand/|favicon.ico|icon.png|apple-icon.png|robots.txt|sitemap.xml).*)"],
 };

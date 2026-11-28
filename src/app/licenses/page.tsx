@@ -11,7 +11,7 @@ const SOFTWARE: { name: string; license: string; url: string }[] = [
   { name: "React", license: "MIT", url: "https://github.com/facebook/react/blob/main/LICENSE" },
   { name: "Auth.js (next-auth)", license: "ISC", url: "https://github.com/nextauthjs/next-auth/blob/main/LICENSE" },
   { name: "Prisma", license: "Apache-2.0", url: "https://github.com/prisma/prisma/blob/main/LICENSE" },
-  { name: "Neon serverless driver", license: "MIT", url: "https://github.com/neondatabase/serverless/blob/main/LICENSE" },
+  { name: "node-postgres", license: "MIT", url: "https://github.com/brianc/node-postgres/blob/master/LICENSE" },
   { name: "Vercel Blob", license: "Apache-2.0", url: "https://github.com/vercel/storage/blob/main/LICENSE" },
   { name: "Tailwind CSS", license: "MIT", url: "https://github.com/tailwindlabs/tailwindcss/blob/main/LICENSE" },
   { name: "Zod", license: "MIT", url: "https://github.com/colinhacks/zod/blob/main/LICENSE" },
