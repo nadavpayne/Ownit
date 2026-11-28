@@ -1,6 +1,7 @@
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  runtime  = "cloudflare" // Workers forbid compiling WebAssembly from bytes; this imports the engine as a module
 }
 
 datasource db {

@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
@@ -78,6 +79,20 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
+  },
+  // Cloudflare: leave Prisma's `import("…wasm?module")` for OpenNext/wrangler to bundle (Workers only
+  // run WebAssembly imported as a module); the path is made absolute so it still resolves from the chunk.
+  webpack(config, { isServer }) {
+    if (isServer) {
+      config.externals = [
+        ...(Array.isArray(config.externals) ? config.externals : [config.externals].filter(Boolean)),
+        ({ request, context }: { request?: string; context?: string }, callback: (err?: null, result?: string) => void) =>
+          request?.endsWith(".wasm?module") && context
+            ? callback(null, `import ${path.resolve(context, request).replaceAll("\\", "/")}`)
+            : callback(),
+      ];
+    }
+    return config;
   },
 };
 

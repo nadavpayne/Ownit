@@ -5,8 +5,14 @@ import doQueue from "@opennextjs/cloudflare/overrides/queue/do-queue";
 
 // Next.js on Cloudflare Workers (OpenNext). Rendered pages are cached in R2, revalidatePath/Tag is
 // tracked in D1, and time-based revalidation (`revalidate = …`) runs through a Durable Object queue.
-export default defineCloudflareConfig({
+const config = defineCloudflareConfig({
   incrementalCache: r2IncrementalCache,
   tagCache: d1NextTagCache,
   queue: doQueue,
 });
+
+// Webpack, not Turbopack: Turbopack loads Prisma's .wasm engine from disk at runtime (not allowed on
+// Workers) and traces every engine file into the bundle (over the 64 MiB limit).
+config.buildCommand = "npm run build -- --webpack";
+
+export default config;

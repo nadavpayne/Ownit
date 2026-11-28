@@ -16,10 +16,10 @@
     "test:browse-copy": "tsx scripts/test-browse-copy.ts",
     "test:dream-match": "tsx scripts/test-dream-match.ts",
     "test:indexnow-urls": "tsx scripts/test-indexnow-urls.ts",
-    "postinstall": "prisma generate && node scripts/embed-files.mjs",
+    "postinstall": "prisma generate && node scripts/embed-files.mjs && node scripts/patch-prisma-wasm.mjs",
     "record:calculator": "node --env-file=.env scripts/record-calculator/record.mjs",
     "record:calculator-full": "node --env-file=.env scripts/record-calculator/record-full.mjs",
-    "prebuild": "node scripts/embed-files.mjs",
+    "prebuild": "node scripts/embed-files.mjs && node scripts/patch-prisma-wasm.mjs",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
