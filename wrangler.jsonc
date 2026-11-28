@@ -3,7 +3,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "ownit",
-  "main": ".open-next/worker.js",
+  "main": "worker.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
@@ -13,10 +13,16 @@
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "ownit" }],
   "r2_buckets": [
     // Rendered pages (OpenNext incremental cache)
-    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "ownit-cache" }
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "ownit-cache" },
+    // Listing photos, served by app/media/[...key]
+    { "binding": "PHOTOS", "bucket_name": "ownit-photos" },
+    // Private: verification documents and the daily database backups
+    { "binding": "DOCUMENTS", "bucket_name": "ownit-documents" }
   ],
+  // Daily 01:00 UTC: database backup (worker.ts → /api/cron/backup)
+  "triggers": { "crons": ["0 1 * * *"] },
   // revalidatePath / revalidateTag bookkeeping. database_id is filled in after `wrangler d1 create ownit-tags`
-  "d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "ownit-tags", "database_id": "TODO" }],
+  "d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "ownit-tags", "database_id": "3eaae707-b5b0-44ba-be2b-f1cb8e857cda" }],
   // Time-based revalidation queue
   "durable_objects": { "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],

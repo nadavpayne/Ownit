@@ -1,51 +1,34 @@
-import { writeFile, mkdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { del, put } from "@vercel/blob";
-import { isOwnBlobImageUrl, publicBlobToken } from "@/lib/blobConfig";
+import { bucket } from "@/lib/r2";
 
-const UPLOADS_DIR = path.join(process.cwd(), "public", "uploads");
+// Listing photos in the PHOTOS R2 bucket under listings/<uuid>.<ext>, served at /media/listings/…
+// (app/media/[...key]/route.ts), so the stored URL works on any domain.
 
-/**
- * Saves a listing photo and returns its public URL: the public Vercel Blob
- * store in production, local disk in development. In production the browser
- * normally uploads photos itself (see /api/uploads/images); this is the path
- * for files that reach the server.
- */
+const MEDIA_URL = /^\/media\/(listings\/[0-9a-f-]{36}\.[a-z]+)$/;
+
+/** Saves a listing photo and returns its URL (/media/listings/<uuid>.<ext>). */
 export async function saveImage(file: File): Promise<string> {
   const ext = path.extname(file.name).toLowerCase() || ".jpg";
-  const filename = `${randomUUID()}${ext}`;
-
-  const token = publicBlobToken();
-  if (token) {
-    const blob = await put(`listings/${filename}`, file, { access: "public", token, contentType: file.type || undefined });
-    return blob.url;
-  }
-
-  await mkdir(UPLOADS_DIR, { recursive: true });
-  await writeFile(path.join(UPLOADS_DIR, filename), Buffer.from(await file.arrayBuffer()));
-  return `/uploads/${filename}`;
+  const key = `listings/${randomUUID()}${ext}`;
+  const photos = await bucket("PHOTOS");
+  await photos.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type || undefined } });
+  return `/media/${key}`;
 }
 
+/** Saves several listing photos, returning their URLs in the same order. */
 export async function saveImages(files: File[]): Promise<string[]> {
   return Promise.all(files.map(saveImage));
 }
 
 /**
- * Deletes uploaded listing photos (account deletion). Only touches files this
- * site uploaded — our Blob store or /uploads on disk — never the bundled
- * /images used by the demo listings. Best effort: a failure here is logged and
- * doesn't stop the deletion of the database rows.
+ * Deletes uploaded listing photos (account deletion). Only touches photos this site stored
+ * (/media/listings/…), never the bundled /images of the demo listings. Best effort: a failure
+ * is logged and doesn't stop the deletion of the database rows.
  */
 export async function deleteImages(urls: string[]): Promise<void> {
-  const blobUrls = urls.filter(isOwnBlobImageUrl);
-  const token = publicBlobToken();
-  if (token && blobUrls.length > 0) {
-    await del(blobUrls, { token }).catch((error) => console.error("[storage] deleting listing photos failed", error));
-  }
-
-  const localFiles = urls
-    .map((url) => /^\/uploads\/([0-9a-f-]{36}\.[a-z]+)$/.exec(url)?.[1])
-    .filter((name): name is string => !!name);
-  await Promise.all(localFiles.map((name) => unlink(path.join(UPLOADS_DIR, name)).catch(() => {})));
+  const keys = urls.map((url) => MEDIA_URL.exec(url)?.[1]).filter((key): key is string => !!key);
+  if (keys.length === 0) return;
+  const photos = await bucket("PHOTOS");
+  await photos.delete(keys).catch((error) => console.error("[storage] deleting listing photos failed", error));
 }

@@ -49,5 +49,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Pages and the API (the API only for maintenance mode); not build assets or public files
-  matcher: ["/((?!_next/|images/|uploads/|brand/|favicon.ico|icon.png|apple-icon.png|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!_next/|media/|images/|uploads/|brand/|favicon.ico|icon.png|apple-icon.png|robots.txt|sitemap.xml).*)"],
 };

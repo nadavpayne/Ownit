@@ -1,18 +1,13 @@
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { randomUUID } from "node:crypto";
-import { del, get, put } from "@vercel/blob";
-import { DOCUMENT_PATH, privateBlobToken } from "@/lib/blobConfig";
+import { DOCUMENT_PATH } from "@/lib/blobConfig";
+import { bucket } from "@/lib/r2";
 import { MAX_VERIFICATION_FILE_BYTES, verificationExtension } from "@/lib/financials";
 
 // Private file storage for verification documents. Never publicly reachable:
 // the only way to read one is the access-checked route
 // /api/verification-documents/[id].
 //
-// Production: a private Vercel Blob store (PRIVATE_BLOB_READ_WRITE_TOKEN).
-// Development: local disk outside /public, so Next.js never serves the files.
-// Either way the storage key is "verification/<uuid>.<ext>".
-const PRIVATE_DIR = path.join(process.cwd(), "private-uploads");
+// Stored in the private DOCUMENTS R2 bucket (lib/r2) under "verification/<uuid>.<ext>".
 const VERIFICATION_PREFIX = "verification";
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -38,44 +33,18 @@ export async function saveVerificationDocument(file: File): Promise<string | nul
   if (!matchesSignature(ext, bytes)) return null;
 
   const key = `${VERIFICATION_PREFIX}/${randomUUID()}.${ext}`;
-  const token = privateBlobToken();
-  if (token) {
-    await put(key, bytes, { access: "private", token, contentType: CONTENT_TYPES[ext] });
-    return key;
-  }
-
-  await mkdir(path.join(PRIVATE_DIR, VERIFICATION_PREFIX), { recursive: true });
-  await writeFile(path.join(PRIVATE_DIR, key), bytes);
+  const documents = await bucket("DOCUMENTS");
+  await documents.put(key, bytes, { httpMetadata: { contentType: CONTENT_TYPES[ext] } });
   return key;
-}
-
-function resolveKey(key: string): string | null {
-  if (!DOCUMENT_PATH.test(key)) return null;
-  const full = path.join(PRIVATE_DIR, key);
-  // Belt and braces on top of the pattern: never read outside the private dir
-  return full.startsWith(PRIVATE_DIR + path.sep) ? full : null;
 }
 
 export async function readVerificationDocument(key: string): Promise<{ bytes: Buffer; contentType: string } | null> {
   if (!DOCUMENT_PATH.test(key)) return null;
   const contentType = CONTENT_TYPES[key.split(".").pop() ?? ""] ?? "application/octet-stream";
 
-  const token = privateBlobToken();
-  if (token) {
-    try {
-      const result = await get(key, { access: "private", token, useCache: false });
-      if (!result || result.statusCode !== 200) return null;
-      return { bytes: Buffer.from(await new Response(result.stream).arrayBuffer()), contentType };
-    } catch {
-      return null;
-    }
-  }
-
-  const full = resolveKey(key);
-  if (!full) return null;
   try {
-    // Dev-only disk path; production reads from Blob above, so skip file tracing
-    return { bytes: await readFile(/*turbopackIgnore: true*/ full), contentType };
+    const object = await (await bucket("DOCUMENTS")).get(key);
+    return object ? { bytes: Buffer.from(await object.arrayBuffer()), contentType } : null;
   } catch {
     return null;
   }
@@ -97,16 +66,5 @@ export async function deleteVerificationDocuments(keys: string[]): Promise<void>
   const valid = keys.filter((key) => DOCUMENT_PATH.test(key));
   if (valid.length === 0) return;
 
-  const token = privateBlobToken();
-  if (token) {
-    await del(valid, { token }).catch(() => {});
-    return;
-  }
-
-  await Promise.all(
-    valid.map(async (key) => {
-      const full = resolveKey(key);
-      if (full) await unlink(full).catch(() => {});
-    })
-  );
+  await (await bucket("DOCUMENTS")).delete(valid).catch(() => {});
 }

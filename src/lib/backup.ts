@@ -1,28 +1,25 @@
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
 import { gzipSync } from "node:zlib";
-import { del, list, put } from "@vercel/blob";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { privateBlobToken } from "@/lib/blobConfig";
+import { bucket } from "@/lib/r2";
 
-// Daily database backup (the /api/cron/backup cron, see vercel.json): every table
-// as JSON, gzipped, into the PRIVATE Blob store under backups/. Kept for
-// RETENTION_DAYS. This is a second line of defence next to the database host's own
-// point-in-time restore: it survives the database itself being deleted, and a
-// single table or row can be pulled out of it by hand.
+// Daily database backup (the /api/cron/backup cron, triggered by the Worker's scheduled handler,
+// see worker.ts): every table as JSON, gzipped, into the PRIVATE DOCUMENTS R2 bucket under
+// backups/. Kept for RETENTION_DAYS. A second line of defence next to the database host's own
+// restore: it survives the database itself being deleted, and scripts/copy-db.ts can load it into
+// an empty database.
 //
-// Contents include personal data and password hashes, which is why it only
-// ever goes to the private store. Local development writes to private-uploads/.
+// Contents include personal data and password hashes, which is why it only ever goes to the
+// private bucket.
 
 const PREFIX = "backups/";
 const RETENTION_DAYS = 30;
-const LOCAL_DIR = path.join(process.cwd(), "private-uploads", "backups");
 
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 type Delegate = { findMany: () => Promise<unknown[]> };
 
+/** Saves today's backup of every table and prunes old ones; returns its key, size and row counts. */
 export async function createDatabaseBackup(): Promise<{ key: string; bytes: number; rows: Record<string, number> }> {
   const tables: Record<string, unknown[]> = {};
   for (const model of Object.values(Prisma.ModelName)) {
@@ -36,21 +33,18 @@ export async function createDatabaseBackup(): Promise<{ key: string; bytes: numb
   const gz = gzipSync(JSON.stringify(payload));
   const key = `${PREFIX}db-${payload.createdAt.slice(0, 10)}.json.gz`;
 
-  const token = privateBlobToken();
-  if (token) {
-    await put(key, gz, { access: "private", token, contentType: "application/gzip", allowOverwrite: true });
-    await pruneOldBackups(token);
-  } else {
-    await mkdir(LOCAL_DIR, { recursive: true });
-    await writeFile(path.join(LOCAL_DIR, path.basename(key)), gz);
-  }
+  const documents = await bucket("DOCUMENTS");
+  await documents.put(key, gz, { httpMetadata: { contentType: "application/gzip" } });
+  await pruneOldBackups();
 
   return { key, bytes: gz.length, rows };
 }
 
-async function pruneOldBackups(token: string): Promise<void> {
+/** Deletes backups older than RETENTION_DAYS. */
+async function pruneOldBackups(): Promise<void> {
+  const documents = await bucket("DOCUMENTS");
   const cutoff = Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000;
-  const { blobs } = await list({ prefix: PREFIX, token, limit: 1000 });
-  const old = blobs.filter((b) => new Date(b.uploadedAt).getTime() < cutoff).map((b) => b.url);
-  if (old.length > 0) await del(old, { token });
+  const { objects } = await documents.list({ prefix: PREFIX, limit: 1000 });
+  const old = objects.filter((o) => new Date(o.uploaded).getTime() < cutoff).map((o) => o.key);
+  if (old.length > 0) await documents.delete(old);
 }

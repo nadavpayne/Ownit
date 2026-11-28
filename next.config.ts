@@ -1,4 +1,8 @@
 import type { NextConfig } from "next";
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
+
+// `next dev` gets local copies of the Cloudflare bindings (R2 buckets etc., wrangler.jsonc)
+initOpenNextCloudflareForDev();
 
 const isDev = process.env.NODE_ENV === "development";
 
