@@ -7,7 +7,8 @@ import { LEGAL_DETAILS } from "@/content/legal/config";
 const PRODUCTION_URL = "https://ownit-il.com";
 
 /** The live site, not a Vercel preview or localhost. */
-export const IS_PRODUCTION = process.env.VERCEL_ENV === "production";
+// APP_ENV on Cloudflare, VERCEL_ENV while the site is still on Vercel
+export const IS_PRODUCTION = (process.env.APP_ENV ?? process.env.VERCEL_ENV) === "production";
 
 // Production ignores NEXT_PUBLIC_SITE_URL, so a wrong value in Vercel can't put another host in share cards or canonicals
 export const SITE_URL = IS_PRODUCTION

@@ -1,0 +1,25 @@
+// Ownit on Cloudflare Workers (built by OpenNext: npm run cf:build / cf:deploy).
+// Secrets (DATABASE_URL, AUTH_SECRET, Cardcom, Resend, …) are set with `wrangler secret put`, never here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ownit",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "vars": { "APP_ENV": "production" },
+  "observability": { "enabled": true },
+  // Self-reference, used by OpenNext's cache; the name must match "name" above
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "ownit" }],
+  "r2_buckets": [
+    // Rendered pages (OpenNext incremental cache)
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "ownit-cache" }
+  ],
+  // revalidatePath / revalidateTag bookkeeping. database_id is filled in after `wrangler d1 create ownit-tags`
+  "d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "ownit-tags", "database_id": "TODO" }],
+  // Time-based revalidation queue
+  "durable_objects": { "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  // next/image resizing
+  "images": { "binding": "IMAGES" }
+}

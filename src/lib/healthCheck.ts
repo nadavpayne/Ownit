@@ -1,5 +1,4 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
+import { absoluteUrl } from "@/lib/seo/site";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
@@ -195,12 +194,9 @@ async function checkImages(b: CheckedBusiness): Promise<HealthIssue[]> {
   const urls = [b.mainImageUrl, ...b.images.map((i) => i.url)].filter((u): u is string => !!u);
   const broken: string[] = [];
   for (const url of urls) {
-    if (url.startsWith("/")) {
-      if (!existsSync(path.join(process.cwd(), "public", decodeURIComponent(url)))) broken.push(url);
-    } else {
-      const res = await fetchWithTimeout(url, { method: "HEAD" }, 15_000);
-      if (!res || res.status >= 400) broken.push(url);
-    }
+    // Site-relative paths are checked over HTTP too (no file system on Cloudflare Workers)
+    const res = await fetchWithTimeout(url.startsWith("/") ? absoluteUrl(url) : url, { method: "HEAD" }, 15_000);
+    if (!res || res.status >= 400) broken.push(url);
   }
   return broken.map((url) => ({
     businessId: b.id,

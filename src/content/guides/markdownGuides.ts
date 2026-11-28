@@ -1,10 +1,9 @@
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
+import { GUIDE_FILES } from "@/generated/embedded";
 import { parseFrontmatter } from "@/lib/guides/frontmatter";
 import { extractFaqs, renderGuideMarkdown, type FaqPair } from "@/lib/guides/markdown";
 
-// The markdown guides in content/guides/*.md (the SEO package of 12.11.2026), read once per
-// server process. Server only: it reads files.
+// The markdown guides in content/guides/*.md (the SEO package of 12.11.2026), embedded at build time
+// by scripts/embed-files.mjs (Cloudflare Workers have no file system).
 
 export type GuideAudience = "sellers" | "buyers" | "sellers_and_buyers" | "press_and_buyers";
 
@@ -28,11 +27,9 @@ export type MarkdownGuide = {
 
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
-const DIR = path.join(process.cwd(), "content", "guides");
-
 /** One file → a guide. Throws on a file with no slug or h1, so a broken guide fails the build. */
 function loadGuide(file: string): MarkdownGuide {
-  const { data, body } = parseFrontmatter(readFileSync(path.join(DIR, file), "utf8"));
+  const { data, body } = parseFrontmatter(GUIDE_FILES[file]);
   const slug = String(data.slug ?? "");
   const title = String(data.h1 ?? "");
   if (!slug || !title) throw new Error(`content/guides/${file}: missing slug or h1`);
@@ -51,7 +48,4 @@ function loadGuide(file: string): MarkdownGuide {
   };
 }
 
-export const MARKDOWN_GUIDES: MarkdownGuide[] = readdirSync(DIR)
-  .filter((file) => file.endsWith(".md"))
-  .sort()
-  .map(loadGuide);
+export const MARKDOWN_GUIDES: MarkdownGuide[] = Object.keys(GUIDE_FILES).sort().map(loadGuide);

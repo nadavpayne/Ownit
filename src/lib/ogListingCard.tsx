@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { heeboExtraBoldBase64, heeboRegularBase64, logoPngBase64 } from "@/generated/embedded";
 import { formatNumber, PRICE_ON_REQUEST, type ListingPrice } from "@/lib/format";
 
 // Branded share image (1200×630) for a listing, with the seller's own photo on the left when
@@ -27,11 +26,8 @@ export type OgListing = {
 
 const PHOTO_WIDTH = 470;
 
-const assets = Promise.all([
-  readFile(join(process.cwd(), "src/assets/fonts/Heebo-Regular.ttf")),
-  readFile(join(process.cwd(), "src/assets/fonts/Heebo-ExtraBold.ttf")),
-  readFile(join(process.cwd(), "public/brand/logo.png")),
-]);
+// Embedded at build time (scripts/embed-files.mjs): Cloudflare Workers have no file system
+const assets = Promise.resolve([heeboRegularBase64, heeboExtraBoldBase64, logoPngBase64].map((b) => Buffer.from(b, "base64")));
 
 // ------------------------------------------------------------------ RTL text
 // Satori (behind next/og) has no bidi support: it lays every glyph out left to

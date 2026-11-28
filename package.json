@@ -16,11 +16,16 @@
     "test:browse-copy": "tsx scripts/test-browse-copy.ts",
     "test:dream-match": "tsx scripts/test-dream-match.ts",
     "test:indexnow-urls": "tsx scripts/test-indexnow-urls.ts",
-    "postinstall": "prisma generate",
+    "postinstall": "prisma generate && node scripts/embed-files.mjs",
     "record:calculator": "node --env-file=.env scripts/record-calculator/record.mjs",
-    "record:calculator-full": "node --env-file=.env scripts/record-calculator/record-full.mjs"
+    "record:calculator-full": "node --env-file=.env scripts/record-calculator/record-full.mjs",
+    "prebuild": "node scripts/embed-files.mjs",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.20.19",
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
     "@vercel/analytics": "^2.0.1",
@@ -28,7 +33,7 @@
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "marked": "^18.2.0",
-    "next": "16.3.2",
+    "next": "16.4.6",
     "next-auth": "^5.0.0-beta.32",
     "pg": "^8.23.1",
     "prisma": "^7.9.1",
@@ -46,16 +51,18 @@
     "@types/react-dom": "^19",
     "@types/ws": "^8.18.1",
     "eslint": "^9",
-    "eslint-config-next": "16.3.2",
+    "eslint-config-next": "16.4.6",
     "playwright": "^1.62.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.12",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "^4.169.0"
   },
   "allowScripts": {
     "@prisma/engines@7.9.1": true,
     "esbuild@0.28.2": true,
     "prisma@7.9.1": true,
-    "unrs-resolver@1.12.2": true
+    "unrs-resolver@1.12.2": true,
+    "workerd@1.20261127.1": true
   }
 }

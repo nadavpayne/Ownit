@@ -41,10 +41,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   env: {
     // Public by design. Production builds only, so dev and previews stay out of GA's numbers
-    NEXT_PUBLIC_GA_ID: process.env.VERCEL_ENV === "production" ? "G-T3WLJ0Y186" : "",
+    NEXT_PUBLIC_GA_ID: (process.env.APP_ENV ?? process.env.VERCEL_ENV) === "production" ? "G-T3WLJ0Y186" : "",
     // Set in Vercel (and in .env to test locally). Never on preview deployments, so test runs don't
     // reach the ad account's numbers.
-    NEXT_PUBLIC_META_PIXEL_ID: process.env.VERCEL_ENV === "preview" ? "" : (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? ""),
+    NEXT_PUBLIC_META_PIXEL_ID: (process.env.APP_ENV ?? process.env.VERCEL_ENV) === "preview" ? "" : (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? ""),
   },
   // Lets the dev server be opened from a phone on the same Wi-Fi (the computer's
   // LAN address). Without it Next.js blocks the page's JS, nothing hydrates, and
