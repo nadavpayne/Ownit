@@ -462,7 +462,9 @@ export function AddBusinessWizard({
       // The listing is saved now; the payment page (a full page load) comes next
       await trackMetaEventBeforeLeaving("SubmitApplication");
       clearDraft();
-      router.refresh();
+      // Not when leaving for the payment page: leaving cancels the refresh, and Next then reloads
+      // /add-business in its place, which wins over the payment page (seen on phones, 28.11.2026)
+      if (!result.checkoutUrl) router.refresh();
     }
     return result;
   }
