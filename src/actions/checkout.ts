@@ -37,7 +37,7 @@ export async function startCheckout(formData: FormData): Promise<StartCheckoutRe
     .update({ where: { id: created.businessId }, data: { paidTermsVersion: PAID_TERMS_VERSION, paidTermsAcceptedAt: new Date() } })
     .catch((error) => console.error("Could not record the terms consent on listing", created.businessId, error));
 
-  const checkout = await createCheckout(created.businessId, plan.id, installments).catch(
+  const checkout = await createCheckout(created.businessId, plan.id, installments, session.user.role === "ADMIN").catch(
     () => ({ ok: false, error: "לא הצלחנו לפתוח את התשלום. נסו שוב בעוד רגע." }) as const
   );
   if (!checkout.ok) {
@@ -64,7 +64,7 @@ export async function retryCheckout(businessId: string): Promise<{ success: true
   if (listing.billingStatus !== "pending" && listing.billingStatus !== "failed") {
     return { success: false, error: "אין למודעה הזו תשלום פתוח" };
   }
-  const checkout = await createCheckout(businessId, listing.tier, listing.planInstallments ?? 1).catch(
+  const checkout = await createCheckout(businessId, listing.tier, listing.planInstallments ?? 1, session.user.role === "ADMIN").catch(
     () => ({ ok: false, error: "לא הצלחנו לפתוח את התשלום. נסו שוב בעוד רגע." }) as const
   );
   return checkout.ok ? { success: true, checkoutUrl: checkout.checkoutUrl } : { success: false, error: checkout.error };
