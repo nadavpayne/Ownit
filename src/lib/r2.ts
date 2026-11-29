@@ -1,7 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 // File storage on Cloudflare R2, through the Worker's bindings (wrangler.jsonc): listing photos in
-// PHOTOS (served by /media/[...key]), verification documents and database backups in DOCUMENTS
+// PHOTOS (public at media.ownit-il.com), verification documents and database backups in DOCUMENTS
 // (never public). In `next dev` the bindings are local copies (initOpenNextCloudflareForDev).
 
 /** The few R2 calls this site uses (the full type lives in @cloudflare/workers-types). */

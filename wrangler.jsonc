@@ -7,6 +7,11 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // The live site: Cloudflare manages these hostnames (zone ownit-il.com) and serves them from this Worker
+  "routes": [
+    { "pattern": "ownit-il.com", "custom_domain": true },
+    { "pattern": "www.ownit-il.com", "custom_domain": true }
+  ],
   "vars": { "APP_ENV": "production" },
   "observability": { "enabled": true },
   // Self-reference, used by OpenNext's cache; the name must match "name" above

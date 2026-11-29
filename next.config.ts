@@ -20,7 +20,7 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://maps.googleapis.com https://*.gstatic.com https://*.googletagmanager.com https://connect.facebook.net${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com",
+  "img-src 'self' data: blob: https://media.ownit-il.com https://*.public.blob.vercel-storage.com https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com",
   "font-src 'self' https://fonts.gstatic.com",
   "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://challenges.cloudflare.com https://maps.googleapis.com https://places.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com https://connect.facebook.net",
   "frame-src https://challenges.cloudflare.com",
@@ -58,7 +58,10 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   images: {
     // Listing photos uploaded in production live in the public Vercel Blob store
-    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/listings/**" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "media.ownit-il.com", pathname: "/listings/**" },
+      { protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/listings/**" },
+    ],
   },
   // The markdown guides are read from disk on the server (content/guides): ship them with every function
   outputFileTracingIncludes: { "/**": ["./content/**/*"] },

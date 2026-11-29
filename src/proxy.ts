@@ -14,6 +14,8 @@ function isConsentFree(pathname: string) {
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  // www → the bare domain (Vercel's domain settings did this before the move to Cloudflare)
+  if (request.headers.get("host") === "www.ownit-il.com") return NextResponse.redirect(`https://ownit-il.com${pathname}${search}`, 308);
   if (isMaintenance()) return maintenanceResponse();
   // The API is in the matcher only for maintenance mode; otherwise it passes straight through
   if (pathname.startsWith("/api/")) return NextResponse.next();
@@ -49,5 +51,5 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Pages and the API (the API only for maintenance mode); not build assets or public files
-  matcher: ["/((?!_next/|media/|images/|uploads/|brand/|favicon.ico|icon.png|apple-icon.png|robots.txt|sitemap.xml).*)"],
+  matcher: ["/((?!_next/|images/|uploads/|brand/|favicon.ico|icon.png|apple-icon.png|robots.txt|sitemap.xml).*)"],
 };

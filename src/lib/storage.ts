@@ -2,18 +2,19 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { bucket } from "@/lib/r2";
 
-// Listing photos in the PHOTOS R2 bucket under listings/<uuid>.<ext>, served at /media/listings/…
-// (app/media/[...key]/route.ts), so the stored URL works on any domain.
+// Listing photos in the PHOTOS R2 bucket under listings/<uuid>.<ext>, served by Cloudflare straight
+// from the bucket at PHOTOS_URL (the bucket's custom domain), so next/image treats them as remote images.
 
-const MEDIA_URL = /^\/media\/(listings\/[0-9a-f-]{36}\.[a-z]+)$/;
+export const PHOTOS_URL = "https://media.ownit-il.com";
+const MEDIA_URL = /^https:\/\/media\.ownit-il\.com\/(listings\/[0-9a-f-]{36}\.[a-z]+)$/;
 
-/** Saves a listing photo and returns its URL (/media/listings/<uuid>.<ext>). */
+/** Saves a listing photo and returns its URL (PHOTOS_URL/listings/<uuid>.<ext>). */
 export async function saveImage(file: File): Promise<string> {
   const ext = path.extname(file.name).toLowerCase() || ".jpg";
   const key = `listings/${randomUUID()}${ext}`;
   const photos = await bucket("PHOTOS");
   await photos.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type || undefined } });
-  return `/media/${key}`;
+  return `${PHOTOS_URL}/${key}`;
 }
 
 /** Saves several listing photos, returning their URLs in the same order. */
@@ -23,7 +24,7 @@ export async function saveImages(files: File[]): Promise<string[]> {
 
 /**
  * Deletes uploaded listing photos (account deletion). Only touches photos this site stored
- * (/media/listings/…), never the bundled /images of the demo listings. Best effort: a failure
+ * (PHOTOS_URL/listings/…), never the bundled /images of the demo listings. Best effort: a failure
  * is logged and doesn't stop the deletion of the database rows.
  */
 export async function deleteImages(urls: string[]): Promise<void> {
