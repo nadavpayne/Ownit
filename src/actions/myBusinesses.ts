@@ -8,7 +8,6 @@ import { adminEmail, sendEmail } from "@/lib/email";
 import { adminListingEditedEmail, type ListingChange } from "@/lib/adminEmails";
 import { deleteImages, saveImages } from "@/lib/storage";
 import { deleteVerificationDocuments } from "@/lib/privateStorage";
-import { isOwnBlobImageUrl } from "@/lib/blobConfig";
 import { INDEXNOW_LISTING_SELECT, notifyIndexNow, type IndexNowListing } from "@/lib/indexNow";
 import { formatNumber, formatPrice } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, TREND_LABELS, VISIBILITY_OPTIONS } from "@/lib/financials";
@@ -134,25 +133,14 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
   }
   const currentUrls = [current.mainImageUrl, ...current.images.map((i) => i.url)].filter((u): u is string => !!u);
   const files = (formData.getAll("newPhotos") as File[]).filter((f) => f.size > 0);
-  // A URL must be one of the listing's own photos, or a new upload to our own store
-  // (production uploads go from the browser straight to Blob) — never an arbitrary link
+  // A URL must be one of the listing's own photos (new photos arrive as files) — never an arbitrary link
   for (const entry of entries) {
     const ok =
       entry && typeof entry === "object" &&
       ("url" in entry
-        ? typeof entry.url === "string" && (currentUrls.includes(entry.url) || isOwnBlobImageUrl(entry.url))
+        ? typeof entry.url === "string" && currentUrls.includes(entry.url)
         : Number.isInteger(entry.file) && entry.file >= 0 && entry.file < files.length);
     if (!ok) return { success: false, error: "העלאת התמונות נכשלה, נסו שוב" };
-  }
-  // A new upload has a fresh random name; one already used by any listing isn't this
-  // seller's upload (deleting this listing later would delete that photo's file too)
-  const newUrls = entries.flatMap((e) => ("url" in e && !currentUrls.includes(e.url) ? [e.url] : []));
-  if (newUrls.length > 0) {
-    const [inGallery, asMain] = await Promise.all([
-      prisma.businessImage.count({ where: { url: { in: newUrls } } }),
-      prisma.business.count({ where: { mainImageUrl: { in: newUrls } } }),
-    ]);
-    if (inGallery + asMain > 0) return { success: false, error: "העלאת התמונות נכשלה, נסו שוב" };
   }
   const savedFiles = await saveImages(files);
   const photoUrls = entries.map((e) => ("url" in e ? e.url : savedFiles[e.file]));

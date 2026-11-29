@@ -5,8 +5,7 @@ import { auth } from "@/lib/auth";
 import { trafficSourceFromForm } from "@/lib/leadSource";
 import { prisma } from "@/lib/prisma";
 import { saveImage, saveImages } from "@/lib/storage";
-import { deleteVerificationDocuments, saveVerificationDocument, verifyUploadedDocument } from "@/lib/privateStorage";
-import { isOwnBlobImageUrl } from "@/lib/blobConfig";
+import { deleteVerificationDocuments, saveVerificationDocument } from "@/lib/privateStorage";
 import { MAX_VERIFICATION_FILES, verificationFileError } from "@/lib/financials";
 import { businessSchema } from "@/lib/validations/business";
 
@@ -61,67 +60,31 @@ export async function createBusiness(
 
   const data = parsed.data;
 
-  // Files arrive one of two ways: already uploaded by the browser straight to
-  // Blob (production — Vercel caps request bodies at 4.5MB), as URLs/keys; or
-  // as the files themselves (local development).
-  const direct = formData.get("directUpload") === "true";
-
   // Verification documents: re-check everything the wizard checked, since the
   // action can be called directly — including each file's real content, not
   // just its name.
   const savedDocuments: { fileUrl: string; fileName: string }[] = [];
-  if (direct) {
-    let uploaded: { key: string; name: string }[];
-    try {
-      uploaded = JSON.parse(String(formData.get("uploadedDocuments") ?? "[]"));
-    } catch {
-      return { success: false, error: "נתונים לא תקינים" };
+  const documentFiles = (formData.getAll("verificationDocuments") as File[]).filter((f) => f.size > 0);
+  if (documentFiles.length > MAX_VERIFICATION_FILES) {
+    return { success: false, error: `ניתן לצרף עד ${MAX_VERIFICATION_FILES} מסמכים` };
+  }
+  for (const file of documentFiles) {
+    const error = verificationFileError(file);
+    if (error) return { success: false, error };
+  }
+  for (const file of documentFiles) {
+    const fileUrl = await saveVerificationDocument(file);
+    if (!fileUrl) {
+      await deleteVerificationDocuments(savedDocuments.map((d) => d.fileUrl));
+      return { success: false, error: `${file.name}: הקובץ אינו PDF, JPG או PNG תקין` };
     }
-    if (!Array.isArray(uploaded) || uploaded.length > MAX_VERIFICATION_FILES) {
-      return { success: false, error: `ניתן לצרף עד ${MAX_VERIFICATION_FILES} מסמכים` };
-    }
-    for (const { key, name } of uploaded) {
-      if (typeof key !== "string" || typeof name !== "string" || !(await verifyUploadedDocument(key))) {
-        await deleteVerificationDocuments([...savedDocuments.map((d) => d.fileUrl), ...uploaded.map((d) => d.key)]);
-        return { success: false, error: `${String(name)}: הקובץ אינו PDF, JPG או PNG תקין` };
-      }
-      savedDocuments.push({ fileUrl: key, fileName: name.slice(0, 200) });
-    }
-  } else {
-    const documentFiles = (formData.getAll("verificationDocuments") as File[]).filter((f) => f.size > 0);
-    if (documentFiles.length > MAX_VERIFICATION_FILES) {
-      return { success: false, error: `ניתן לצרף עד ${MAX_VERIFICATION_FILES} מסמכים` };
-    }
-    for (const file of documentFiles) {
-      const error = verificationFileError(file);
-      if (error) return { success: false, error };
-    }
-    for (const file of documentFiles) {
-      const fileUrl = await saveVerificationDocument(file);
-      if (!fileUrl) {
-        await deleteVerificationDocuments(savedDocuments.map((d) => d.fileUrl));
-        return { success: false, error: `${file.name}: הקובץ אינו PDF, JPG או PNG תקין` };
-      }
-      savedDocuments.push({ fileUrl, fileName: file.name.slice(0, 200) });
-    }
+    savedDocuments.push({ fileUrl, fileName: file.name.slice(0, 200) });
   }
 
-  let mainImageUrl: string | undefined;
-  let galleryUrls: string[];
-  if (direct) {
-    // Only accept photos from our own public store, so a listing can't point at arbitrary URLs
-    mainImageUrl = stringOrUndefined(formData.get("mainImageUrl"));
-    galleryUrls = formData.getAll("galleryImageUrls").map(String);
-    if ([mainImageUrl, ...galleryUrls].some((url) => url !== undefined && !isOwnBlobImageUrl(url))) {
-      await deleteVerificationDocuments(savedDocuments.map((d) => d.fileUrl));
-      return { success: false, error: "העלאת התמונות נכשלה, נסו שוב" };
-    }
-  } else {
-    const mainImageFile = formData.get("mainImage") as File | null;
-    const galleryFiles = formData.getAll("galleryImages") as File[];
-    mainImageUrl = mainImageFile && mainImageFile.size > 0 ? await saveImage(mainImageFile) : undefined;
-    galleryUrls = await saveImages(galleryFiles.filter((f) => f.size > 0));
-  }
+  const mainImageFile = formData.get("mainImage") as File | null;
+  const galleryFiles = formData.getAll("galleryImages") as File[];
+  const mainImageUrl = mainImageFile && mainImageFile.size > 0 ? await saveImage(mainImageFile) : undefined;
+  const galleryUrls = await saveImages(galleryFiles.filter((f) => f.size > 0));
 
   const business = await prisma.business.create({
     data: {

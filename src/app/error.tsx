@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 
 // Shown when a page throws. Never prints the error itself: in production Next.js
 // already replaces server error messages with a digest, and the digest is all
-// that's needed to find the full error in the Vercel logs.
+// that's needed to find the full error in the Cloudflare Worker logs.
 export default function Error({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => {
     console.error(error);

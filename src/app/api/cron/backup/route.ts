@@ -5,7 +5,7 @@ import { pruneRateLimits } from "@/lib/rateLimit";
 
 export const maxDuration = 60;
 
-// Daily at 01:00 UTC (vercel.json). Vercel signs cron calls with
+// Daily at 01:00 UTC: the Worker's cron trigger (wrangler.jsonc, worker.ts) calls this with
 // "Authorization: Bearer <CRON_SECRET>", so nobody else can trigger a backup.
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;

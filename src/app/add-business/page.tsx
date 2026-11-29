@@ -6,7 +6,6 @@ import { prisma } from "@/lib/prisma";
 import { getCategoryGroups, getCities } from "@/lib/queries";
 import { getComparablesByGroup } from "@/lib/valuationQueries";
 import { AddBusinessWizard } from "@/components/business/AddBusinessWizard";
-import { isDirectUploadEnabled } from "@/lib/blobConfig";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
 import { SellExplainer } from "@/components/business/SellExplainer";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -73,7 +72,6 @@ export default async function AddBusinessPage({ searchParams }: { searchParams: 
         userEmail={currentUser?.email ?? session?.user?.email ?? ""}
         userPhone={currentUser?.phone ?? null}
         isSignedIn={!!session?.user}
-        directUpload={isDirectUploadEnabled()}
         initialPlan={initialPlan}
         fastFull={fastFull}
       />

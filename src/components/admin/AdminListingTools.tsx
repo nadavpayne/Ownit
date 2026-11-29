@@ -1,7 +1,6 @@
 import { auth } from "@/lib/auth";
 import { getCategoryGroups, getCities } from "@/lib/queries";
 import { getListingForEdit } from "@/lib/listingEdit";
-import { isDirectUploadEnabled } from "@/lib/blobConfig";
 import { AdminListingEditor } from "@/components/admin/AdminListingEditor";
 
 /**
@@ -23,7 +22,6 @@ export async function AdminListingTools({ businessId }: { businessId: string }) 
         type: listing.type,
         categoryGroups,
         cities,
-        directUpload: isDirectUploadEnabled(),
         photos: listing.photos,
         initial: listing.values,
       }}

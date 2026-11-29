@@ -4,7 +4,6 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getCategoryGroups, getCities } from "@/lib/queries";
 import { getListingForEdit } from "@/lib/listingEdit";
-import { isDirectUploadEnabled } from "@/lib/blobConfig";
 import { BUSINESS_TYPE_LABELS } from "@/lib/validations/business";
 import { EditBusinessForm } from "@/components/business/EditBusinessForm";
 
@@ -42,7 +41,6 @@ export default async function EditBusinessPage({ params }: PageProps<"/my-busine
           type={business.type}
           categoryGroups={categoryGroups}
           cities={cities}
-          directUpload={isDirectUploadEnabled()}
           photos={business.photos}
           initial={business.values}
         />

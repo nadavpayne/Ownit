@@ -10,7 +10,7 @@ const isDev = process.env.NODE_ENV === "development";
 // Static CSP, sent on every response. Scripts keep 'unsafe-inline' because a nonce
 // would force every page into dynamic rendering; what this blocks is loading code
 // from anywhere else, framing the site, plugins and form posts to other origins.
-// - *.blob.vercel-storage.com / vercel.com: listing photos and browser uploads (Vercel Blob)
+// - media.ownit-il.com: listing photos (the ownit-photos R2 bucket)
 // - challenges.cloudflare.com: the Turnstile bot check on public forms
 // - Google Maps (maps.googleapis.com, places.googleapis.com, gstatic, fonts): the address
 //   suggestions and map on the add-business / edit forms (lib/googleMaps)
@@ -20,9 +20,9 @@ const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://maps.googleapis.com https://*.gstatic.com https://*.googletagmanager.com https://connect.facebook.net${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "img-src 'self' data: blob: https://media.ownit-il.com https://*.public.blob.vercel-storage.com https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com",
+  "img-src 'self' data: blob: https://media.ownit-il.com https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "connect-src 'self' https://vercel.com https://*.blob.vercel-storage.com https://challenges.cloudflare.com https://maps.googleapis.com https://places.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com https://connect.facebook.net",
+  "connect-src 'self' https://challenges.cloudflare.com https://maps.googleapis.com https://places.googleapis.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.facebook.com https://connect.facebook.net",
   "frame-src https://challenges.cloudflare.com",
   "object-src 'none'",
   "base-uri 'self'",
@@ -33,7 +33,7 @@ const contentSecurityPolicy = [
 
 const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
-  // Browsers remember to use HTTPS only (Vercel already redirects http → https)
+  // Browsers remember to use HTTPS only (Cloudflare redirects http → https)
   ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000" }]),
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -46,10 +46,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   env: {
     // Public by design. Production builds only, so dev and previews stay out of GA's numbers
-    NEXT_PUBLIC_GA_ID: (process.env.APP_ENV ?? process.env.VERCEL_ENV) === "production" ? "G-T3WLJ0Y186" : "",
-    // Set in Vercel (and in .env to test locally). Never on preview deployments, so test runs don't
+    NEXT_PUBLIC_GA_ID: process.env.APP_ENV === "production" ? "G-T3WLJ0Y186" : "",
+    // Set in .env.production (and in .env to test locally). Never on preview builds, so test runs don't
     // reach the ad account's numbers.
-    NEXT_PUBLIC_META_PIXEL_ID: (process.env.APP_ENV ?? process.env.VERCEL_ENV) === "preview" ? "" : (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? ""),
+    NEXT_PUBLIC_META_PIXEL_ID: process.env.APP_ENV === "preview" ? "" : (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? ""),
   },
   // Lets the dev server be opened from a phone on the same Wi-Fi (the computer's
   // LAN address). Without it Next.js blocks the page's JS, nothing hydrates, and
@@ -57,11 +57,8 @@ const nextConfig: NextConfig = {
   // the address changes between networks. Dev-only; no effect on production.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   images: {
-    // Listing photos uploaded in production live in the public Vercel Blob store
-    remotePatterns: [
-      { protocol: "https", hostname: "media.ownit-il.com", pathname: "/listings/**" },
-      { protocol: "https", hostname: "*.public.blob.vercel-storage.com", pathname: "/listings/**" },
-    ],
+    // Listing photos live in the ownit-photos R2 bucket, served at media.ownit-il.com (lib/storage)
+    remotePatterns: [{ protocol: "https", hostname: "media.ownit-il.com", pathname: "/listings/**" }],
   },
   // The markdown guides are read from disk on the server (content/guides): ship them with every function
   outputFileTracingIncludes: { "/**": ["./content/**/*"] },

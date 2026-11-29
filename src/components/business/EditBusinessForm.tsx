@@ -11,8 +11,7 @@ import { LocationPicker } from "@/components/ui/LocationPicker";
 import { AddressAutocomplete } from "@/components/ui/AddressAutocomplete";
 import { formatNumber } from "@/lib/format";
 import { digitsWithCommasKeepingCaret } from "@/lib/numberInput";
-import { ACCEPTED_IMAGE_TYPES, uploadListingPhoto } from "@/lib/imageUpload";
-import { MAX_IMAGE_BYTES } from "@/lib/blobConfig";
+import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_BYTES } from "@/lib/imageRules";
 import {
   MAX_AMOUNT_DIGITS,
   REVENUE_RANGE_OPTIONS,
@@ -75,7 +74,6 @@ export function EditBusinessForm({
   type,
   categoryGroups,
   cities,
-  directUpload,
   photos: initialPhotos,
   initial,
   admin: initialAdmin,
@@ -89,7 +87,6 @@ export function EditBusinessForm({
   categoryGroups: CategoryGroup[];
   cities: { id: string; name: string }[];
   /** Upload new photos from the browser straight to Blob storage (production) */
-  directUpload: boolean;
   photos: string[];
   initial: EditValues;
   admin?: AdminValues;
@@ -108,7 +105,6 @@ export function EditBusinessForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [summary, setSummary] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-  const [uploadProgress, setUploadProgress] = useState<Record<string, number> | null>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
   const savedRef = useRef(false);
   const isRent = type === "RENT";
@@ -171,34 +167,12 @@ export function EditBusinessForm({
     }
 
     startTransition(async () => {
-      let entries: ({ url: string } | { file: number })[];
-      const newPhotos = photos.filter((p) => p.file);
-      if (directUpload) {
-        // Production: new photos go straight to storage first; the server gets their addresses
-        setUploadProgress(newPhotos.length ? Object.fromEntries(newPhotos.map((p) => [p.key, 0])) : null);
-        try {
-          const urls = await Promise.all(
-            photos.map((p) =>
-              p.file
-                ? uploadListingPhoto(p.file, (percentage) => setUploadProgress((prev) => ({ ...prev, [p.key]: percentage })))
-                : Promise.resolve(p.url)
-            )
-          );
-          entries = urls.map((url) => ({ url }));
-        } catch {
-          showErrors({}, "העלאת התמונות נכשלה. בדקו את החיבור ונסו שוב.");
-          return;
-        } finally {
-          setUploadProgress(null);
-        }
-      } else {
-        let fileIndex = 0;
-        entries = photos.map((p) => {
-          if (!p.file) return { url: p.url };
-          formData.append("newPhotos", p.file);
-          return { file: fileIndex++ };
-        });
-      }
+      let fileIndex = 0;
+      const entries = photos.map((p): { url: string } | { file: number } => {
+        if (!p.file) return { url: p.url };
+        formData.append("newPhotos", p.file);
+        return { file: fileIndex++ };
+      });
       formData.set("photos", JSON.stringify(entries));
 
       const result = await updateBusiness(businessId, formData);
@@ -214,11 +188,6 @@ export function EditBusinessForm({
       }
     });
   }
-
-  const uploading = uploadProgress !== null;
-  const overallProgress = uploading
-    ? Math.round(Object.values(uploadProgress).reduce((a, b) => a + b, 0) / Math.max(Object.keys(uploadProgress).length, 1))
-    : 0;
 
   return (
     <form
@@ -438,7 +407,7 @@ export function EditBusinessForm({
       </Section>
 
       <Section title="תמונות" hint="התמונה הראשונה היא התמונה הראשית של המודעה. אפשר לגרור תמונות כדי לשנות את הסדר.">
-        <PhotoEditor photos={photos} onChange={setPhotos} progress={uploadProgress} disabled={isPending} />
+        <PhotoEditor photos={photos} onChange={setPhotos} disabled={isPending} />
       </Section>
 
       {adminValues && (
@@ -524,7 +493,7 @@ export function EditBusinessForm({
           ביטול
         </Button>
         <Button type="submit" loading={isPending} className="sm:min-w-48">
-          {uploading ? `מעלה תמונות... ${overallProgress}%` : isPending ? "שומר..." : "שמור"}
+          {isPending ? "שומר..." : "שמור"}
         </Button>
       </div>
     </form>
@@ -546,12 +515,10 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 function PhotoEditor({
   photos,
   onChange,
-  progress,
   disabled,
 }: {
   photos: Photo[];
   onChange: (photos: Photo[]) => void;
-  progress: Record<string, number> | null;
   disabled: boolean;
 }) {
   const [notice, setNotice] = useState<string | null>(null);
@@ -609,7 +576,6 @@ function PhotoEditor({
         className={`grid grid-cols-2 gap-3 rounded-xl sm:grid-cols-3 ${fileOver ? "outline-2 outline-offset-4 outline-dashed outline-brand-500" : ""}`}
       >
         {photos.map((photo, index) => {
-          const pct = photo.file && progress ? progress[photo.key] : undefined;
           return (
             <div
               key={photo.key}
@@ -627,12 +593,6 @@ function PhotoEditor({
               className={`relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-100 ${dragKey === photo.key ? "opacity-40" : ""} ${disabled ? "" : "cursor-grab active:cursor-grabbing"}`}
             >
               <PhotoPreview photo={photo} />
-
-              {pct !== undefined && (
-                <div className="absolute inset-x-0 bottom-0 h-1.5 bg-black/20" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label="התקדמות העלאה">
-                  <div className="h-full bg-brand-600 transition-[width]" style={{ width: `${pct}%` }} />
-                </div>
-              )}
 
               {confirming === photo.key ? (
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-900/75 p-2 text-center text-sm text-white">

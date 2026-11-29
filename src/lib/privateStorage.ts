@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { DOCUMENT_PATH } from "@/lib/blobConfig";
 import { bucket } from "@/lib/r2";
-import { MAX_VERIFICATION_FILE_BYTES, verificationExtension } from "@/lib/financials";
+import { verificationExtension } from "@/lib/financials";
 
 // Private file storage for verification documents. Never publicly reachable:
 // the only way to read one is the access-checked route
@@ -9,6 +8,7 @@ import { MAX_VERIFICATION_FILE_BYTES, verificationExtension } from "@/lib/financ
 //
 // Stored in the private DOCUMENTS R2 bucket (lib/r2) under "verification/<uuid>.<ext>".
 const VERIFICATION_PREFIX = "verification";
+const DOCUMENT_PATH = /^verification\/[0-9a-f-]{36}\.(pdf|jpg|jpeg|png)$/;
 
 const CONTENT_TYPES: Record<string, string> = {
   pdf: "application/pdf",
@@ -48,18 +48,6 @@ export async function readVerificationDocument(key: string): Promise<{ bytes: Bu
   } catch {
     return null;
   }
-}
-
-/**
- * Confirms a document the browser uploaded straight to the private store is
- * there, within the size limit, and really a PDF/JPG/PNG. Deletes it if not.
- */
-export async function verifyUploadedDocument(key: string): Promise<boolean> {
-  const file = await readVerificationDocument(key);
-  const ext = key.split(".").pop() ?? "";
-  const ok = !!file && file.bytes.length <= MAX_VERIFICATION_FILE_BYTES && matchesSignature(ext, file.bytes);
-  if (!ok) await deleteVerificationDocuments([key]);
-  return ok;
 }
 
 export async function deleteVerificationDocuments(keys: string[]): Promise<void> {

@@ -12,7 +12,7 @@ const SOFTWARE: { name: string; license: string; url: string }[] = [
   { name: "Auth.js (next-auth)", license: "ISC", url: "https://github.com/nextauthjs/next-auth/blob/main/LICENSE" },
   { name: "Prisma", license: "Apache-2.0", url: "https://github.com/prisma/prisma/blob/main/LICENSE" },
   { name: "node-postgres", license: "MIT", url: "https://github.com/brianc/node-postgres/blob/master/LICENSE" },
-  { name: "Vercel Blob", license: "Apache-2.0", url: "https://github.com/vercel/storage/blob/main/LICENSE" },
+  { name: "OpenNext for Cloudflare", license: "MIT", url: "https://github.com/opennextjs/opennextjs-cloudflare/blob/main/LICENSE" },
   { name: "Tailwind CSS", license: "MIT", url: "https://github.com/tailwindlabs/tailwindcss/blob/main/LICENSE" },
   { name: "Zod", license: "MIT", url: "https://github.com/colinhacks/zod/blob/main/LICENSE" },
   { name: "bcrypt.js", license: "BSD-3-Clause", url: "https://github.com/dcodeIO/bcrypt.js/blob/main/LICENSE" },

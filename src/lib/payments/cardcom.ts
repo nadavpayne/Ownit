@@ -1,6 +1,6 @@
 // Server code only. Cardcom's hosted payment page ("Low Profile", API v11): the card is typed on
 // Cardcom's page, never on Ownit, so no card number ever reaches this app or its database.
-// Credentials come from the environment only (Vercel → Environment Variables), never from code:
+// Credentials come from the environment only (Cloudflare Worker secrets), never from code:
 //   CARDCOM_TERMINAL_NUMBER – the terminal ("מספר מסוף")
 //   CARDCOM_API_NAME        – the key's API Name (Cardcom → הגדרות → ממשקים ומפתחות)
 // The API Password is not needed: it is only for refunds and cancellations.

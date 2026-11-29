@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { upload } from "@vercel/blob/client";
 import { startCheckout, type StartCheckoutResult } from "@/actions/checkout";
 import { createBusiness } from "@/actions/business";
 import { PAYMENTS_ENABLED } from "@/lib/payments/enabled";
@@ -42,7 +41,6 @@ import {
   VERIFICATION_ACCEPT,
   VISIBILITY_OPTIONS,
   revenueRangeFor,
-  verificationExtension,
   verificationFileError,
   type RevenueRangeValue,
   type TrendValue,
@@ -131,19 +129,6 @@ function clearDraft() {
   }
 }
 
-const IMAGE_EXTENSIONS: Record<string, string> = {
-  "image/jpeg": ".jpg",
-  "image/png": ".png",
-  "image/webp": ".webp",
-  "image/gif": ".gif",
-  "image/avif": ".avif",
-};
-
-/** Upload path extension from the photo's type; the upload route only accepts these. */
-function imageExtension(file: File): string {
-  return IMAGE_EXTENSIONS[file.type] ?? ".jpg";
-}
-
 const INITIAL_STATE: WizardState = {
   type: "",
   categoryId: "",
@@ -223,7 +208,6 @@ export function AddBusinessWizard({
   userEmail,
   userPhone,
   isSignedIn,
-  directUpload,
   initialPlan,
   fastFull,
 }: {
@@ -239,8 +223,6 @@ export function AddBusinessWizard({
    * shows a sign-up / sign-in screen in place (PublishAuthStep) and publishes once they're in.
    */
   isSignedIn: boolean;
-  /** Upload files from the browser straight to Blob storage (production). */
-  directUpload: boolean;
   /** The package chosen before the wizard (/add-business?plan=…) */
   initialPlan?: PlanId;
   /** No מכירה מהירה slot is free: the plan step shows it as full */
@@ -528,38 +510,9 @@ export function AddBusinessWizard({
     if (state.trend) formData.set("trend", state.trend);
     formData.set("financialsVisibility", state.financialsVisibility);
 
-    if (directUpload) {
-        // Production: send the files straight to storage first (the server
-        // only accepts small requests), then send the listing with their addresses.
-        try {
-          const uploadImage = (file: File) =>
-            upload(`listings/${crypto.randomUUID()}${imageExtension(file)}`, file, {
-              access: "public",
-              handleUploadUrl: "/api/uploads/images",
-            }).then((blob) => blob.url);
-          const [mainImageUrl, galleryImageUrls, documents] = await Promise.all([
-            state.mainImage ? uploadImage(state.mainImage) : Promise.resolve(null),
-            Promise.all(state.galleryImages.map(uploadImage)),
-            Promise.all(
-              state.verificationDocuments.map(async (file) => {
-                const key = `verification/${crypto.randomUUID()}.${verificationExtension(file.name)}`;
-                await upload(key, file, { access: "private", handleUploadUrl: "/api/uploads/documents" });
-                return { key, name: file.name };
-              })
-            ),
-          ]);
-          formData.set("directUpload", "true");
-          if (mainImageUrl) formData.set("mainImageUrl", mainImageUrl);
-          galleryImageUrls.forEach((url) => formData.append("galleryImageUrls", url));
-          formData.set("uploadedDocuments", JSON.stringify(documents));
-        } catch {
-          return "העלאת הקבצים נכשלה. בדקו את החיבור ונסו שוב.";
-        }
-      } else {
-        state.verificationDocuments.forEach((file) => formData.append("verificationDocuments", file));
-        if (state.mainImage) formData.set("mainImage", state.mainImage);
-        state.galleryImages.forEach((file) => formData.append("galleryImages", file));
-      }
+    state.verificationDocuments.forEach((file) => formData.append("verificationDocuments", file));
+    if (state.mainImage) formData.set("mainImage", state.mainImage);
+    state.galleryImages.forEach((file) => formData.append("galleryImages", file));
 
     return formData;
   }
