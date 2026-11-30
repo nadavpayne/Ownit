@@ -14,6 +14,12 @@ async function getTypeLinks(groupSlug?: string) {
       return { name: page.linkName, href: typePath(slug), count, min: typePageMinListings(slug) };
     })
   );
+  // On the general lists (home, /businesses): the restaurants group page first, with its search phrase as the link text
+  const restaurants = !groupSlug && groups.find((g) => g.slug === "restaurants");
+  if (restaurants) {
+    const count = await countBusinesses({ categoryId: restaurants.categories.map((c) => c.id).join(",") });
+    links.unshift({ name: "מסעדות למכירה", href: "/businesses/category/restaurants", count, min: 1 });
+  }
   return links.filter((l) => l.count >= l.min);
 }
 
