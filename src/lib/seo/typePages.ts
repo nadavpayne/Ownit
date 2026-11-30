@@ -72,7 +72,8 @@ const BAKERY_ANSWERS = {
 const bakery: TypePage = {
   categories: ["bakery", "bourekas"],
   linkName: "מאפיות למכירה",
-  title: "מאפיות למכירה – ישירות מהבעלים, בלי תיווך",
+  // Both spellings up front (analyst 30.11.2026: "מאפייה למכירה" at 9, "מאפיה למכירה" fell to 25)
+  title: "מאפייה / מאפיה למכירה – מאפיות ישירות מהבעלים",
   description:
     "מאפייה / מאפיה למכירה? מאפיות ובתי מאפה ישירות מהבעלים, בלי עמלת תיווך. ראו מחיר מבוקש, עיר ופרטים, ופנו למוכר דרך Ownit.",
   heading: "מאפיות למכירה – ישירות מהבעלים",
@@ -215,7 +216,8 @@ export const TYPE_PAGES: Record<string, TypePage> = {
   pizzeria: {
     categories: ["pizzeria"],
     linkName: "פיצריות למכירה",
-    title: "פיצריות למכירה – ישירות מהבעלים",
+    // Both spellings up front (analyst 30.11.2026: "פיצריה למכירה" 8.8 and "פיצה למכירה" 10.8 rank the restaurants page instead)
+    title: "פיצרייה / פיצריה למכירה – פיצריות ישירות מהבעלים",
     description:
       "פיצריות פעילות למכירה בכל הארץ, ישירות מהבעלים וללא עמלת תיווך. מחפשים פיצרייה למכירה? כאן תמצאו מודעות עם מיקום ומחיר מבוקש.",
     heading: "פיצריות למכירה – ישירות מהבעלים",
