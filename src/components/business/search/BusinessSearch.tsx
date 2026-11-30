@@ -122,14 +122,12 @@ export function BusinessSearch({
 
   // ---- Text search: typed text goes to the URL 300ms after the last keystroke
   const [query, setQuery] = useState(serverState.q);
-  // The q this input last agreed with the URL on. When the URL's q changes to
-  // something else (Back, "ניקוי הסינון"), the input follows; our own debounced
-  // updates don't overwrite what's being typed.
-  const [syncedQ, setSyncedQ] = useState(serverState.q);
-  if (serverState.q !== syncedQ) {
-    setSyncedQ(serverState.q);
-    setQuery(serverState.q);
-  }
+  const inputRef = useRef<HTMLInputElement>(null);
+  // When the URL's q changes from outside (Back, "ניקוי הסינון") the box follows it. Not while the box
+  // is being typed in: our own debounced updates come back late, and an older one would wipe newer letters.
+  useEffect(() => {
+    if (document.activeElement !== inputRef.current) setQuery(serverState.q);
+  }, [serverState.q]);
   const queryTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(queryTimer.current), []);
 
@@ -145,7 +143,6 @@ export function BusinessSearch({
       clearTimeout(queryTimer.current);
       // …and every search or filter change made here (never the typed text itself)
       if (countActiveFilters(next) > 0 || next.q) trackMetaEvent("Search");
-      setSyncedQ(next.q);
       startTransition(() => {
         setOptimisticState(next);
         router[mode](searchPath(next, groupSlugs, citySlugs), { scroll: false });
@@ -233,6 +230,7 @@ export function BusinessSearch({
                 <path d="m20 20-3.5-3.5" />
               </svg>
               <input
+                ref={inputRef}
                 id="business-search"
                 type="search"
                 enterKeyHint="search"
