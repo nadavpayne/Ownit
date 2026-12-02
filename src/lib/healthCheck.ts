@@ -6,6 +6,7 @@ import { formatNumber, PRICE_ON_REQUEST } from "@/lib/format";
 import { REVENUE_RANGE_LABELS, type RevenueRangeValue } from "@/lib/financials";
 import { incrementViewCount, israelDate, todayInIsrael } from "@/lib/views";
 import { getListingPath } from "@/lib/seo/slugs";
+import { PRE_REVENUE_CATEGORY_SLUG } from "@/lib/validations/business";
 
 /**
  * Goes through every listing (published, sold and pending) and checks its data,
@@ -141,7 +142,7 @@ export function checkData(b: CheckedBusiness): HealthIssue[] {
   }
 
   const f = b.financials;
-  if (isLive && !f?.revenueRange) add("warning", "REVENUE_RANGE", "חסר טווח מחזור שנתי — לא יוצג בכרטיס");
+  if (isLive && !f?.revenueRange && b.category.slug !== PRE_REVENUE_CATEGORY_SLUG) add("warning", "REVENUE_RANGE", "חסר טווח מחזור שנתי — לא יוצג בכרטיס");
   if (f) {
     for (const [field, label] of [["annualRevenue", "מחזור שנתי"], ["ownerMonthlyProfit", "רווח חודשי"], ["monthlyRent", "שכירות"], ["otherMonthlyCosts", "עלויות תפעול"]] as const) {
       const value = f[field];

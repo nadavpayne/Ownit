@@ -8,6 +8,7 @@ import { saveImage, saveImages } from "@/lib/storage";
 import { deleteVerificationDocuments, saveVerificationDocument } from "@/lib/privateStorage";
 import { MAX_VERIFICATION_FILES, verificationFileError } from "@/lib/financials";
 import { businessSchema } from "@/lib/validations/business";
+import { isPreRevenueCategory } from "@/lib/queries";
 
 export type CreateBusinessResult =
   | { success: true; businessId: string }
@@ -27,6 +28,7 @@ export async function createBusiness(
   }
 
   const parsed = businessSchema.safeParse({
+    preRevenue: await isPreRevenueCategory(String(formData.get("categoryId") ?? "")),
     type: formData.get("type"),
     categoryId: formData.get("categoryId"),
     title: formData.get("title"),

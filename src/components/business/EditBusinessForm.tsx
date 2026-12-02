@@ -21,9 +21,9 @@ import {
   type TrendValue,
   type VisibilityValue,
 } from "@/lib/financials";
-import { ADDRESS_PRIVACY_HINT, ADDRESS_PRIVATE_LABEL, ADMIN_STATUS_OPTIONS, PARTNER_TYPE_LABELS, parseListingEdit } from "@/lib/validations/business";
+import { ADDRESS_PRIVACY_HINT, ADDRESS_PRIVATE_LABEL, ADMIN_STATUS_OPTIONS, PARTNER_TYPE_LABELS, PRE_REVENUE_CATEGORY_SLUG, parseListingEdit } from "@/lib/validations/business";
 
-type CategoryGroup = { id: string; name: string; categories: { id: string; name: string }[] };
+type CategoryGroup = { id: string; name: string; categories: { id: string; name: string; slug: string }[] };
 
 export type EditValues = {
   title: string;
@@ -108,6 +108,8 @@ export function EditBusinessForm({
   const summaryRef = useRef<HTMLDivElement>(null);
   const savedRef = useRef(false);
   const isRent = type === "RENT";
+  // "מוצר תוכנה ללא הכנסות": the revenue range is optional (the server checks the same)
+  const preRevenue = categoryGroups.some((g) => g.categories.some((c) => c.id === values.categoryId && c.slug === PRE_REVENUE_CATEGORY_SLUG));
 
   const dirty = useMemo(
     () =>
@@ -155,7 +157,7 @@ export function EditBusinessForm({
   function submit() {
     setSummary(null);
     // The same checks the server runs, so most mistakes show before anything is uploaded
-    const check = parseListingEdit(type, values);
+    const check = parseListingEdit(type, values, preRevenue);
     if (!check.success) return showErrors(check.fieldErrors, check.error);
     setErrors({});
 
@@ -331,7 +333,7 @@ export function EditBusinessForm({
           </div>
           {!isRent && (
             <div>
-              <Label htmlFor="revenueRange" required>טווח מחזור שנתי</Label>
+              <Label htmlFor="revenueRange" required={!preRevenue}>טווח מחזור שנתי</Label>
               <Select id="revenueRange" value={values.revenueRange} onChange={(e) => set("revenueRange", e.target.value as EditValues["revenueRange"])}>
                 <option value="">בחרו טווח</option>
                 {REVENUE_RANGE_OPTIONS.map((o) => (

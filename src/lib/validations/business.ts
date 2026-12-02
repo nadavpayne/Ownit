@@ -55,8 +55,13 @@ const optionalCount = z
   .transform(Number)
   .optional();
 
+/** The one category with no revenue yet (software before launch): its listings skip the revenue range. */
+export const PRE_REVENUE_CATEGORY_SLUG = "pre-revenue-software";
+
 export const businessSchema = z
   .object({
+    /** The chosen category is PRE_REVENUE_CATEGORY_SLUG; the server sets it from the database, never from the form */
+    preRevenue: z.boolean().default(false),
     type: z.enum(["SALE", "PARTNERSHIP", "FRANCHISE", "RENT"]),
     categoryId: z.string().min(1, "יש לבחור קטגוריה"),
     title: publicText(3, 120, "יש להזין כותרת לעסק", "הכותרת ארוכה מדי (עד 120 תווים)"),
@@ -106,7 +111,7 @@ export const businessSchema = z
     message: "יש לבחור סוג שותף מבוקש",
     path: ["partnerType"],
   })
-  .refine((data) => data.type === "RENT" || !!data.revenueRange, {
+  .refine((data) => data.type === "RENT" || data.preRevenue || !!data.revenueRange, {
     message: "יש לבחור טווח מחזור שנתי",
     path: ["revenueRange"],
   });
@@ -125,13 +130,14 @@ export type ListingEditResult =
  * what arrives, so both show the same Hebrew messages, keyed by field name.
  * The listing type can't be edited; it decides which fields apply.
  */
-export function parseListingEdit(type: ListingType, fields: Record<string, string | undefined>): ListingEditResult {
+export function parseListingEdit(type: ListingType, fields: Record<string, string | undefined>, preRevenue = false): ListingEditResult {
   const raw = (key: string) => fields[key] ?? "";
   const optional = (key: string) => {
     const value = fields[key]?.trim();
     return value ? value : undefined;
   };
   const result = businessSchema.safeParse({
+    preRevenue,
     type,
     categoryId: raw("categoryId"),
     title: raw("title"),

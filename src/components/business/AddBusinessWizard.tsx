@@ -53,9 +53,10 @@ import {
   isValidEmail,
   isValidIsraeliPhone,
   normalizeIsraeliPhone,
+  PRE_REVENUE_CATEGORY_SLUG,
 } from "@/lib/validations/business";
 
-type CategoryGroup = { id: string; slug: string; name: string; categories: { id: string; name: string }[] };
+type CategoryGroup = { id: string; slug: string; name: string; categories: { id: string; name: string; slug: string }[] };
 type City = { id: string; name: string };
 
 type WizardState = {
@@ -237,6 +238,8 @@ export function AddBusinessWizard({
   };
 
   const [state, setState] = useState<WizardState>(() => ({ ...INITIAL_STATE, ...accountContact }));
+  // "מוצר תוכנה ללא הכנסות": no revenue yet, so the revenue range is optional (the server checks the same)
+  const preRevenue = categoryGroups.some((g) => g.categories.some((c) => c.id === state.categoryId && c.slug === PRE_REVENUE_CATEGORY_SLUG));
   const [contactTouched, setContactTouched] = useState<Partial<Record<ContactField, boolean>>>({});
   const [stepIndex, setStepIndex] = useState(0);
   const formTopRef = useRef<HTMLDivElement>(null);
@@ -369,7 +372,7 @@ export function AddBusinessWizard({
       case "description":
         return state.description.trim().length >= 10;
       case "financials":
-        return state.revenueRange !== "";
+        return preRevenue || state.revenueRange !== "";
       case "partner":
         return state.partnerType !== "";
       default:
@@ -887,11 +890,11 @@ export function AddBusinessWizard({
           <StepShell
             title="נתונים פיננסיים"
             hint="קונים רציניים בודקים קודם כל את המספרים. מודעות עם נתונים פיננסיים מלאים מעוררות יותר אמון ומקבלות יותר פניות"
-            note={<p className="text-sm font-medium text-brand-700">רק טווח המחזור חובה. כל השאר לא חובה</p>}
+            note={<p className="text-sm font-medium text-brand-700">{preRevenue ? "מוצר ללא הכנסות: כל השדות כאן לא חובה" : "רק טווח המחזור חובה. כל השאר לא חובה"}</p>}
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <Label htmlFor="revenueRange" required>טווח מחזור שנתי</Label>
+                <Label htmlFor="revenueRange" required={!preRevenue}>טווח מחזור שנתי</Label>
                 <Select
                   id="revenueRange"
                   value={state.revenueRange}

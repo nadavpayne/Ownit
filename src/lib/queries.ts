@@ -1,3 +1,4 @@
+import { PRE_REVENUE_CATEGORY_SLUG } from "@/lib/validations/business";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { ListingPrice } from "@/lib/format";
@@ -149,6 +150,13 @@ export async function getRecentlySoldBusinesses(limit = 4) {
   // Pinned first, the rest newest sale first (the sort is stable)
   const rank = (n: number) => (SOLD_PINNED_FIRST.includes(n) ? SOLD_PINNED_FIRST.indexOf(n) : SOLD_PINNED_FIRST.length);
   return rows.sort((a, b) => rank(a.listingNumber) - rank(b.listingNumber)).slice(0, limit);
+}
+
+/** True when the category is the no-revenue software one (revenue range not required). */
+export async function isPreRevenueCategory(categoryId: string): Promise<boolean> {
+  if (!categoryId) return false;
+  const category = await prisma.category.findUnique({ where: { id: categoryId }, select: { slug: true } });
+  return category?.slug === PRE_REVENUE_CATEGORY_SLUG;
 }
 
 export async function getCategoryGroups() {

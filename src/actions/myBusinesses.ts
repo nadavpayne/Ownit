@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { isPreRevenueCategory } from "@/lib/queries";
 import { after } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -98,7 +99,7 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
     const value = formData.get(key);
     if (typeof value === "string") fields[key] = value;
   }
-  const parsed = parseListingEdit(current.type, fields);
+  const parsed = parseListingEdit(current.type, fields, await isPreRevenueCategory(fields.categoryId ?? ""));
   if (!parsed.success) return parsed;
   const data = parsed.data;
 
