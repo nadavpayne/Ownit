@@ -63,6 +63,7 @@ const CATEGORIES: { name: string; slug: string; group: string }[] = [
   { name: "עמוד יוטיוב", slug: "youtube-page", group: "דיגיטל ותוכנה" },
   { name: "אפליקציה", slug: "mobile-app", group: "דיגיטל ותוכנה" },
   { name: "פלטפורמת SaaS", slug: "saas-platform", group: "דיגיטל ותוכנה" },
+  { name: "מוצר תוכנה ללא הכנסות", slug: "pre-revenue-software", group: "דיגיטל ותוכנה" },
 
   { name: "מספרה", slug: "hair-salon", group: "טיפול ואסתטיקה" },
   { name: "מכון יופי", slug: "beauty-institute", group: "טיפול ואסתטיקה" },
