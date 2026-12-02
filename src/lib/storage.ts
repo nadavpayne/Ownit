@@ -13,7 +13,11 @@ export async function saveImage(file: File): Promise<string> {
   const ext = path.extname(file.name).toLowerCase() || ".jpg";
   const key = `listings/${randomUUID()}${ext}`;
   const photos = await bucket("PHOTOS");
-  await photos.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type || undefined } });
+  // A random name per upload never changes, so browsers and next/image may cache it for good
+  // (OpenNext only gives optimized images a long cache when the source says "immutable")
+  await photos.put(key, await file.arrayBuffer(), {
+    httpMetadata: { contentType: file.type || undefined, cacheControl: "public, max-age=31536000, immutable" },
+  });
   return `${PHOTOS_URL}/${key}`;
 }
 

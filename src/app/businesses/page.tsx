@@ -32,7 +32,7 @@ export async function generateMetadata({
   const title =
     group || cityRow
       ? browseHeading({ group, city: cityRow })
-      : `עסקים למכירה – ${await countBusinesses({})} עסקים פעילים בכל הארץ, בלי מתווך`;
+      : `עסקים למכירה ללא תיווך – ${await countBusinesses({})} עסקים פעילים בכל הארץ`;
   const description = "עסקים למכירה בכל הארץ – מסעדות, קיוסקים, חנויות, זכיינות ועוד. סננו לפי תחום, מיקום ומחיר.";
   const canonical =
     (await typePageFor(state)) ??
@@ -62,11 +62,15 @@ export default async function BusinessesPage({
   }
   // Live listings with no filters: the same query as the results count (the H2) on the unfiltered page
   const total = await countBusinesses({});
+  // BreadcrumbList + ItemList only for the unfiltered list: filtered views fold into this canonical
+  const unfiltered = Object.keys(params).every((k) => TRACKING.test(k));
   return (
     <>
       {/* The count line is an H2, so the page's headings run H1 → H2 → H3 (the listing cards) */}
       <BrowseView
         state={state}
+        heading="עסקים למכירה ללא תיווך – ישירות מהבעלים"
+        crumbs={unfiltered ? [{ name: "דף הבית", path: "/" }, { name: "עסקים למכירה", path: "/businesses" }] : undefined}
         resultsHeading={(count) => browseResultsHeading({}, count)}
         lead={`באתר יש היום ${total} עסקים למכירה בכל הארץ: מסעדות ובתי קפה, קיוסקים ומינימרקטים, חנויות, מכוני יופי, זכיינויות ועוד. העסקים מוצעים ישירות על ידי הבעלים, בלי מתווך ובלי עמלה. אפשר לסנן לפי תחום, עיר ומחיר, ולשלוח פנייה לכל עסק בחינם.`}
         intro={() => (
