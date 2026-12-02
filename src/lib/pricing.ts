@@ -27,8 +27,8 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
   {
     id: "basic",
     name: "בסיסי",
-    price: 199,
-    renewalPrice: 159,
+    price: 99, // was 199 until 02.12.2026
+    renewalPrice: 79,
     durationDays: DURATION_DAYS,
     maxInstallments: MAX_INSTALLMENTS,
     benefits: ["מודעה באתר Ownit למשך 120 יום", "הפניות של קונים עוברות דרך Ownit", "דוח פניות חודשי"],
