@@ -52,6 +52,19 @@ export function SearchBar({
       method="get"
       className="grid grid-cols-1 rounded-xl bg-white p-1.5 text-start md:rounded-2xl shadow-xl md:grid-cols-[1.4fr_1fr_1fr_auto] md:gap-2 md:p-3"
     >
+      {/* Free text, the same "q" the results page's search box uses; a full row above the filters on md+ */}
+      <div className={`${DIVIDER} md:col-span-4`}>
+        <input
+          type="search"
+          name="q"
+          aria-label="חיפוש חופשי"
+          placeholder="חפשו עסק, עיר או תחום..."
+          maxLength={100}
+          enterKeyHint="search"
+          className={`${FIELD} placeholder:text-slate-500`}
+        />
+      </div>
+
       <div className={DIVIDER}>
         <LocationFields
           cities={cities}
