@@ -107,7 +107,7 @@ export function BusinessSearch({
   citySlugs: SlugLookup;
   /** The page's H1 (category / city pages have their own) */
   heading?: string;
-  /** A paragraph right under the H1, above the search bar (server-rendered, for search engines) */
+  /** The page's opening paragraph (server-rendered, for search engines): under the results, not in the photo header */
   lead?: ReactNode;
   /** Short text under the results count, on category / city pages */
   intro?: ReactNode;
@@ -204,7 +204,6 @@ export function BusinessSearch({
 
       <div ref={titleRef} className="relative px-4 pb-1 pt-5 text-center text-white md:pb-2 md:pt-10">
         <h1 className={`text-[26px] font-extrabold leading-tight md:text-4xl ${HERO_TITLE_SHADOW}`}>{heading}</h1>
-        {lead && <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-white/95 text-shadow-[0_1px_6px_rgb(0_0_0_/_55%)] md:text-base">{lead}</p>}
       </div>
 
       {/* Scrolls away with the page (only the site header stays pinned). z-30 keeps
@@ -392,7 +391,12 @@ export function BusinessSearch({
           {children}
         </div>
         {/* The page's summary paragraph (for search engines) sits under the results, not above them */}
-        {intro && <div className="mt-10 max-w-3xl text-sm leading-relaxed text-slate-600">{intro}</div>}
+        {(lead || intro) && (
+          <div className="mt-10 max-w-3xl text-sm leading-relaxed text-slate-600">
+            {lead && <p className="mb-2">{lead}</p>}
+            {intro}
+          </div>
+        )}
       </div>
 
       {sheetOpen && (
