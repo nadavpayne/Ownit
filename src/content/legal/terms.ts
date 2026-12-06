@@ -1,7 +1,6 @@
 import { LEGAL_DETAILS as L, TERMS_UPDATED } from "@/content/legal/config";
 import type { LegalDocumentContent, LegalSection } from "@/content/legal/types";
-import { CHARGES_ONLY_FOR_ADS, PRICING_PLANS, periodLabel } from "@/lib/pricing";
-import { formatPrice } from "@/lib/format";
+import { CHARGES_ONLY_FOR_ADS, PRICING_PLANS, periodLabel, priceLabel } from "@/lib/pricing";
 
 // Terms of use. Bump TERMS_VERSION in config.ts after a change in substance.
 
@@ -14,7 +13,7 @@ const PAID_LISTINGS: LegalSection = {
   blocks: [
     {
       type: "p",
-      text: `**השירותים והמחירים:** פרסום מודעה של עסק למכירה נעשה באחת מחבילות הפרסום: ${PRICING_PLANS.map((p) => `${p.name} (${formatPrice(p.price)})`).join(", ")}. כל חבילה היא ל-${periodLabel(plan)} (${plan.durationDays} יום). המחירים כוללים מע"מ, וההטבות של כל חבילה מפורטות בעמוד [המחירים](/pricing). ${CHARGES_ONLY_FOR_ADS}`,
+      text: `**השירותים והמחירים:** פרסום מודעה של עסק למכירה נעשה באחת מחבילות הפרסום: ${PRICING_PLANS.map((p) => `${p.name} (${priceLabel(p.price)})`).join(", ")}. כל חבילה היא ל-${periodLabel(plan)} (${plan.durationDays} יום). המחירים כוללים מע"מ, וההטבות של כל חבילה מפורטות בעמוד [המחירים](/pricing). ${CHARGES_ONLY_FOR_ADS}`,
     },
     {
       type: "ul",

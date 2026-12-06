@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PlanTierCard } from "@/components/checkout/PlanTierCard";
 import { PaymentBadges } from "@/components/checkout/PaymentBadges";
-import { CHARGES_ONLY_FOR_ADS, GO_LIVE_TEXT, PRICING_PLANS, periodLabel } from "@/lib/pricing";
-import { formatPrice } from "@/lib/format";
+import { CHARGES_ONLY_FOR_ADS, GO_LIVE_TEXT, PRICING_PLANS, periodLabel, priceLabel } from "@/lib/pricing";
 import { socialMetadata } from "@/lib/seo/social";
 import { isFastFull } from "@/lib/payments/fastCap";
 
 const TITLE = "מחירים";
-const DESCRIPTION = `חבילות פרסום לעסק למכירה ב-Ownit: ${PRICING_PLANS.map((p) => `${p.name} ${formatPrice(p.price)}`).join(", ")}, ל-${periodLabel(PRICING_PLANS[0])}, כולל מע״מ. בלי עמלת תיווך על המכירה.`;
+const DESCRIPTION = `חבילות פרסום לעסק למכירה ב-Ownit: ${PRICING_PLANS.map((p) => `${p.name} ${priceLabel(p.price)}`).join(", ")}, ל-${periodLabel(PRICING_PLANS[0])}, כולל מע״מ. בלי עמלת תיווך על המכירה.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -49,7 +48,7 @@ export default async function PricingPage() {
                 href={`/checkout?plan=${p.id}`}
                 className="inline-flex w-full items-center justify-center rounded-xl bg-brand-600 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-700"
               >
-                לרכישת {p.name}
+                {p.price === 0 ? "לפרסום בחינם" : `לרכישת ${p.name}`}
               </Link>
             }
           />
@@ -68,7 +67,7 @@ export default async function PricingPage() {
           .
         </p>
         <p>
-          בסוף התקופה אפשר לחדש: {PRICING_PLANS.map((p) => `${p.name} ${formatPrice(p.renewalPrice)}`).join(", ")} (כולל
+          בסוף התקופה אפשר לחדש: {PRICING_PLANS.map((p) => `${p.name} ${priceLabel(p.renewalPrice)}`).join(", ")} (כולל
           מע״מ). החבילה לא מתחדשת אוטומטית.
         </p>
         <p>{CHARGES_ONLY_FOR_ADS}</p>

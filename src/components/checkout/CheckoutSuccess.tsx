@@ -10,10 +10,11 @@ export function CheckoutSuccess({ planId, installments, businessId }: { planId: 
   const plan = getPricingPlan(planId)!;
   return (
     <div className="mx-auto max-w-xl py-4 text-center">
-      <h1 className="text-2xl font-extrabold text-slate-900 md:text-3xl">ההזמנה התקבלה</h1>
+      <h1 className="text-2xl font-extrabold text-slate-900 md:text-3xl">{plan.price === 0 ? "המודעה נשלחה" : "ההזמנה התקבלה"}</h1>
       <p className="mt-3 text-slate-600">
-        קישור לתשלום נשלח אליך בוואטסאפ, למספר הטלפון שמסרת. ברגע שהתשלום יושלם, המודעה תעלה לאתר, ונעדכן אותך במייל
-        כשהיא מתפרסמת.
+        {plan.price === 0
+          ? "המודעה עולה לאתר תוך 24 שעות, אחרי בדיקה קצרה של צוות Ownit. נעדכן אותך במייל כשהיא מתפרסמת."
+          : "קישור לתשלום נשלח אליך בוואטסאפ, למספר הטלפון שמסרת. ברגע שהתשלום יושלם, המודעה תעלה לאתר, ונעדכן אותך במייל כשהיא מתפרסמת."}
       </p>
 
       <div className="mt-8 text-start">

@@ -1,5 +1,4 @@
-import { installmentBreakdown, installmentsLabel, periodLabel, type PricingPlan } from "@/lib/pricing";
-import { formatPrice } from "@/lib/format";
+import { installmentBreakdown, installmentsLabel, periodLabel, priceLabel, type PricingPlan } from "@/lib/pricing";
 
 /** Order summary: the plan, its period, the total, the number of payments and the renewal price. */
 export function OrderSummary({
@@ -19,8 +18,8 @@ export function OrderSummary({
       <dl className="mt-3 space-y-2 text-sm">
         <Row label="מסלול" value={plan.name} />
         <Row label="תקופה" value={`${periodLabel(plan)} (${plan.durationDays} יום)`} />
-        <Row label="סה״כ לתשלום" value={`${formatPrice(plan.price)} (כולל מע״מ)`} />
-        <div className="flex items-center justify-between gap-4">
+        <Row label="סה״כ לתשלום" value={plan.price === 0 ? "חינם" : `${priceLabel(plan.price)} (כולל מע״מ)`} />
+        {plan.price > 0 && <div className="flex items-center justify-between gap-4">
           <dt className="text-slate-600">
             <label htmlFor="installments">תשלומים</label>
           </dt>
@@ -42,12 +41,13 @@ export function OrderSummary({
               installmentsLabel(installments)
             )}
           </dd>
-        </div>
+        </div>}
         {installments > 1 && <Row label="סכום כל תשלום" value={installmentBreakdown(plan.price, installments)} />}
       </dl>
       <p className="mt-4 border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-500">
-        תשלום אחד מראש לכל התקופה. בסוף התקופה אפשר לחדש ב-
-        {formatPrice(plan.renewalPrice)} (כולל מע״מ).
+        {plan.price === 0
+          ? "בלי תשלום. בסוף התקופה אפשר לחדש בחינם."
+          : `תשלום אחד מראש לכל התקופה. בסוף התקופה אפשר לחדש ב-${priceLabel(plan.renewalPrice)} (כולל מע״מ).`}
       </p>
     </section>
   );

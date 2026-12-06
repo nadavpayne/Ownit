@@ -3,13 +3,13 @@
 // version they agreed to (User.termsVersion / privacyVersion, Lead.privacyVersion).
 
 export const PRIVACY_VERSION = "2026-11-29"; // Cloudflare instead of Vercel (hosting), no Vercel Web Analytics, Supabase in Frankfurt
-export const TERMS_VERSION = "2026-11-16.2"; // .2: up to 4 installments
+export const TERMS_VERSION = "2026-12-06"; // the basic package is free
 // The "פרסום בתשלום" chapter of the terms, recorded on each paid listing (Business.paidTermsVersion)
-export const PAID_TERMS_VERSION = "2026-11-16.2";
+export const PAID_TERMS_VERSION = "2026-12-06";
 
 /** Shown as "עודכן לאחרונה" on each page */
 export const PRIVACY_UPDATED = "29.11.2026";
-export const TERMS_UPDATED = "16.11.2026";
+export const TERMS_UPDATED = "06.12.2026";
 export const REFUND_POLICY_UPDATED = "16.11.2026";
 
 export const LEGAL_DETAILS = {

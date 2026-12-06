@@ -30,6 +30,12 @@ export async function createCheckout(listingId: string, planId: string, installm
     data: { tier: plan.id, billingStatus: "pending", planAmount: plan.price, planInstallments: count, planAutoRenew: false },
     select: { listingNumber: true, contactName: true, contactEmail: true, contactPhone: true, useCustomContact: true, seller: { select: { fullName: true, email: true, phone: true } } },
   });
+  // A free plan has nothing to pay: the order is settled now and goes to the admin's approval queue
+  if (plan.price === 0) {
+    await markCheckoutPaid(listingId);
+    await notifyAdminNewListing(listingId).catch((error) => console.error("New-listing email failed", listingId, error));
+    return { ok: true, amount: 0, installments: count, checkoutUrl: null };
+  }
   if (!cardcomConfigured()) return { ok: true, amount: plan.price, installments: count, checkoutUrl: null };
 
   // The receipt goes to the account holder, or to the listing's own contact if the seller set one

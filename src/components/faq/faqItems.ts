@@ -1,6 +1,5 @@
 import { SHOW_DRAFTS } from "@/lib/drafts";
-import { formatPrice } from "@/lib/format";
-import { PRICING_PLANS, periodLabel } from "@/lib/pricing";
+import { PRICING_PLANS, periodLabel, priceLabel } from "@/lib/pricing";
 
 // Shared by the FAQ page, the FAQ section at the bottom of the home page and the FAQPage
 // structured data on /faq, so the visible answers and the structured ones never drift apart.
@@ -10,7 +9,7 @@ type FaqItem = { question: string; answer: string; todo?: true };
 
 /** The cost answer: the packages from lib/pricing (all the details on /pricing). */
 const COST_ANSWER =
-  `${PRICING_PLANS.map((p) => `${p.name} ${formatPrice(p.price)}`).join(", ")}, כל חבילה ל-${periodLabel(PRICING_PLANS[0])} בתשלום אחד מראש ` +
+  `${PRICING_PLANS.map((p) => `${p.name} ${priceLabel(p.price)}`).join(", ")}, כל חבילה ל-${periodLabel(PRICING_PLANS[0])} בתשלום אחד מראש ` +
   `(המחירים כוללים מע״מ). כל ההטבות בעמוד המחירים באתר. ` +
   "אין עמלה על המכירה, ולקונים החיפוש והפנייה הם בלי תשלום.";
 

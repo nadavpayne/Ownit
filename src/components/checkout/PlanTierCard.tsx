@@ -1,7 +1,6 @@
 "use client";
 
-import { BADGE_LABELS, periodLabel, type PricingPlan } from "@/lib/pricing";
-import { formatPrice } from "@/lib/format";
+import { BADGE_LABELS, periodLabel, priceLabel, type PricingPlan } from "@/lib/pricing";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { PlanIllustration } from "./PlanIllustration";
@@ -55,10 +54,10 @@ export function PlanTierCard({
 
       <div className="flex flex-col">
         <span className="flex items-baseline gap-1">
-          <span className="text-3xl font-extrabold text-brand-700">{formatPrice(plan.price)}</span>
+          <span className="text-3xl font-extrabold text-brand-700">{priceLabel(plan.price)}</span>
           <span className="text-sm text-slate-500">/ {periodLabel(plan)}</span>
         </span>
-        <span className="mt-1 text-xs text-slate-500">כולל מע״מ</span>
+        {plan.price > 0 && <span className="mt-1 text-xs text-slate-500">כולל מע״מ</span>}
       </div>
 
       <div className="flex-1 border-t border-slate-100 pt-4">

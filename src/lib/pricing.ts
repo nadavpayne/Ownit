@@ -1,6 +1,8 @@
 // Seller pricing: three packages, each for 120 days (4 months), paid once up front (in up to 3
 // installments). Prices include VAT. Every price, benefit and tag lives here; no component
-// holds a number of its own.
+// holds a number of its own. A price of 0 is a free plan (shown as "חינם", no payment page).
+
+import { formatPrice } from "@/lib/format";
 
 export type PlanId = "basic" | "featured" | "fast";
 export type PlanBadge = "recommended" | "premium";
@@ -27,8 +29,8 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
   {
     id: "basic",
     name: "בסיסי",
-    price: 199,
-    renewalPrice: 159,
+    price: 0, // free since 06.12.2026 (was 199)
+    renewalPrice: 0, // was 159
     durationDays: DURATION_DAYS,
     maxInstallments: MAX_INSTALLMENTS,
     benefits: ["מודעה באתר Ownit למשך 120 יום", "הפניות של קונים עוברות דרך Ownit", "דוח פניות חודשי"],
@@ -41,7 +43,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
     durationDays: DURATION_DAYS,
     maxInstallments: MAX_INSTALLMENTS,
     includesLine: "כל מה שבבסיסי, ובנוסף:",
-    benefits: ["כרטיס מודגש בצבע ברשימת העסקים", "הופעה לפני המודעות הבסיסיות", "הקפצה שבועית לראש הרשימה"],
+    benefits: ["700% יותר חשיפה מהמסלול הבסיסי", "כרטיס מודגש בצבע ברשימת העסקים", "הופעה לפני המודעות הבסיסיות", "הקפצה שבועית לראש הרשימה"],
     badge: "recommended",
   },
   {
@@ -53,6 +55,7 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
     maxInstallments: MAX_INSTALLMENTS,
     includesLine: "כל מה שבמודגש, ובנוסף:",
     benefits: [
+      "2200% יותר חשיפה מהמסלול הבסיסי",
       "מקום קבוע בראש הרשימה ובדף הבית",
       "הופעה בעסקים נבחרים בדף הבית – 6 מקומות בלבד",
       "הקפצה יומית",
@@ -71,6 +74,9 @@ export const BADGE_LABELS: Record<PlanBadge, string> = { recommended: "מומל�
 export function getPricingPlan(id: unknown): PricingPlan | undefined {
   return PRICING_PLANS.find((p) => p.id === id);
 }
+
+/** "חינם" for a free plan, else the price ("‏399 ‏₪"). Use for every plan or renewal price shown. */
+export const priceLabel = (price: number) => (price === 0 ? "חינם" : formatPrice(price));
 
 /** A valid installment count for a plan (a whole number from 1 to its maximum), or undefined. */
 export function parseInstallments(plan: PricingPlan, value: unknown): number | undefined {

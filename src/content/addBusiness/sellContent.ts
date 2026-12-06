@@ -1,6 +1,5 @@
 import { FAQ_ITEMS } from "@/components/faq/faqItems";
-import { formatPrice } from "@/lib/format";
-import { GO_LIVE_TEXT, PRICING_PLANS, periodLabel } from "@/lib/pricing";
+import { GO_LIVE_TEXT, PRICING_PLANS, periodLabel, priceLabel } from "@/lib/pricing";
 
 // Text under the wizard on /add-business, and its FAQPage structured data.
 // Pricing comes from lib/pricing, like the main FAQ. Every claim here has to match what the product does.
@@ -13,7 +12,7 @@ export const ADD_BUSINESS_DESCRIPTION =
 export const PRICING = {
   answer: "הפרסום הוא בחבילה ל-4 חודשים בתשלום אחד מראש, ואין עמלת תיווך על המכירה.",
   lines: [
-    `${PRICING_PLANS.map((p) => `${p.name}: ${formatPrice(p.price)}`).join(" · ")}, לתקופה של ${periodLabel(PRICING_PLANS[0])}, בתשלום אחד. המחירים כוללים מע״מ.`,
+    `${PRICING_PLANS.map((p) => `${p.name}: ${priceLabel(p.price)}`).join(" · ")}, לתקופה של ${periodLabel(PRICING_PLANS[0])}, בתשלום אחד. המחירים כוללים מע״מ.`,
     GO_LIVE_TEXT,
     "התשלום על חבילה סופי ואינו מוחזר בשום מקרה.",
   ],

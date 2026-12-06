@@ -88,7 +88,7 @@ export function PlanStep({
         </Button>
         <div className="flex flex-col items-stretch gap-2 sm:items-end">
           <Button onClick={pay} disabled={paying} className="sm:min-w-56">
-            {paying ? "שומר..." : ONLINE_PAYMENT_READY ? "לתשלום" : "שליחת ההזמנה"}
+            {paying ? "שומר..." : plan.price === 0 ? "פרסום המודעה" : ONLINE_PAYMENT_READY ? "לתשלום" : "שליחת ההזמנה"}
           </Button>
           <PaymentBadges className="justify-center sm:justify-end" />
         </div>
