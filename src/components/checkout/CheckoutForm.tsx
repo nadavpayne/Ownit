@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { getPricingPlan, GO_LIVE_TEXT, type PlanId } from "@/lib/pricing";
+import { getPricingPlan, goLiveText, type PlanId } from "@/lib/pricing";
 import { Button } from "@/components/ui/Button";
 import { ErrorText } from "@/components/ui/Field";
 import { OrderSummary } from "./OrderSummary";
@@ -34,7 +34,7 @@ export function CheckoutForm({ planId }: { planId: PlanId }) {
     <div className="space-y-5">
       {/* The number of payments is chosen with the order, on the wizard's last step */}
       <OrderSummary plan={plan} installments={1} />
-      <p className="text-sm text-slate-600">{GO_LIVE_TEXT}</p>
+      <p className="text-sm text-slate-600">{goLiveText(plan)}</p>
       <OfflinePaymentNote />
       <RefundConsent
         checked={accepted}

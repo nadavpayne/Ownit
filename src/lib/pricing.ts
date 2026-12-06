@@ -98,6 +98,10 @@ export function planEndDate(plan: PricingPlan, start: Date): Date {
 /** When a paid listing goes live, as promised on /pricing and at checkout. */
 export const GO_LIVE_TEXT = "המודעה עולה לאתר תוך 24 שעות מהתשלום, אחרי בדיקה קצרה של צוות Ownit.";
 
+/** GO_LIVE_TEXT for one plan: a free plan has no payment, so its clock starts when the listing is sent. */
+export const goLiveText = (plan: PricingPlan) =>
+  plan.price === 0 ? "המודעה עולה לאתר תוך 24 שעות מהשליחה, אחרי בדיקה קצרה של צוות Ownit." : GO_LIVE_TEXT;
+
 /** What Ownit charges for, and that it is not a party to the sale itself (on /pricing and in the terms). */
 export const CHARGES_ONLY_FOR_ADS =
   "Ownit גובה תשלום רק על שירותי פרסום וקידום מודעות. עסקאות המכירה של העסקים עצמם מתבצעות ישירות בין הקונה למוכר, Ownit אינה צד להן ואינה מעבירה כספים בגינן.";

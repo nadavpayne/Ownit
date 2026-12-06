@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PlanTierCard } from "@/components/checkout/PlanTierCard";
 import { PaymentBadges } from "@/components/checkout/PaymentBadges";
-import { CHARGES_ONLY_FOR_ADS, GO_LIVE_TEXT, PRICING_PLANS, periodLabel, priceLabel } from "@/lib/pricing";
+import { CHARGES_ONLY_FOR_ADS, PRICING_PLANS, goLiveText, periodLabel, priceLabel } from "@/lib/pricing";
 import { socialMetadata } from "@/lib/seo/social";
 import { isFastFull } from "@/lib/payments/fastCap";
 
@@ -31,7 +31,7 @@ export default async function PricingPage() {
     <div className="mx-auto max-w-5xl px-4 py-10">
       <h1 className="text-3xl font-extrabold text-slate-900 md:text-4xl">מחירים</h1>
       <p className="mt-3 max-w-2xl text-slate-600">
-        פרסום עסק למכירה ב-Ownit הוא חבילה ל-{periodLabel(plan)} ({plan.durationDays} יום), בתשלום אחד מראש. כל המחירים כוללים מע״מ. אין עמלת תיווך על המכירה. לקונים, החיפוש והפנייה על
+        פרסום עסק למכירה ב-Ownit הוא חבילה ל-{periodLabel(plan)} ({plan.durationDays} יום). החבילה הבסיסית בחינם, ובחבילות בתשלום משלמים פעם אחת מראש. כל המחירים כוללים מע״מ. אין עמלת תיווך על המכירה. לקונים, החיפוש והפנייה על
         עסק הם בלי תשלום.
       </p>
 
@@ -40,7 +40,7 @@ export default async function PricingPage() {
           <PlanTierCard
             key={p.id}
             plan={p}
-            footnote={GO_LIVE_TEXT}
+            footnote={goLiveText(p)}
             soldOut={fastFull && p.id === "fast"}
             className={DESKTOP_ORDER[p.id]}
             action={
