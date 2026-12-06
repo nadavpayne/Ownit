@@ -53,7 +53,7 @@ export function SearchBar({
       className="grid grid-cols-1 rounded-xl bg-white p-1.5 text-start md:rounded-2xl shadow-xl md:grid-cols-[1.4fr_1fr_1fr_auto] md:gap-2 md:p-3"
     >
       {/* Free text, the same "q" the results page's search box uses; a full row above the filters on md+ */}
-      <div className={`${DIVIDER} md:col-span-4`}>
+      <div className={`relative ${DIVIDER} md:col-span-4`}>
         <input
           type="search"
           name="q"
@@ -61,8 +61,19 @@ export function SearchBar({
           placeholder="חפשו עסק, עיר או תחום..."
           maxLength={100}
           enterKeyHint="search"
-          className={`${FIELD} placeholder:text-slate-500`}
+          className={`${FIELD} pe-11 placeholder:text-slate-500 [&::-webkit-search-cancel-button]:appearance-none`}
         />
+        {/* The same magnifier as the results page's search box; it also submits */}
+        <button
+          type="submit"
+          aria-label="חיפוש"
+          className="absolute end-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-brand-600"
+        >
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-5 w-5">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+        </button>
       </div>
 
       <div className={DIVIDER}>
