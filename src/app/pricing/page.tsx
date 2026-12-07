@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
 };
 
-// Page order is the phone's (מכירה מהירה first); from md up the cards run בסיסי → מכירה מהירה, right to left (as in PlanPicker).
+// Phones stack בסיסי (free) first, then מודגש, then מכירה מהירה (user, 07.12.2026); from md up the same order runs right to left (as in PlanPicker).
 const DESKTOP_ORDER = { basic: "md:order-1", featured: "md:order-2", fast: "md:order-3" } as const;
 const LINK = "font-semibold text-brand-700 underline underline-offset-2";
 
@@ -36,7 +36,7 @@ export default async function PricingPage() {
       </p>
 
       <section aria-label="חבילות פרסום" className="mt-12 grid gap-5 md:grid-cols-3 md:gap-4">
-        {[...PRICING_PLANS].reverse().map((p) => (
+        {PRICING_PLANS.map((p) => (
           <PlanTierCard
             key={p.id}
             plan={p}
