@@ -1,6 +1,6 @@
 {
   "_note": "SEO text block for each city page. Insert BELOW the listing cards and ABOVE the links to other cities. Keep the existing dynamic intro paragraph (count, price range, median) as is. title_template applies to every city page.",
-  "title_template": "עסקים למכירה ב{city} – בלי תיווך | Ownit",
+  "title_template": "עסקים למכירה ב{city} – ללא תיווך | Ownit",
   "pages": [
     {
       "slug": "tel-aviv",

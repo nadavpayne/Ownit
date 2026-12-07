@@ -58,12 +58,13 @@ export function browseHeading({ group, city }: Scope): string {
 }
 
 /**
- * <title> before " | Ownit" (SEO package of 12.11.2026): a city page "עסקים למכירה בנתניה – בלי תיווך",
+ * <title> before " | Ownit" (SEO package of 12.11.2026): a city page "עסקים למכירה בנתניה – ללא תיווך",
  * a category page "מסעדות ובתי קפה למכירה – ישירות מהבעלים", a category+city page its H1.
  */
 export function browseTitle(scope: Scope): string {
   const heading = browseHeading(scope);
-  if (scope.city && !scope.group) return `${heading} – בלי תיווך`;
+  // "ללא תיווך" is how searchers write it ("עסקים למכירה בירושלים ללא תיווך", analyst 07.12.2026)
+  if (scope.city && !scope.group) return `${heading} – ללא תיווך`;
   if (scope.group && !scope.city) return `${heading} – ישירות מהבעלים`;
   return heading;
 }
