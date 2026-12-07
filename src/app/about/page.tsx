@@ -83,16 +83,10 @@ export default async function AboutPage() {
         </p>
       </Section>
 
-      {(CONTACT.email || CONTACT.phone) && (
+      {CONTACT.email && (
         <Section title="יצירת קשר">
           <p>
-            {CONTACT.email && (
-              <a href={`mailto:${CONTACT.email}`} className={LINK} dir="ltr">{CONTACT.email}</a>
-            )}
-            {CONTACT.email && CONTACT.phone && " · "}
-            {CONTACT.phone && (
-              <a href={`tel:${CONTACT.phone.replace(/-/g, "")}`} className={LINK} dir="ltr">{CONTACT.phone}</a>
-            )}
+            <a href={`mailto:${CONTACT.email}`} className={LINK} dir="ltr">{CONTACT.email}</a>
           </p>
         </Section>
       )}

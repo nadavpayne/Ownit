@@ -10,9 +10,9 @@ const optionalPublicText = (max: number, maxMessage: string) =>
   z.string().trim().max(max, maxMessage).refine((v) => !containsOffensiveText(v), OFFENSIVE_TEXT_ERROR).optional();
 
 /**
- * Normalizes an Israeli phone number to local format, so "053-532 2209",
- * "+972535322209", "+972-53-532-2209" and "0535322209" are all stored as
- * "0535322209": drops spaces, dashes, dots and parentheses, and turns a
+ * Normalizes an Israeli phone number to local format, so "050-123 4567",
+ * "+972501234567", "+972-50-123-4567" and "0501234567" are all stored as
+ * "0501234567": drops spaces, dashes, dots and parentheses, and turns a
  * +972 / 00972 / 972 prefix into 0.
  */
 export function normalizeIsraeliPhone(value: string): string {

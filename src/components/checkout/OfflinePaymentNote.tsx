@@ -7,7 +7,7 @@ export function OfflinePaymentNote() {
   return (
     <p className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm leading-relaxed text-sky-900">
       <strong>איך משלמים:</strong> אחרי בחירת החבילה יישלח אליכם קישור לתשלום בוואטסאפ. ברגע שהתשלום יושלם, המודעה תעלה לאתר.
-      שאלות על התשלום: {LEGAL_DETAILS.phone} או {LEGAL_DETAILS.privacyEmail}.
+      שאלות על התשלום: {LEGAL_DETAILS.privacyEmail}.
     </p>
   );
 }

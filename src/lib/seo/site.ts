@@ -51,8 +51,5 @@ export const CONTACT = {
   /** An empty URL leaves the footer icon unlinked and drops it from sameAs */
   facebookUrl: "https://www.facebook.com/profile.php?id=61578790653549",
   linkedinUrl: "https://www.linkedin.com/company/ownit-il/",
-  /** International format without "+" or spaces, e.g. "9725XXXXXXXX" (used for a wa.me link) */
-  whatsappNumber: "972535322209",
   email: LEGAL_DETAILS.privacyEmail,
-  phone: LEGAL_DETAILS.phone,
 };

@@ -17,7 +17,6 @@ export const metadata: Metadata = {
 // date whenever it changes.
 const LAST_UPDATED = "14.10.2026";
 const CONTACT_EMAIL = LEGAL_DETAILS.privacyEmail;
-const CONTACT_PHONE = LEGAL_DETAILS.phone;
 
 export default function AccessibilityPage() {
   return (
@@ -86,12 +85,6 @@ export default function AccessibilityPage() {
         <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-2xl border border-slate-200 bg-white p-5 text-sm">
           <dt className="text-slate-500">רכז/ת הנגישות</dt>
           <dd className="font-semibold text-slate-900">צוות Ownit</dd>
-          <dt className="text-slate-500">טלפון</dt>
-          <dd>
-            <a href={`tel:${CONTACT_PHONE.replace(/-/g, "")}`} className="font-semibold text-brand-700 hover:underline" dir="ltr">
-              {CONTACT_PHONE}
-            </a>
-          </dd>
           <dt className="text-slate-500">אימייל</dt>
           <dd>
             <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-brand-700 hover:underline" dir="ltr">

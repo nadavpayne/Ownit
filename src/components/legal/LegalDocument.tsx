@@ -41,7 +41,7 @@ function Inline({ text }: { text: string }) {
 }
 
 function ContactCard() {
-  const { entityName, privacyEmail, phone } = LEGAL_DETAILS;
+  const { entityName, privacyEmail } = LEGAL_DETAILS;
   return (
     <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 rounded-2xl border border-slate-200 bg-white p-5 text-sm">
       <dt className="text-slate-500">מפעילת האתר</dt>
@@ -50,12 +50,6 @@ function ContactCard() {
       <dd>
         <a href={`mailto:${privacyEmail}`} className={LINK_CLASS} dir="ltr">
           {privacyEmail}
-        </a>
-      </dd>
-      <dt className="text-slate-500">טלפון</dt>
-      <dd>
-        <a href={`tel:${phone.replace(/-/g, "")}`} className={LINK_CLASS} dir="ltr">
-          {phone}
         </a>
       </dd>
     </dl>

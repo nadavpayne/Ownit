@@ -19,6 +19,5 @@ export const LEGAL_DETAILS = {
   address: "העצמאות 106, פתח תקווה",
   /** Also the address on the accessibility statement */
   privacyEmail: "help@ownit-il.com",
-  phone: "053-532-2209",
   siteUrl: "ownit-il.com",
 } as const;

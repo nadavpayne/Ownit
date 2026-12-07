@@ -24,7 +24,6 @@ function Column({ title, children }: { title: string; children: React.ReactNode 
 /** Site footer: top categories, tools, help, contact and the legal links. */
 export async function Footer() {
   const categories = await getTopCategoryGroups();
-  const whatsapp = CONTACT.whatsappNumber && `https://wa.me/${CONTACT.whatsappNumber}`;
 
   return (
     <footer className="mt-16 border-t border-slate-200 bg-white">
@@ -63,9 +62,6 @@ export async function Footer() {
               {CONTACT.email && (
                 <li><a href={`mailto:${CONTACT.email}`} className={LINK} dir="ltr">{CONTACT.email}</a></li>
               )}
-              {whatsapp && (
-                <li><a href={whatsapp} target="_blank" rel="noopener" className={LINK}>וואטסאפ</a></li>
-              )}
               {CONTACT.instagramUrl && (
                 <li><a href={CONTACT.instagramUrl} target="_blank" rel="noopener" className={LINK}>אינסטגרם</a></li>
               )}
@@ -87,7 +83,7 @@ export async function Footer() {
         </div>
         {/* The business behind the site, as card companies and consumer law expect to see it */}
         <p className="mt-3 text-center text-xs text-slate-500">
-          {L.entityName} | {L.entityId} | {L.address} | <span dir="ltr">{L.phone}</span> | {L.privacyEmail}
+          {L.entityName} | {L.entityId} | {L.address} | {L.privacyEmail}
         </p>
         <PaymentBadges className="mt-3 justify-center" />
       </div>
