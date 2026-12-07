@@ -56,7 +56,7 @@ export default async function AddBusinessPage({ searchParams }: { searchParams: 
           <h1 className={`mx-auto max-w-2xl px-4 text-2xl font-extrabold md:text-4xl ${HERO_TITLE_SHADOW}`}>
             המקום הטוב ביותר למכור את העסק שלך
           </h1>
-          <p className={`mt-2 px-4 text-white/90 ${HERO_TITLE_SHADOW}`}>הציגו את העסק לקונים רציניים – בלי לשלם עמלת תיווך</p>
+          <p className={`mt-2 px-4 text-white/90 ${HERO_TITLE_SHADOW}`}>הציגו את העסק לקונים רציניים</p>
           {/* Orange text doesn't read on the photo: a light pill instead */}
           <p className="mx-auto mt-4 w-fit max-w-[calc(100%-2rem)] rounded-xl bg-white/90 px-4 py-2 text-sm font-medium text-brand-700">
             ✓ עסקים שמצרפים מסמכים כספיים מקבלים תג &apos;מחזור מאומת&apos;, יותר חשיפה וסיכוי גבוה יותר להימכר.
