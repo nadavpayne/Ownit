@@ -58,13 +58,13 @@ export function browseHeading({ group, city }: Scope): string {
 }
 
 /**
- * <title> before " | Ownit" (SEO package of 12.11.2026): a city page "עסקים למכירה בנתניה – ללא תיווך",
+ * <title> before " | Ownit" (SEO package of 12.11.2026): a city page "עסקים למכירה בנתניה – ישירות מהבעלים",
  * a category page "מסעדות ובתי קפה למכירה – ישירות מהבעלים", a category+city page its H1.
  */
 export function browseTitle(scope: Scope): string {
   const heading = browseHeading(scope);
-  // "ללא תיווך" is how searchers write it ("עסקים למכירה בירושלים ללא תיווך", analyst 07.12.2026)
-  if (scope.city && !scope.group) return `${heading} – ללא תיווך`;
+  // No "ללא תיווך": the site is broker-friendly since 07.12.2026
+  if (scope.city && !scope.group) return `${heading} – ישירות מהבעלים`;
   // The exact "מסעדות למכירה" plus the singular, which the H1's "מסעדות ובתי קפה למכירה" splits (analyst 07.12.2026)
   if (scope.group?.slug === "restaurants" && !scope.city) return "מסעדות למכירה – מסעדה או בית קפה ישירות מהבעלים";
   if (scope.group && !scope.city) return `${heading} – ישירות מהבעלים`;
@@ -93,7 +93,7 @@ const countLabel = (n: number) => (n === 1 ? "עסק אחד" : `${n} עסקים`
 /** Meta description, with the live listing count. */
 export function browseDescription(scope: Scope, count: number): string {
   const lead = count > 0 ? `${countLabel(count)} למכירה ${scopePhrase(scope)}` : `עסקים למכירה ${scopePhrase(scope)}`;
-  return `${lead} – קונים עסק ישירות מהבעלים, בלי עמלת תיווך. סננו לפי מחיר, אזור ומחזור.`;
+  return `${lead} – קונים עסק ישירות מהבעלים. סננו לפי מחיר, אזור ומחזור.`;
 }
 
 /**
@@ -120,7 +120,7 @@ export function browseIntro(scope: Scope, listings: IntroListing[]): string {
   return (
     `ב-Ownit ${count === 1 ? "מוצע" : "מוצעים"} כרגע ${countLabel(count)} למכירה ${scopePhrase(scope)}. ` +
     priceSentence(listings) +
-    "כל המודעות מתפרסמות על ידי בעלי העסקים עצמם, בלי מתווך, ופניות של קונים מגיעות לצוות Ownit, שמעביר אותן למוכר. " +
+    "כל המודעות מתפרסמות על ידי בעלי העסקים עצמם, ופניות של קונים מגיעות לצוות Ownit, שמעביר אותן למוכר. " +
     "אפשר לצמצם את הרשימה לפי מחיר, אזור ומחזור."
   );
 }

@@ -36,4 +36,4 @@ faq_schema: false
 
 ## איפה מוצאים חנות למכירה
 
-ב-Ownit חנויות מפורסמות ישירות על ידי הבעלים: [חנויות בגדים](/businesses/category/clothing-stores), [קיוסקים ומינימרקטים](/businesses/category/kiosk-minimarket) ועוד. בלי תיווך ובלי עמלות.
+ב-Ownit חנויות מפורסמות ישירות על ידי הבעלים: [חנויות בגדים](/businesses/category/clothing-stores), [קיוסקים ומינימרקטים](/businesses/category/kiosk-minimarket) ועוד.

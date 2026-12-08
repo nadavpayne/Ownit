@@ -14,11 +14,11 @@ export const SITE_URL = IS_PRODUCTION
   ? PRODUCTION_URL
   : (process.env.NEXT_PUBLIC_SITE_URL || PRODUCTION_URL).replace(/\/$/, "");
 export const SITE_NAME = "Ownit";
-export const DEFAULT_TITLE = "Ownit – קנייה ומכירה של עסקים בישראל ללא תיווך";
+export const DEFAULT_TITLE = "Ownit – קנייה ומכירה של עסקים בישראל";
 export const DEFAULT_DESCRIPTION =
-  "המרקטפלייס לקנייה ומכירה של עסקים בישראל – קונים עסק ישירות מהבעלים, בלי עמלת תיווך.";
+  "המרקטפלייס לקנייה ומכירה של עסקים בישראל – קונים עסק ישירות מהבעלים.";
 /** Shown on share cards (Facebook, WhatsApp) when a page has no description of its own. */
-export const DEFAULT_SHARE_DESCRIPTION = "קונים עסק ישירות מהבעלים – בלי עמלת תיווך. מסעדות, קיוסקים, חנויות, זכיינות ועוד.";
+export const DEFAULT_SHARE_DESCRIPTION = "קונים עסק ישירות מהבעלים. מסעדות, קיוסקים, חנויות, זכיינות ועוד.";
 
 /** Absolute site URL for a site-relative path ("/faq" → "https://ownit-il.com/faq"). Absolute URLs pass through. */
 export function absoluteUrl(path: string): string {

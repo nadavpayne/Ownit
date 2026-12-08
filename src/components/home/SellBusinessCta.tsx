@@ -10,7 +10,7 @@ export function SellBusinessCta() {
         <div>
         <h2 className="text-lg font-bold text-slate-800 md:text-xl">מוכרים עסק?</h2>
         {/* One line, never wrapping: the font shrinks a little on narrow phones (about 12px at 360px wide) */}
-        <p className="mt-2 whitespace-nowrap text-[clamp(10px,3.3vw,15px)] text-slate-600 md:text-base">הציגו את העסק לקונים רציניים&nbsp;– בלי עמלת תיווך</p>
+        <p className="mt-2 whitespace-nowrap text-[clamp(10px,3.3vw,15px)] text-slate-600 md:text-base">הציגו את העסק לקונים רציניים</p>
         </div>
         <Link href="/add-business" className="mt-4 block md:mt-0 md:shrink-0">
           <Button className="w-full md:w-auto md:px-8">פרסום עסק למכירה</Button>

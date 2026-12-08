@@ -83,7 +83,7 @@ export async function Footer() {
         </div>
         {/* The business behind the site, as card companies and consumer law expect to see it */}
         <p className="mt-3 text-center text-xs text-slate-500">
-          {L.entityName} | {L.entityId} | {L.address} | {L.privacyEmail}
+          {L.entityName} | {L.entityId} | {L.privacyEmail}
         </p>
         <PaymentBadges className="mt-3 justify-center" />
       </div>

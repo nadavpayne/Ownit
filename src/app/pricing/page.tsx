@@ -7,7 +7,7 @@ import { socialMetadata } from "@/lib/seo/social";
 import { isFastFull } from "@/lib/payments/fastCap";
 
 const TITLE = "מחירים";
-const DESCRIPTION = `חבילות פרסום לעסק למכירה ב-Ownit: ${PRICING_PLANS.map((p) => `${p.name} ${priceLabel(p.price)}`).join(", ")}, ל-${periodLabel(PRICING_PLANS[0])}, כולל מע״מ. בלי עמלת תיווך על המכירה.`;
+const DESCRIPTION = `חבילות פרסום לעסק למכירה ב-Ownit: ${PRICING_PLANS.map((p) => `${p.name} ${priceLabel(p.price)}`).join(", ")}, ל-${periodLabel(PRICING_PLANS[0])}, כולל מע״מ. בלי עמלה על המכירה.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -31,7 +31,7 @@ export default async function PricingPage() {
     <div className="mx-auto max-w-5xl px-4 py-10">
       <h1 className="text-3xl font-extrabold text-slate-900 md:text-4xl">מחירים</h1>
       <p className="mt-3 max-w-2xl text-slate-600">
-        פרסום עסק למכירה ב-Ownit הוא חבילה ל-{periodLabel(plan)} ({plan.durationDays} יום). החבילה הבסיסית בחינם, ובחבילות בתשלום משלמים פעם אחת מראש. כל המחירים כוללים מע״מ. אין עמלת תיווך על המכירה. לקונים, החיפוש והפנייה על
+        פרסום עסק למכירה ב-Ownit הוא חבילה ל-{periodLabel(plan)} ({plan.durationDays} יום). החבילה הבסיסית בחינם, ובחבילות בתשלום משלמים פעם אחת מראש. כל המחירים כוללים מע״מ. Ownit לא גובה עמלה על המכירה. לקונים, החיפוש והפנייה על
         עסק הם בלי תשלום.
       </p>
 
