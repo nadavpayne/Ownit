@@ -52,7 +52,7 @@ export function buyerFollowUpWhatsapp({
   const firstName = buyerName.trim().split(/\s+/)[0];
   const about = listingTitle ? ` לגבי "${listingTitle}"` : "";
   const status = forwarded
-    ? "העברנו את הפרטים שלך לבעל העסק, והוא אמור ליצור איתך קשר."
+    ? "העברנו את הפרטים שלך למוכר, והוא אמור ליצור איתך קשר."
     : "נשמח לעזור ולענות על כל שאלה.";
   return chatWith(buyerPhone, `שלום ${firstName}, כאן צוות Ownit. קיבלנו את הפנייה שלך${about}. ${status}`);
 }
