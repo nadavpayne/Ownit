@@ -65,6 +65,8 @@ export function browseTitle(scope: Scope): string {
   const heading = browseHeading(scope);
   // "ללא תיווך" is how searchers write it ("עסקים למכירה בירושלים ללא תיווך", analyst 07.12.2026)
   if (scope.city && !scope.group) return `${heading} – ללא תיווך`;
+  // The exact "מסעדות למכירה" plus the singular, which the H1's "מסעדות ובתי קפה למכירה" splits (analyst 07.12.2026)
+  if (scope.group?.slug === "restaurants" && !scope.city) return "מסעדות למכירה – מסעדה או בית קפה ישירות מהבעלים";
   if (scope.group && !scope.city) return `${heading} – ישירות מהבעלים`;
   return heading;
 }
