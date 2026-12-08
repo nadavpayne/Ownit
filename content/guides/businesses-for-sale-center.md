@@ -33,4 +33,4 @@ faq_schema: false
 
 [תל אביב](/businesses/city/tel-aviv) · [רמת גן](/businesses/city/ramat-gan) · [פתח תקווה](/businesses/city/petah-tikva) · [ראשון לציון](/businesses/city/rishon-lezion) · [חולון](/businesses/city/holon) · [קריית אונו](/businesses/city/kiryat-ono) · [הרצליה](/businesses/city/herzliya) · [רעננה](/businesses/city/raanana) · [כפר סבא](/businesses/city/kfar-saba) · [נתניה](/businesses/city/netanya)
 
-כל המודעות מפורסמות ישירות על ידי הבעלים.
+

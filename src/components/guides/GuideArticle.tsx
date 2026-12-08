@@ -51,7 +51,7 @@ export function GuideArticle({ guide }: { guide: MarkdownGuide }) {
           <Link href="/businesses" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
             עסקים למכירה
           </Link>{" "}
-          ב-Ownit, ישירות מהבעלים.
+          ב-Ownit.
         </p>
       )}
     </article>

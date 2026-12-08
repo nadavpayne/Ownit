@@ -21,7 +21,7 @@ export async function GET() {
       "Owners list their business directly and buyers search and inquire, with no broker and no commission on the sale. " +
       "The site is in Hebrew.",
     "",
-    "המרקטפלייס לקנייה ומכירה של עסקים בישראל – קונים עסק ישירות מהבעלים.",
+    "המרקטפלייס לקנייה ומכירה של עסקים בישראל.",
     "",
     "## Facts",
     `- Founded by ${ORG_FACTS.founder.nameEn} (${ORG_FACTS.founder.name}); run from ${ORG_FACTS.city.nameEn}, Israel. Not related to other companies named Ownit.`,

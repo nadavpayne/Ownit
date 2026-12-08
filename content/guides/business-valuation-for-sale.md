@@ -70,7 +70,7 @@ faq_schema: true
 
 ## מוכנים לפרסם?
 
-ב-Ownit בעלי עסקים מפרסמים את העסק בעצמם ומדברים ישירות עם קונים. לפני שמפרסמים, כדאי לקרוא [איך כותבים מודעה שמביאה קונים רציניים](/guides/advertise-business-for-sale) ולעבור על [הסכם מכירת עסק](/guides/business-sale-agreement). המדריך המלא נמצא ב[מכירת עסק בישראל](/guides/selling-a-business-in-israel).
+ב-Ownit מפרסמים את העסק מול קונים רציניים. לפני שמפרסמים, כדאי לקרוא [איך כותבים מודעה שמביאה קונים רציניים](/guides/advertise-business-for-sale) ולעבור על [הסכם מכירת עסק](/guides/business-sale-agreement). המדריך המלא נמצא ב[מכירת עסק בישראל](/guides/selling-a-business-in-israel).
 
 [CTA: פרסום עסק למכירה ← /add-business]
 
