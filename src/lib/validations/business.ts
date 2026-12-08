@@ -74,6 +74,8 @@ export const businessSchema = z
     priceHidden: z.boolean().default(false),
     // "יש ליווי?" — businesses for sale only
     ownerSupport: z.boolean().optional(),
+    // "מתיווך או ללא תיווך?" — through a broker (true) or directly by the owner (false)
+    viaBroker: z.boolean().optional(),
     description: publicText(10, 10000, "יש להזין תיאור של לפחות 10 תווים", "התיאור ארוך מדי (עד 10,000 תווים)"),
     partnerType: z.enum(["INVESTOR", "ACTIVE", "SILENT"]).optional(),
 

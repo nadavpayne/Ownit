@@ -227,6 +227,8 @@ model Business {
   reasonForSale  String?
   // "יש ליווי?" in the price step, for businesses for sale only; null = not asked
   ownerSupport   Boolean?
+  // "מתיווך או ללא תיווך?" in the price step: true = through a broker, false = directly by the owner; null = not asked (older listings)
+  viaBroker      Boolean?
   description    String       @db.Text
   mainImageUrl   String?
 

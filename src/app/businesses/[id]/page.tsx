@@ -393,6 +393,10 @@ export default async function BusinessDetailPage({
           <p className="mt-1 text-3xl font-extrabold text-brand-700">
             {formatPrice(business.price)}
           </p>
+          {/* What the seller marked in the wizard; older listings weren't asked */}
+          {business.viaBroker != null && (
+            <p className="mt-2 text-sm font-semibold text-slate-600">{business.viaBroker ? "מפורסם דרך מתווך" : "ללא תיווך – ישירות מהבעלים"}</p>
+          )}
           {/* Only a "yes" is shown; a "no" would read as a minus */}
           {business.ownerSupport && (
             <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
