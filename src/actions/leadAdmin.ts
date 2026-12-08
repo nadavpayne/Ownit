@@ -59,7 +59,7 @@ export async function forwardLead(leadId: string, input: ForwardInput): Promise<
     },
   });
   if (!lead) return NOT_FOUND;
-  if (!lead.shareConsent) return { success: false, error: "הקונה לא אישר שהפרטים שלו יועברו לבעל העסק" };
+  if (!lead.shareConsent) return { success: false, error: "הקונה לא אישר שהפרטים שלו יועברו למוכר" };
   if (!lead.listing) return { success: false, error: "העסק של הפנייה הזו נמחק, אין למי להעביר" };
   if (!isEmailConfigured()) return { success: false, error: EMAIL_NOT_CONFIGURED };
 
