@@ -33,6 +33,7 @@ const sale = (price: number | null, slug = "kiosk") => ({ price, type: "SALE", c
 const mixed = browseIntro(netanya, [sale(250000), sale(45000000, "offices"), sale(940000)]);
 assert.ok(mixed.includes(`נעים בין ${formatPrice(250000)} ל-${formatPrice(940000)}`), mixed);
 assert.doesNotMatch(mixed, /45,000,000|שהמחיר שלהם מפורסם/);
+assert.ok(mixed.includes("3 עסקים למכירה ולמסירה בנתניה"), mixed);
 assert.doesNotMatch(browseIntro(netanya, [sale(45000000, "offices"), sale(null)]), /המחיר/);
 
 console.log("browse copy self-checks passed");

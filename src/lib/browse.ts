@@ -87,9 +87,12 @@ function scopePhrase({ group, city }: Scope): string {
 
 const countLabel = (n: number) => (n === 1 ? "עסק אחד" : `${n} עסקים`);
 
+/** City pages also say "ולמסירה": buyers search "עסקים למסירה ב[עיר]" (keyword research 09.12.2026). */
+const forSale = ({ city }: Scope) => (city ? "למכירה ולמסירה" : "למכירה");
+
 /** Meta description, with the live listing count. */
 export function browseDescription(scope: Scope, count: number): string {
-  const lead = count > 0 ? `${countLabel(count)} למכירה ${scopePhrase(scope)}` : `עסקים למכירה ${scopePhrase(scope)}`;
+  const lead = count > 0 ? `${countLabel(count)} ${forSale(scope)} ${scopePhrase(scope)}` : `עסקים ${forSale(scope)} ${scopePhrase(scope)}`;
   return `${lead}. סננו לפי מחיר, אזור ומחזור.`;
 }
 
@@ -115,7 +118,7 @@ export function browseIntro(scope: Scope, listings: IntroListing[]): string {
     return `כרגע אין עסקים למכירה ${scopePhrase(scope)}. עסקים חדשים מתווספים כל הזמן – שמרו את החיפוש וקבלו התראה כשיעלה עסק מתאים.`;
   }
   return (
-    `ב-Ownit ${count === 1 ? "מוצע" : "מוצעים"} כרגע ${countLabel(count)} למכירה ${scopePhrase(scope)}. ` +
+    `ב-Ownit ${count === 1 ? "מוצע" : "מוצעים"} כרגע ${countLabel(count)} ${forSale(scope)} ${scopePhrase(scope)}. ` +
     priceSentence(listings) +
     "פניות של קונים מגיעות לצוות Ownit, שמעביר אותן למוכר. " +
     "אפשר לצמצם את הרשימה לפי מחיר, אזור ומחזור."
