@@ -1,5 +1,5 @@
-// Text of /businesses/without-broker: listings the seller marked "ללא תיווך" (brief of 10.12.2026,
-// minus the claim that every listing is from its owner: brokers list too). Live numbers come from the page. No UI.
+// Text of /businesses/without-broker (brief of 10.12.2026). Ownit is owners only (11.12.2026): every listing
+// is posted by the business owner. Live numbers come from the page. No UI.
 import type { FaqItem, GuideSection } from "@/lib/seo/typePages";
 
 export const WITHOUT_BROKER_PATH = "/businesses/without-broker";
@@ -12,14 +12,14 @@ export const WITHOUT_BROKER_PAGE = {
     "עסקים למכירה ללא תיווך: מודעות שבעלי העסקים פרסמו בעצמם, בלי מתווך באמצע. מה מוצע עכשיו, כמה מבקשים ומה לבדוק לפני שקונים.",
   heading: "עסקים למכירה ללא תיווך – ישירות מהבעלים",
   /** Before the live count and prices */
-  introLead: "ב-Ownit מפרסמים גם בעלי עסקים וגם מתווכים. בדף הזה מופיעות רק המודעות שהמוכר סימן בהן \"ללא תיווך\".",
+  introLead: "ב-Ownit כל מודעה מתפרסמת על ידי בעל העסק עצמו, ואתם מדברים איתו ישירות – בלי מתווך באמצע ובלי עמלת תיווך.",
   resultsHeading: (count: number) => (count === 1 ? "עסק אחד למכירה ללא תיווך" : `${count} עסקים למכירה ללא תיווך`),
   guide: [
     {
       heading: "מה זה עסק למכירה ללא תיווך?",
       paragraphs: [
         { text: "עסק שבעליו מפרסמים אותו בעצמם: הקונה מדבר עם בעל העסק, בלי מתווך באמצע ובלי עמלת תיווך." },
-        { text: "בכל מודעה ב-Ownit כתוב אם היא פורסמה ישירות על ידי הבעלים או דרך מתווך, כך שאפשר לדעת עם מי מדברים עוד לפני הפנייה." },
+        { text: "ב-Ownit מתפרסמים רק בעלי עסקים, בלי מתווכים. פניות של קונים מגיעות לצוות Ownit, שמעביר אותן ישירות לבעל העסק." },
       ],
     },
     {
@@ -72,7 +72,7 @@ export const WITHOUT_BROKER_PAGE = {
     {
       heading: "מוכרים עסק? אפשר גם בלי מתווך",
       paragraphs: [
-        { text: "מפרסמים את העסק ב-Ownit, מסמנים \"ללא תיווך\", ומקבלים פניות של קונים דרך צוות Ownit." },
+        { text: "מפרסמים את העסק ב-Ownit ומקבלים פניות של קונים דרך צוות Ownit, בלי עמלת תיווך." },
         { text: "אתם מחליטים מה לכתוב, עם מי לדבר ומתי. אפשר לפרסם עסק למכירה ב-Ownit כאן.", link: PUBLISH },
       ],
     },
@@ -83,8 +83,8 @@ export const WITHOUT_BROKER_PAGE = {
       answer: "עסק שבעליו מפרסמים אותו בעצמם: הקונה מדבר עם בעל העסק, בלי מתווך באמצע ובלי עמלת תיווך.",
     },
     {
-      question: "איך יודעים שמודעה ב-Ownit היא ללא תיווך?",
-      answer: "בכל מודעה כתוב אם היא פורסמה ישירות על ידי הבעלים או דרך מתווך. בדף הזה מופיעות רק המודעות ללא תיווך.",
+      question: "כל העסקים ב-Ownit מתפרסמים ללא תיווך?",
+      answer: "כן. ב-Ownit מפרסמים רק בעלי עסקים, ופניות של קונים מועברות ישירות לבעל העסק.",
     },
     {
       question: "מה חוסכים כשקונים עסק בלי מתווך?",

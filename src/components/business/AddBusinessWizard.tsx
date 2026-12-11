@@ -75,7 +75,6 @@ type WizardState = {
   /** "לא ניתן לחשוף את המחיר": the listing shows "מחיר לפי פנייה" */
   priceHidden: boolean;
   /** "מתיווך או ללא תיווך?": "" until answered */
-  viaBroker: "" | "broker" | "direct";
   description: string;
   mainImage: File | null;
   galleryImages: File[];
@@ -146,7 +145,6 @@ const INITIAL_STATE: WizardState = {
   reasonForSale: "",
   price: "",
   priceHidden: false,
-  viaBroker: "",
   description: "",
   mainImage: null,
   galleryImages: [],
@@ -371,7 +369,7 @@ export function AddBusinessWizard({
       case "contact":
         return Object.values(contactErrors).every((error) => error === null);
       case "price":
-        return (state.priceHidden || Number(state.price) > 0) && state.viaBroker !== "";
+        return (state.priceHidden || Number(state.price) > 0);
       case "description":
         return state.description.trim().length >= 10;
       case "financials":
@@ -503,7 +501,6 @@ export function AddBusinessWizard({
     formData.set("reasonForSale", state.reasonForSale);
     formData.set("price", state.priceHidden ? "" : state.price);
     formData.set("priceHidden", String(state.priceHidden));
-    if (state.viaBroker) formData.set("viaBroker", String(state.viaBroker === "broker"));
     formData.set("description", state.description);
     if (state.partnerType) formData.set("partnerType", state.partnerType);
 
@@ -776,27 +773,6 @@ export function AddBusinessWizard({
                 <span className="block text-sm text-slate-500">במודעה יופיע &quot;מחיר לפי פנייה&quot;, והקונים ישאלו אתכם ישירות</span>
               </span>
             </label>
-            <fieldset className="mt-5">
-              <legend className="mb-2 font-semibold text-slate-900">מתיווך או ללא תיווך?</legend>
-              <div className="grid grid-cols-2 gap-3">
-                {(["direct", "broker"] as const).map((value) => (
-                  <label
-                    key={value}
-                    className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-center font-semibold text-slate-700 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-brand-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500"
-                  >
-                    <input
-                      type="radio"
-                      name="viaBroker"
-                      value={value}
-                      checked={state.viaBroker === value}
-                      onChange={() => update("viaBroker", value)}
-                      className="sr-only"
-                    />
-                    {value === "direct" ? "ללא תיווך (ישירות מהבעלים)" : "דרך מתווך"}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
             {/* The calculator values a business for sale, not a monthly rent */}
             {state.type !== "RENT" && (
               <button

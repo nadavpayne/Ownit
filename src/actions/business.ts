@@ -39,7 +39,8 @@ export async function createBusiness(
     price: formData.get("price"),
     priceHidden: formData.get("priceHidden") === "true",
     ownerSupport: { true: true, false: false }[String(formData.get("ownerSupport"))],
-    viaBroker: { true: true, false: false }[String(formData.get("viaBroker"))],
+    // Owners only (11.12.2026): every new listing is posted without a broker, whatever the form sends
+    viaBroker: false,
     description: formData.get("description"),
     partnerType: formData.get("partnerType") || undefined,
     contactName: String(formData.get("contactName") ?? ""),
