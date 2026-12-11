@@ -58,13 +58,13 @@ export function browseHeading({ group, city }: Scope): string {
 }
 
 /**
- * <title> before " | Ownit" (SEO package of 12.11.2026): a city page "עסקים למכירה בנתניה – ישירות מהבעלים",
+ * <title> before " | Ownit" (SEO package of 12.11.2026): a city page "עסקים למכירה בנתניה – ללא תיווך",
  * a category page "מסעדות ובתי קפה למכירה – ישירות מהבעלים", a category+city page its H1.
  */
 export function browseTitle(scope: Scope): string {
   const heading = browseHeading(scope);
-  // No "ללא תיווך": the site is broker-friendly since 07.12.2026
-  if (scope.city && !scope.group) return `${heading} – ישירות מהבעלים`;
+  // "ללא תיווך" is how searchers write it ("עסקים למכירה בירושלים ללא תיווך", analyst 07.12.2026)
+  if (scope.city && !scope.group) return `${heading} – ללא תיווך`;
   // The exact "מסעדות למכירה" plus the singular, which the H1's "מסעדות ובתי קפה למכירה" splits (analyst 07.12.2026)
   if (scope.group?.slug === "restaurants" && !scope.city) return "מסעדות למכירה – מסעדה או בית קפה ישירות מהבעלים";
   if (scope.group && !scope.city) return `${heading} – ישירות מהבעלים`;
@@ -96,7 +96,7 @@ const forSale = ({ city }: Scope) => (city ? "למכירה ולמסירה" : "ל
 /** Meta description, with the live listing count. */
 export function browseDescription(scope: Scope, count: number): string {
   const lead = count > 0 ? `${countLabel(count)} ${forSale(scope)} ${scopePhrase(scope)}` : `עסקים ${forSale(scope)} ${scopePhrase(scope)}`;
-  return `${lead} – קונים עסק ישירות מהבעלים. סננו לפי מחיר, אזור ומחזור.`;
+  return `${lead} – קונים עסק ישירות מהבעלים, בלי עמלת תיווך. סננו לפי מחיר, אזור ומחזור.`;
 }
 
 /**
@@ -123,7 +123,7 @@ export function browseIntro(scope: Scope, listings: IntroListing[]): string {
   return (
     `ב-Ownit ${count === 1 ? "מוצע" : "מוצעים"} כרגע ${countLabel(count)} ${forSale(scope)} ${scopePhrase(scope)}. ` +
     priceSentence(listings) +
-    "כל המודעות מתפרסמות על ידי בעלי העסקים עצמם, ופניות של קונים מגיעות לצוות Ownit, שמעביר אותן לבעל העסק. " +
+    "כל המודעות מתפרסמות על ידי בעלי העסקים עצמם, בלי מתווך, ופניות של קונים מגיעות לצוות Ownit, שמעביר אותן לבעל העסק. " +
     "אפשר לצמצם את הרשימה לפי מחיר, אזור ומחזור."
   );
 }

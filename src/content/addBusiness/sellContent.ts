@@ -6,11 +6,11 @@ import { GO_LIVE_TEXT, PRICING_PLANS, periodLabel, priceLabel } from "@/lib/pric
 
 /** Meta description */
 export const ADD_BUSINESS_DESCRIPTION =
-  "פרסמו את העסק שלכם למכירה ב-Ownit מול קונים רציניים. מדברים ישירות עם הקונה, בחבילת פרסום לארבעה חודשים בלי עמלה על המכירה.";
+  "פרסמו את העסק שלכם למכירה ב-Ownit מול קונים רציניים. מדברים ישירות עם הקונה, בחבילת פרסום לארבעה חודשים ובלי עמלת תיווך על המכירה.";
 
 /** "כמה זה עולה": the direct answer and the lines under it (the packages in full on /pricing). */
 export const PRICING = {
-  answer: "הפרסום הוא בחבילה ל-4 חודשים בתשלום אחד מראש, ואין עמלה על המכירה.",
+  answer: "הפרסום הוא בחבילה ל-4 חודשים בתשלום אחד מראש, ואין עמלת תיווך על המכירה.",
   lines: [
     `${PRICING_PLANS.map((p) => `${p.name}: ${priceLabel(p.price)}`).join(" · ")}, לתקופה של ${periodLabel(PRICING_PLANS[0])}, בתשלום אחד. המחירים כוללים מע״מ.`,
     GO_LIVE_TEXT,
@@ -24,7 +24,7 @@ const fromSiteFaq = (question: string) => FAQ_ITEMS.filter((item) => item.questi
 export const SELL_FAQ: { question: string; answer: string }[] = [
   {
     question: "האם Ownit לוקחת עמלה כשהעסק נמכר?",
-    answer: "לא. Ownit לא גובה עמלה על המכירה. את המחיר ואת תנאי העסקה אתם סוגרים ישירות מול הקונה.",
+    answer: "לא. אין עמלת תיווך על המכירה. את המחיר ואת תנאי העסקה אתם סוגרים ישירות מול הקונה.",
   },
   {
     question: "מה קורה אחרי שמפרסמים את העסק?",

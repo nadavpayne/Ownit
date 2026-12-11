@@ -20,7 +20,7 @@ export function AboutOwnit({ stats }: { stats: SiteStats }) {
       <div className="rounded-2xl border border-slate-200 bg-white p-5 md:p-7">
         <h2 className="text-2xl font-extrabold text-slate-900">מה זה Ownit?</h2>
         <p className="mt-3 leading-relaxed text-slate-700">
-          Ownit הוא מרקטפלייס ישראלי לקנייה ומכירה של עסקים קטנים ובינוניים, בלי עמלה על המכירה. בעלי עסקים
+          Ownit הוא מרקטפלייס ישראלי לקנייה ומכירה של עסקים קטנים ובינוניים, ללא תיווך וללא עמלה על המכירה. בעלי עסקים
           מפרסמים את העסק בעצמם, וקונים מחפשים לפי תחום, אזור ומחיר, ופונים למוכר ישירות דרך האתר.
         </p>
         <ul className="mt-4 space-y-2 text-slate-700">
