@@ -15,9 +15,9 @@ const netanya = { city: { name: "נתניה" } };
 const restaurants = { group: { name: "מסעדנות", slug: "restaurants" } };
 const kiosks = { group: { name: "קיוסק ומינימרקט", slug: "kiosk-minimarket" } };
 
-// <title>: the heading itself; the restaurants page has its own (no owners-only promise since 08.12.2026)
-assert.equal(browseTitle(netanya), "עסקים למכירה בנתניה");
-assert.equal(browseTitle(restaurants), "מסעדות למכירה – מסעדה, בית קפה או פיצרייה בכל הארץ");
+// <title>: only the city page gets the promise
+assert.equal(browseTitle(netanya), "עסקים למכירה בנתניה – בלי תיווך");
+assert.equal(browseTitle(restaurants), "מסעדות ובתי קפה למכירה – ישירות מהבעלים");
 assert.equal(browseTitle({ ...restaurants, ...netanya }), "מסעדות ובתי קפה למכירה בנתניה");
 
 // H2 over the results
@@ -25,7 +25,7 @@ assert.equal(browseResultsHeading(netanya, 0), undefined);
 assert.equal(browseResultsHeading(netanya, 1), "עסק אחד למכירה בנתניה");
 assert.equal(browseResultsHeading(netanya, 12), "12 עסקים למכירה בנתניה");
 assert.equal(browseResultsHeading({ ...restaurants, ...netanya }, 8), "8 מסעדות ובתי קפה למכירה בנתניה");
-assert.equal(browseResultsHeading({ ...kiosks, ...netanya }, 4), "4 קיוסקים ומינימרקטים למכירה בנתניה");
+assert.equal(browseResultsHeading({ ...kiosks, ...netanya }, 4), "4 עסקים למכירה בתחום קיוסק ומינימרקט בנתניה");
 assert.equal(browseResultsHeading(kiosks, 1), "עסק אחד למכירה בתחום קיוסק ומינימרקט");
 
 // Intro: an office building is left out of the range, and alone it gives no price sentence
