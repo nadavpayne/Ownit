@@ -43,7 +43,7 @@ export function LeadActions({
 
   const canForward = shareConsent && forward !== null;
   const forwardBlockedReason = !shareConsent
-    ? "הקונה לא אישר שהפרטים שלו יועברו למוכר"
+    ? "הקונה לא אישר שהפרטים שלו יועברו לבעל העסק"
     : forward === null
       ? "העסק של הפנייה הזו נמחק"
       : undefined;

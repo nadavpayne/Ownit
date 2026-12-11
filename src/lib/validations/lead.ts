@@ -15,7 +15,7 @@ export const LEAD_ERRORS = {
   phone: "מספר טלפון לא תקין",
   email: "כתובת אימייל לא תקינה",
   message: "ההודעה ארוכה מדי",
-  shareConsent: "יש לאשר שמלאו לך 18 ושהפרטים יועברו למוכר",
+  shareConsent: "יש לאשר שמלאו לך 18 ושהפרטים יועברו לבעל העסק",
 } as const;
 
 const optionalEnum = <const T extends readonly [string, ...string[]]>(values: T) =>

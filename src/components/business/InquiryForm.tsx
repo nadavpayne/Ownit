@@ -162,7 +162,7 @@ export function InquiryForm({
       <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-700">
         <input type="checkbox" name="shareConsent" required className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600" />
         <span>
-          מלאו לי 18, ואני מסכים/ה שפרטיי יועברו למוכר (בעל העסק או מי שפרסם את המודעה מטעמו), כמפורט ב
+          מלאו לי 18, ואני מסכים/ה שפרטיי יועברו לבעל העסק, כמפורט ב
           <Link href="/privacy" target="_blank" className="font-semibold text-brand-700 underline underline-offset-2">מדיניות הפרטיות</Link>
           <span className="text-red-500"> *</span>
         </span>
