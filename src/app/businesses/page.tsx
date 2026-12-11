@@ -69,10 +69,10 @@ export default async function BusinessesPage({
       {/* The count line is an H2, so the page's headings run H1 → H2 → H3 (the listing cards) */}
       <BrowseView
         state={state}
-        heading="עסקים למכירה בכל הארץ"
+        heading="עסקים למכירה – ישירות מהבעלים"
         crumbs={unfiltered ? [{ name: "דף הבית", path: "/" }, { name: "עסקים למכירה", path: "/businesses" }] : undefined}
         resultsHeading={(count) => browseResultsHeading({}, count)}
-        lead={`באתר יש היום ${total} עסקים למכירה בכל הארץ: מסעדות ובתי קפה, קיוסקים ומינימרקטים, חנויות, מכוני יופי, זכיינויות ועוד. אפשר לסנן לפי תחום, עיר ומחיר, ולשלוח פנייה לכל עסק בחינם.`}
+        lead={`באתר יש היום ${total} עסקים למכירה בכל הארץ: מסעדות ובתי קפה, קיוסקים ומינימרקטים, חנויות, מכוני יופי, זכיינויות ועוד. העסקים מוצעים ישירות על ידי הבעלים. אפשר לסנן לפי תחום, עיר ומחיר, ולשלוח פנייה לכל עסק בחינם.`}
         intro={() => (
           <p>
             לפני שקונים:{" "}

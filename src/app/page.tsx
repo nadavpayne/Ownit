@@ -66,7 +66,7 @@ export default async function HomePage() {
             המקום למכור ולקנות עסקים בישראל
           </h1>
           <p className="mx-auto mt-1.5 max-w-xl text-[11px] text-white/90 text-shadow-[0_1px_6px_rgb(0_0_0_/_45%)] md:mt-4 md:text-base">
-            עסקים פעילים למכירה בכל הארץ
+            קונים עסק ישירות מהבעלים
           </p>
 
           <div className="mx-auto mt-3.5 max-w-[17rem] md:mt-8 md:max-w-4xl">
@@ -142,7 +142,7 @@ export default async function HomePage() {
           <h2 className="text-2xl font-extrabold">רוצה לקנות או למכור עסק?</h2>
           <p className="mx-auto mt-3 max-w-md text-balance text-white/70">
             מחפשים עסק או מוכרים אחד?<br />
-            כאן נפגשים קונים ומוכרים
+            כאן מדברים ישירות עם הבעלים
           </p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link href="/add-business">
