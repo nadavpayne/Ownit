@@ -75,7 +75,7 @@ export async function TypeLanding({ slug }: { slug: string }) {
 }
 
 /** Text with its link label (named in the text) turned into the link. */
-function withLink({ text, link }: Rich) {
+export function withLink({ text, link }: Rich) {
   const at = link ? text.indexOf(link.label) : -1;
   if (!link || at < 0) return text;
   return (
@@ -90,7 +90,7 @@ function withLink({ text, link }: Rich) {
 }
 
 /** The buyer's guide under the listings: H2 / H3 sections, the first paragraph being the direct answer. */
-function Guide({ sections }: { sections: GuideSection[] }) {
+export function Guide({ sections }: { sections: GuideSection[] }) {
   return (
     <div className="space-y-6">
       {sections.map((s) => {
@@ -111,7 +111,7 @@ function Guide({ sections }: { sections: GuideSection[] }) {
 }
 
 /** The questions as shown, and the same text as FAQPage JSON-LD. */
-function Faq({ items, heading }: { items: FaqItem[]; heading: string }) {
+export function Faq({ items, heading }: { items: FaqItem[]; heading: string }) {
   return (
     <section aria-labelledby="faq-title">
       <JsonLd data={faqJsonLd(items)} />

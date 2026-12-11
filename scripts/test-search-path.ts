@@ -26,4 +26,8 @@ assert.equal(path({ city: "c1", region: "CENTER" }), "/businesses/city/tel-aviv"
 assert.equal(path({ category: "unknown" }), "/businesses?category=unknown");
 assert.equal(path({ category: "g1", city: "no-slug" }), "/businesses?city=no-slug&category=g1");
 
+// The without-broker filter survives the round trip, and keeps a search off the clean pages
+assert.equal(path({ city: "c1", broker: "direct" }), "/businesses?city=c1&broker=direct");
+assert.equal(path({ broker: "other" }), "/businesses");
+
 console.log("searchPath self-checks passed");

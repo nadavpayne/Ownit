@@ -102,7 +102,7 @@ export function browseDescription(scope: Scope, count: number): string {
  * Real estate (offices, warehouses) isn't a business price at all: dropped before counting,
  * and with nothing else priced there's no sentence.
  */
-function priceSentence(listings: IntroListing[]): string {
+export function priceSentence(listings: IntroListing[]): string {
   const businesses = listings.filter((l) => !isRealEstate(l));
   const stats = priceStats(businesses);
   if (!stats) return "";

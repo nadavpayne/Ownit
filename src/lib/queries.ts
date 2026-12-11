@@ -179,6 +179,8 @@ export type BusinessSearchFilters = {
   categoryId?: string;
   groupId?: string;
   type?: "SALE" | "PARTNERSHIP" | "FRANCHISE" | "RENT";
+  /** Only listings the seller marked as posted without a broker */
+  direct?: boolean;
   minPrice?: number;
   maxPrice?: number;
   minProfit?: number;
@@ -235,6 +237,7 @@ async function searchWhere(filters: BusinessSearchFilters): Promise<Prisma.Busin
     city: filters.region ? { name: { in: [...getRegionCities(filters.region)] } } : undefined,
     categoryId: filters.categoryId ? { in: filters.categoryId.split(",") } : undefined,
     type: filters.type || undefined,
+    viaBroker: filters.direct ? false : undefined,
     price: {
       gte: filters.minPrice,
       lte: filters.maxPrice,

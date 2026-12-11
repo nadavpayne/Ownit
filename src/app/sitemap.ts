@@ -13,6 +13,7 @@ type Entry = MetadataRoute.Sitemap[number];
 const STATIC_PAGES: { path: string; priority: number; changeFrequency: Entry["changeFrequency"] }[] = [
   { path: "/", priority: 1.0, changeFrequency: "daily" },
   { path: "/businesses", priority: 0.9, changeFrequency: "daily" },
+  { path: "/businesses/without-broker", priority: 0.7, changeFrequency: "daily" },
   { path: "/add-business", priority: 0.7, changeFrequency: "monthly" },
   { path: "/calculator", priority: 0.7, changeFrequency: "monthly" },
   { path: "/business-index", priority: 0.7, changeFrequency: "daily" },

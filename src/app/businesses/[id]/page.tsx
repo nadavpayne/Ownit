@@ -395,7 +395,15 @@ export default async function BusinessDetailPage({
           </p>
           {/* What the seller marked in the wizard; older listings weren't asked */}
           {business.viaBroker != null && (
-            <p className="mt-2 text-sm font-semibold text-slate-600">{business.viaBroker ? "מפורסם דרך מתווך" : "ללא תיווך – ישירות מהבעלים"}</p>
+            <p className="mt-2 text-sm font-semibold text-slate-600">
+              {business.viaBroker ? (
+                "מפורסם דרך מתווך"
+              ) : (
+                <Link href="/businesses/without-broker" className="underline underline-offset-2 hover:text-brand-700">
+                  ללא תיווך – ישירות מהבעלים
+                </Link>
+              )}
+            </p>
           )}
           {/* Only a "yes" is shown; a "no" would read as a minus */}
           {business.ownerSupport && (

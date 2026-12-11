@@ -35,6 +35,8 @@ export type SearchState = {
   sort: SortValue;
   categoryId: string;
   type: BusinessTypeValue | "";
+  /** "direct": only listings posted without a broker (/businesses/without-broker) */
+  broker: "direct" | "";
 };
 
 const MAX_QUERY_LENGTH = 100;
@@ -79,6 +81,7 @@ export function parseSearchParams(params: RawParams): SearchState {
     sort: SORT_OPTIONS.some((o) => o.value === sort) ? (sort as SortValue) : "newest",
     categoryId: single || first(params, "categoryId"),
     type: (BUSINESS_TYPES as readonly string[]).includes(type) ? (type as BusinessTypeValue) : "",
+    broker: first(params, "broker") === "direct" ? "direct" : "",
   };
 }
 
@@ -93,6 +96,7 @@ export function toQueryString(state: SearchState): string {
   if (state.type) params.set("type", state.type);
   if (state.price) params.set("price", state.price);
   if (state.profit) params.set("profit", state.profit);
+  if (state.broker) params.set("broker", state.broker);
   if (state.sort !== "newest") params.set("sort", state.sort);
   const query = params.toString();
   return query ? `?${query}` : "";
@@ -109,7 +113,7 @@ export function searchPath(state: SearchState, groupSlugs: SlugLookup, citySlugs
   const category = state.category ? groupSlugs[state.category] : undefined;
   const city = state.city ? citySlugs[state.city] : undefined;
   const browseOnly =
-    !state.q && !state.region && !state.price && !state.profit && !state.categoryId && !state.type && state.sort === "newest";
+    !state.q && !state.region && !state.price && !state.profit && !state.categoryId && !state.type && !state.broker && state.sort === "newest";
   const slugsKnown = (!state.category || category) && (!state.city || city);
   if (browseOnly && slugsKnown) return browsePath({ category, city });
   return `/businesses${toQueryString(state)}`;
@@ -128,6 +132,7 @@ export function toBusinessFilters(state: SearchState): BusinessSearchFilters {
     groupId: state.category || undefined,
     categoryId: state.categoryId || undefined,
     type: state.type || undefined,
+    direct: state.broker === "direct" || undefined,
     ...parsePriceRange(state.price || undefined),
     ...parseProfitRange(state.profit || undefined),
     sort: state.sort,
@@ -136,11 +141,11 @@ export function toBusinessFilters(state: SearchState): BusinessSearchFilters {
 
 /** The filters only — the text query and the sort order are kept */
 export function clearFilters(state: SearchState): SearchState {
-  return { ...state, region: "", city: "", category: "", categoryId: "", type: "", price: "", profit: "" };
+  return { ...state, region: "", city: "", category: "", categoryId: "", type: "", price: "", profit: "", broker: "" };
 }
 
 export function countActiveFilters(state: SearchState): number {
-  return [state.region || state.city, state.category, state.categoryId, state.type, state.price, state.profit].filter(Boolean)
+  return [state.region || state.city, state.category, state.categoryId, state.type, state.price, state.profit, state.broker].filter(Boolean)
     .length;
 }
 
