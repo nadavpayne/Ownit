@@ -180,7 +180,7 @@ export function RegisterForm({
       {error === ALREADY_REGISTERED && (
         <p className="-mt-2 text-sm text-slate-600">
           זה החשבון שלכם?{" "}
-          <Link href="/login" className="font-semibold text-brand-600 hover:underline">התחברות</Link>
+          <Link href={`/login?callbackUrl=${encodeURIComponent(safeCallbackUrl(searchParams.get("callbackUrl")))}`} className="font-semibold text-brand-600 hover:underline">התחברות</Link>
           {" · "}
           <Link href="/forgot-password" className="font-semibold text-brand-600 hover:underline">שכחתי סיסמה</Link>
         </p>

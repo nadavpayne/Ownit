@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { socialMetadata } from "@/lib/seo/social";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -25,13 +26,17 @@ export const metadata: Metadata = {
 };
 
 export default async function AddBusinessPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
+  const { plan } = await searchParams;
+  // Account first (owner's request 13.12): sign-up, email code, then back here with the seller details filled in
+  const session = await auth();
+  if (!session?.user) {
+    const back = plan ? `/add-business?plan=${encodeURIComponent(plan)}` : "/add-business";
+    redirect(`/register?reason=sell&callbackUrl=${encodeURIComponent(back)}`);
+  }
   const fastFull = await isFastFull();
-  const chosen = getPricingPlan((await searchParams).plan)?.id;
+  const chosen = getPricingPlan(plan)?.id;
   // A full מכירה מהירה can't start preselected; the wizard falls back to its default
   const initialPlan = chosen === "fast" && fastFull ? undefined : chosen;
-  // Open to everyone: a visitor who isn't signed in fills in the whole wizard and
-  // signs up or in on its last screen (see AddBusinessWizard / PublishAuthStep)
-  const session = await auth();
 
   const [categoryGroups, cities, comparables, currentUser] = await Promise.all([
     getCategoryGroups(),

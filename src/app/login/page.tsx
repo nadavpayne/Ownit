@@ -9,7 +9,10 @@ export const metadata: Metadata = { title: "התחברות", robots: { index: fa
 
 const socialProviders = (Object.keys(SOCIAL_PROVIDERS) as SocialProvider[]).filter((p) => SOCIAL_PROVIDERS[p]);
 
-export default function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ callbackUrl?: string }> }) {
+  const { callbackUrl } = await searchParams;
+  // Keep the way back (e.g. to /add-business) when switching to sign-up
+  const registerHref = callbackUrl?.startsWith("/") ? `/register?callbackUrl=${encodeURIComponent(callbackUrl)}` : "/register";
   return (
     <div className="mx-auto flex max-w-md flex-col px-4 py-16">
       <h1 className="text-2xl font-extrabold text-slate-900">התחברות</h1>
@@ -24,7 +27,7 @@ export default function LoginPage() {
 
       <p className="mt-6 text-center text-sm text-slate-500">
         אין לכם חשבון?{" "}
-        <Link href="/register" className="font-semibold text-brand-600">
+        <Link href={registerHref} className="font-semibold text-brand-600">
           הרשמה
         </Link>
       </p>

@@ -13,6 +13,8 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
   const { reason, callbackUrl } = await searchParams;
   // A card's heart sends signed-out visitors here with reason=favorite (components/business/CardFavoriteHeart)
   const fromFavorite = reason === "favorite";
+  // /add-business sends signed-out visitors here first (app/add-business/page.tsx)
+  const fromSell = reason === "sell";
   const loginHref = callbackUrl?.startsWith("/") ? `/login?callbackUrl=${encodeURIComponent(callbackUrl)}` : "/login";
 
   return (
@@ -32,15 +34,22 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
             </p>
           </div>
         </div>
+      ) : fromSell ? (
+        <div className="mb-6 rounded-2xl border border-brand-200 bg-brand-50 p-4">
+          <p className="font-bold text-slate-900">לפני שמפרסמים, פותחים חשבון</p>
+          <p className="mt-1 text-sm leading-relaxed text-slate-600">
+            ההרשמה חינמית ולוקחת פחות מדקה. אחרי אישור האימייל נחזור ישר לטופס הפרסום, ופרטי הקשר שלך כבר יהיו ממולאים.
+          </p>
+        </div>
       ) : null}
 
       <h1 className="text-2xl font-extrabold text-slate-900">הרשמה</h1>
-      {!fromFavorite && <p className="mt-2 text-sm text-slate-500">ההרשמה חינמית ולוקחת פחות מדקה</p>}
+      {!fromFavorite && !fromSell && <p className="mt-2 text-sm text-slate-500">ההרשמה חינמית ולוקחת פחות מדקה</p>}
 
       <div className="mt-6">
         <Suspense>
           <SocialButtons providers={socialProviders} />
-          <RegisterForm />
+          {fromSell ? <RegisterForm defaultRole="SELLER" hideRolePicker /> : <RegisterForm />}
         </Suspense>
       </div>
 
