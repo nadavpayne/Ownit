@@ -214,6 +214,8 @@ async function searchWhere(filters: BusinessSearchFilters): Promise<Prisma.Busin
         { category: { name: contains } },
         { category: { group: { name: contains } } },
         { city: { name: contains } },
+        // A listing number ("1082" or "#1082") finds that listing; 9 digits keeps it inside Int
+        ...(/^#?\d{1,9}$/.test(term) ? [{ listingNumber: Number(term.replace("#", "")) }] : []),
       ],
     });
   }
