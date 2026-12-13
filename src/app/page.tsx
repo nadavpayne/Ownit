@@ -4,7 +4,6 @@ import { SearchBar } from "@/components/home/SearchBar";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
 import { CategoryCarousel } from "@/components/home/CategoryCarousel";
 import { SellBusinessCta } from "@/components/home/SellBusinessCta";
-import { NoBrokerBadge } from "@/components/home/NoBrokerBadge";
 import { BusinessSection } from "@/components/business/BusinessSection";
 import { BusinessPeekCarousel } from "@/components/business/BusinessPeekCarousel";
 import { SoldStoryCard } from "@/components/business/SoldStoryCard";
@@ -61,11 +60,14 @@ export default async function HomePage() {
       {/* Phones: everything ~30% smaller so the first listings peek above the fold */}
       <section className="relative px-4 pb-10 pt-11 text-center text-white md:pb-28 md:pt-16">
         <HeroBackground />
-        <NoBrokerBadge />
 
         <div className="relative">
           <h1 className={`mx-auto max-w-3xl text-lg font-extrabold leading-tight ${HERO_TITLE_SHADOW} md:text-4xl`}>
-            המקום למכור ולקנות עסקים בישראל<br />ללא תיווך
+            המקום למכור ולקנות עסקים בישראל<br />
+            {/* Phones: "100% ללא תיווך" with an orange 100% and an orange underline; desktop keeps the plain line */}
+            <span className="mt-1 inline-block border-b-4 border-brand-400 pb-0.5 text-2xl md:mt-0 md:border-0 md:pb-0 md:text-4xl">
+              <span dir="ltr" className="ml-1 text-brand-400 md:hidden">100%</span>{" "}ללא תיווך
+            </span>
           </h1>
           <p className="mx-auto mt-1.5 max-w-xl text-[11px] text-white/90 text-shadow-[0_1px_6px_rgb(0_0_0_/_45%)] md:mt-4 md:text-base">
             קונים עסק ישירות מהבעלים – בלי לשלם שקל למתווך
