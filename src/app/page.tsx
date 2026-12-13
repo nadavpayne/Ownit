@@ -4,6 +4,7 @@ import { SearchBar } from "@/components/home/SearchBar";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
 import { CategoryCarousel } from "@/components/home/CategoryCarousel";
 import { SellBusinessCta } from "@/components/home/SellBusinessCta";
+import { NoBrokerBadge } from "@/components/home/NoBrokerBadge";
 import { BusinessSection } from "@/components/business/BusinessSection";
 import { BusinessPeekCarousel } from "@/components/business/BusinessPeekCarousel";
 import { SoldStoryCard } from "@/components/business/SoldStoryCard";
@@ -60,6 +61,7 @@ export default async function HomePage() {
       {/* Phones: everything ~30% smaller so the first listings peek above the fold */}
       <section className="relative px-4 pb-10 pt-11 text-center text-white md:pb-28 md:pt-16">
         <HeroBackground />
+        <NoBrokerBadge />
 
         <div className="relative">
           <h1 className={`mx-auto max-w-3xl text-lg font-extrabold leading-tight ${HERO_TITLE_SHADOW} md:text-4xl`}>
