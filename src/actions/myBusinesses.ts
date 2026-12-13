@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { isPreRevenueCategory } from "@/lib/queries";
+import { isDigitalCategory, isPreRevenueCategory } from "@/lib/queries";
 import { after } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -99,7 +99,7 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
     const value = formData.get(key);
     if (typeof value === "string") fields[key] = value;
   }
-  const parsed = parseListingEdit(current.type, fields, await isPreRevenueCategory(fields.categoryId ?? ""));
+  const parsed = parseListingEdit(current.type, fields, await isPreRevenueCategory(fields.categoryId ?? ""), await isDigitalCategory(fields.categoryId ?? ""));
   if (!parsed.success) return parsed;
   const data = parsed.data;
 
@@ -184,7 +184,7 @@ export async function updateBusiness(businessId: string, formData: FormData): Pr
       title: data.title,
       categoryId: data.categoryId,
       cityId: data.cityId,
-      address: data.address ?? null,
+      address: data.digital ? null : data.address ?? null,
       addressPrivate: data.addressPrivate,
       price: data.priceHidden ? null : data.price,
       reasonForSale: isRent ? null : data.reasonForSale ?? null,

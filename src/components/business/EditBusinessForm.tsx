@@ -21,9 +21,9 @@ import {
   type TrendValue,
   type VisibilityValue,
 } from "@/lib/financials";
-import { ADDRESS_PRIVACY_HINT, ADDRESS_PRIVATE_LABEL, ADMIN_STATUS_OPTIONS, PARTNER_TYPE_LABELS, PRE_REVENUE_CATEGORY_SLUG, parseListingEdit } from "@/lib/validations/business";
+import { ADDRESS_PRIVACY_HINT, ADDRESS_PRIVATE_LABEL, ADMIN_STATUS_OPTIONS, PARTNER_TYPE_LABELS, PRE_REVENUE_CATEGORY_SLUG, DIGITAL_GROUP_SLUG, parseListingEdit } from "@/lib/validations/business";
 
-type CategoryGroup = { id: string; name: string; categories: { id: string; name: string; slug: string }[] };
+type CategoryGroup = { id: string; slug: string; name: string; categories: { id: string; name: string; slug: string }[] };
 
 export type EditValues = {
   title: string;
@@ -110,6 +110,8 @@ export function EditBusinessForm({
   const isRent = type === "RENT";
   // "מוצר תוכנה ללא הכנסות": the revenue range is optional (the server checks the same)
   const preRevenue = categoryGroups.some((g) => g.categories.some((c) => c.id === values.categoryId && c.slug === PRE_REVENUE_CATEGORY_SLUG));
+  // Digital businesses have no street address (the server checks the same)
+  const digital = categoryGroups.some((g) => g.slug === DIGITAL_GROUP_SLUG && g.categories.some((c) => c.id === values.categoryId));
 
   const dirty = useMemo(
     () =>
@@ -157,7 +159,7 @@ export function EditBusinessForm({
   function submit() {
     setSummary(null);
     // The same checks the server runs, so most mistakes show before anything is uploaded
-    const check = parseListingEdit(type, values, preRevenue);
+    const check = parseListingEdit(type, values, preRevenue, digital);
     if (!check.success) return showErrors(check.fieldErrors, check.error);
     setErrors({});
 
@@ -285,6 +287,7 @@ export function EditBusinessForm({
             />
             <ErrorText>{errors.cityId}</ErrorText>
           </div>
+          {!digital && (
           <div>
             <Label htmlFor="address" required>כתובת מדויקת</Label>
             <AddressAutocomplete
@@ -305,6 +308,7 @@ export function EditBusinessForm({
             </label>
             <ErrorText>{errors.address}</ErrorText>
           </div>
+          )}
         </div>
       </Section>
 

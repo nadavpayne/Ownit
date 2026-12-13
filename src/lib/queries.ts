@@ -1,4 +1,4 @@
-import { PRE_REVENUE_CATEGORY_SLUG } from "@/lib/validations/business";
+import { DIGITAL_GROUP_SLUG, PRE_REVENUE_CATEGORY_SLUG } from "@/lib/validations/business";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { ListingPrice } from "@/lib/format";
@@ -148,6 +148,13 @@ export async function isPreRevenueCategory(categoryId: string): Promise<boolean>
   if (!categoryId) return false;
   const category = await prisma.category.findUnique({ where: { id: categoryId }, select: { slug: true } });
   return category?.slug === PRE_REVENUE_CATEGORY_SLUG;
+}
+
+/** True when the category is in the digital group (no street address). */
+export async function isDigitalCategory(categoryId: string): Promise<boolean> {
+  if (!categoryId) return false;
+  const category = await prisma.category.findUnique({ where: { id: categoryId }, select: { group: { select: { slug: true } } } });
+  return category?.group.slug === DIGITAL_GROUP_SLUG;
 }
 
 export async function getCategoryGroups() {

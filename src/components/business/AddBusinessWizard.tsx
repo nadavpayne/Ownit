@@ -53,6 +53,7 @@ import {
   isValidEmail,
   isValidIsraeliPhone,
   normalizeIsraeliPhone,
+  DIGITAL_GROUP_SLUG,
   PRE_REVENUE_CATEGORY_SLUG,
 } from "@/lib/validations/business";
 
@@ -241,6 +242,8 @@ export function AddBusinessWizard({
   const [state, setState] = useState<WizardState>(() => ({ ...INITIAL_STATE, ...accountContact }));
   // "מוצר תוכנה ללא הכנסות": no revenue yet, so the revenue range is optional (the server checks the same)
   const preRevenue = categoryGroups.some((g) => g.categories.some((c) => c.id === state.categoryId && c.slug === PRE_REVENUE_CATEGORY_SLUG));
+  // Digital businesses (online store, app, Instagram page...) have no street address: the city only (the server checks the same)
+  const digital = categoryGroups.some((g) => g.slug === DIGITAL_GROUP_SLUG && g.categories.some((c) => c.id === state.categoryId));
   const [contactTouched, setContactTouched] = useState<Partial<Record<ContactField, boolean>>>({});
   const [stepIndex, setStepIndex] = useState(0);
   const formTopRef = useRef<HTMLDivElement>(null);
@@ -365,7 +368,7 @@ export function AddBusinessWizard({
       case "title":
         return state.title.trim().length >= 3;
       case "location":
-        return state.cityId !== "" && state.address.trim().length >= 3;
+        return state.cityId !== "" && (digital || state.address.trim().length >= 3);
       case "contact":
         return Object.values(contactErrors).every((error) => error === null);
       case "price":
@@ -491,7 +494,7 @@ export function AddBusinessWizard({
     formData.set("categoryId", state.categoryId);
     formData.set("title", state.title);
     formData.set("cityId", state.cityId);
-    formData.set("address", state.address);
+    formData.set("address", digital ? "" : state.address);
     formData.set("addressPrivate", String(state.addressPrivate));
     formData.set("contactName", state.contactName);
     formData.set("contactEmail", state.contactEmail);
@@ -645,7 +648,7 @@ export function AddBusinessWizard({
         )}
 
         {has("location") && (
-          <StepShell title="איפה העסק נמצא?">
+          <StepShell title={digital ? "מאיפה העסק פועל?" : "איפה העסק נמצא?"}>
             <div className="flex flex-col gap-4">
               <div>
                 <Label htmlFor="cityId" required>עיר</Label>
@@ -660,6 +663,7 @@ export function AddBusinessWizard({
                   fieldClassName={fieldBaseClass}
                 />
               </div>
+              {!digital && (
               <div>
                 <Label htmlFor="address" required>כתובת מדויקת</Label>
                 <AddressAutocomplete
@@ -685,6 +689,7 @@ export function AddBusinessWizard({
                   </span>
                 </label>
               </div>
+              )}
             </div>
           </StepShell>
         )}

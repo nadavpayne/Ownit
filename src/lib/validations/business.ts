@@ -58,15 +58,20 @@ const optionalCount = z
 /** The one category with no revenue yet (software before launch): its listings skip the revenue range. */
 export const PRE_REVENUE_CATEGORY_SLUG = "pre-revenue-software";
 
+/** The digital group (online store, app, Instagram page...): its listings have no street address. */
+export const DIGITAL_GROUP_SLUG = "digital-software";
+
 export const businessSchema = z
   .object({
     /** The chosen category is PRE_REVENUE_CATEGORY_SLUG; the server sets it from the database, never from the form */
     preRevenue: z.boolean().default(false),
+    /** The category is in DIGITAL_GROUP_SLUG; set by the server from the database, never from the form */
+    digital: z.boolean().default(false),
     type: z.enum(["SALE", "PARTNERSHIP", "FRANCHISE", "RENT"]),
     categoryId: z.string().min(1, "יש לבחור קטגוריה"),
     title: publicText(3, 120, "יש להזין כותרת לעסק", "הכותרת ארוכה מדי (עד 120 תווים)"),
     cityId: z.string().min(1, "יש לבחור עיר"),
-    address: publicText(3, 200, "יש להזין כתובת מדויקת (רחוב ומספר)", "הכתובת ארוכה מדי"),
+    address: optionalPublicText(200, "הכתובת ארוכה מדי"),
     addressPrivate: z.boolean().default(false),
     reasonForSale: optionalPublicText(1000, "סיבת המכירה ארוכה מדי (עד 1,000 תווים)"),
     // Empty when the seller ticks "לא ניתן לחשוף את המחיר" (priceHidden); the listing then shows "מחיר לפי פנייה"
@@ -105,6 +110,10 @@ export const businessSchema = z
     trend: z.enum(["GROWING", "STABLE", "DECLINING"]).optional(),
     financialsVisibility: z.enum(["EXACT", "RANGE"]).default("RANGE"),
   })
+  .refine((data) => data.digital || (data.address?.length ?? 0) >= 3, {
+    message: "יש להזין כתובת מדויקת (רחוב ומספר)",
+    path: ["address"],
+  })
   .refine((data) => data.priceHidden || data.price != null, {
     message: "יש להזין מחיר, או לסמן שלא ניתן לחשוף אותו",
     path: ["price"],
@@ -132,7 +141,7 @@ export type ListingEditResult =
  * what arrives, so both show the same Hebrew messages, keyed by field name.
  * The listing type can't be edited; it decides which fields apply.
  */
-export function parseListingEdit(type: ListingType, fields: Record<string, string | undefined>, preRevenue = false): ListingEditResult {
+export function parseListingEdit(type: ListingType, fields: Record<string, string | undefined>, preRevenue = false, digital = false): ListingEditResult {
   const raw = (key: string) => fields[key] ?? "";
   const optional = (key: string) => {
     const value = fields[key]?.trim();
@@ -140,6 +149,7 @@ export function parseListingEdit(type: ListingType, fields: Record<string, strin
   };
   const result = businessSchema.safeParse({
     preRevenue,
+    digital,
     type,
     categoryId: raw("categoryId"),
     title: raw("title"),
