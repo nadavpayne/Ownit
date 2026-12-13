@@ -7,7 +7,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { getRegionCities, type RegionValue } from "@/lib/regions";
 import { getListingPath } from "@/lib/seo/slugs";
 import { typesForGroupSlug } from "@/lib/listingTypeGroups";
-import { activePlanWhere, activeTier, SHOWCASE_FAST_ORDER, SHOWCASE_FEATURED, sortByTier } from "@/lib/listingTiers";
+import { activePlanWhere, activeTier, SHOWCASE_FAST_ORDER, sortByTier } from "@/lib/listingTiers";
 
 // Public queries use explicit `select`s so the private contact fields
 // (contactName / contactEmail / contactPhone) can never leak into public pages.
@@ -79,23 +79,14 @@ function listedByOwnitLast<T extends { listingNumber: number }>(rows: T[]): T[] 
   return [...rows].sort((a, b) => Number(listedByOwnit(a.listingNumber)) - Number(listedByOwnit(b.listingNumber)));
 }
 
+/** "עסקים שנוספו לאחרונה": the newest published listings, by date only (no paid-tier boost), without the Ownit-added ones. */
 export async function getRecentBusinesses(limit = 8) {
-  const [promoted, recent] = await Promise.all([
-    prisma.business.findMany({
-      where: { status: "PUBLISHED", OR: [activePlanWhere("featured"), { listingNumber: { in: SHOWCASE_FEATURED } }] },
-      select: CARD_SELECT,
-      orderBy: { createdAt: "desc" },
-    }),
-    prisma.business.findMany({
-      where: { status: "PUBLISHED", NOT: { listingNumber: { gte: LISTED_BY_OWNIT_FROM, lte: LISTED_BY_OWNIT_TO } } },
-      select: CARD_SELECT,
-      orderBy: { createdAt: "desc" },
-      take: limit,
-    }),
-  ]);
-  const top = promoted.filter((b) => activeTier(b) === "featured").slice(0, limit);
-  const seen = new Set(top.map((b) => b.id));
-  return [...top, ...recent.filter((b) => !seen.has(b.id))].slice(0, limit);
+  return prisma.business.findMany({
+    where: { status: "PUBLISHED", NOT: { listingNumber: { gte: LISTED_BY_OWNIT_FROM, lte: LISTED_BY_OWNIT_TO } } },
+    select: CARD_SELECT,
+    orderBy: { createdAt: "desc" },
+    take: limit,
+  });
 }
 
 /**
