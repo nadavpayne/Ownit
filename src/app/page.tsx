@@ -64,9 +64,9 @@ export default async function HomePage() {
         <div className="relative">
           <h1 className={`mx-auto max-w-3xl text-lg font-extrabold leading-tight ${HERO_TITLE_SHADOW} md:text-4xl`}>
             המקום למכור ולקנות עסקים בישראל<br />
-            {/* "100% ללא תיווך" with an orange 100% and an orange underline */}
-            <span className="mt-1 inline-block border-b-4 border-brand-400 pb-0.5 text-2xl md:mt-2 md:border-b-[6px] md:pb-1 md:text-5xl">
-              <span dir="ltr" className="ml-1.5 text-brand-400 md:ml-3">100%</span>{" "}ללא תיווך
+            {/* "100% ללא תיווך" with an orange 100% and a centered orange underline, 80% of the line wide */}
+            <span className="relative mt-1 inline-block pb-1.5 text-2xl after:absolute after:inset-x-[10%] after:bottom-0 after:h-1 after:bg-brand-400 md:mt-2 md:pb-2.5 md:text-5xl md:after:h-1.5">
+              <span dir="ltr" className="text-brand-400">100%</span>{" "}ללא תיווך
             </span>
           </h1>
           <p className="mx-auto mt-1.5 max-w-xl text-[11px] text-white/90 text-shadow-[0_1px_6px_rgb(0_0_0_/_45%)] md:mt-4 md:text-base">
