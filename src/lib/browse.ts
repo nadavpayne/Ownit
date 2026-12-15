@@ -123,7 +123,7 @@ export function browseIntro(scope: Scope, listings: IntroListing[]): string {
   return (
     `ב-Ownit ${count === 1 ? "מוצע" : "מוצעים"} כרגע ${countLabel(count)} ${forSale(scope)} ${scopePhrase(scope)}. ` +
     priceSentence(listings) +
-    "כל המודעות מתפרסמות על ידי בעלי העסקים עצמם, בלי מתווך, ופניות של קונים מגיעות לצוות Ownit, שמעביר אותן לבעל העסק. " +
+    "כל המודעות מתפרסמות על ידי בעלי העסקים עצמם, ללא תיווך, ופניות של קונים מגיעות לצוות Ownit, שמעביר אותן לבעל העסק. " +
     "אפשר לצמצם את הרשימה לפי מחיר, אזור ומחזור."
   );
 }

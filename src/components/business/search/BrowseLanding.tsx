@@ -65,7 +65,8 @@ export async function BrowseLanding({ slugs }: { slugs: Slugs }) {
     <>
       <BrowseView
         state={state}
-        heading={browseHeading(scope)}
+        // City pages: the H1 carries "ללא תיווך" too, the phrase searchers use (SEO audit 15.12.2026)
+        heading={scope.city && !scope.group ? `${browseHeading(scope)} ללא תיווך` : browseHeading(scope)}
         intro={(listings) => (
           <>
             {isRestaurants(scope) && <p className="mb-2">{RESTAURANTS_LEAD} {RESTAURANTS_TYPES_LINE}</p>}
