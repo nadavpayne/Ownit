@@ -281,6 +281,7 @@ export default async function BusinessDetailPage({
         <div className="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm font-medium text-amber-700">
           <p>העסק ממתין לאישור אדמין ואינו מוצג עדיין באתר לציבור.</p>
           {billing && <BillingAdminLine businessId={business.id} billing={billing} />}
+          {trafficSource && <p className="mt-1 text-xs text-amber-800">מקור הגעה: {trafficSourceLabel(trafficSource)}</p>}
           {isAdmin && (
             <div className="mt-3">
               <ModerationActions businessId={business.id} hasDocuments={verificationDocuments.length > 0} />
