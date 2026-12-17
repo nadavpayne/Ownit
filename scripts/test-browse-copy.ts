@@ -22,8 +22,8 @@ assert.equal(browseTitle({ ...restaurants, ...netanya }), "מסעדות ובתי
 
 // H2 over the results
 assert.equal(browseResultsHeading(netanya, 0), undefined);
-assert.equal(browseResultsHeading(netanya, 1), "עסק אחד למכירה בנתניה");
-assert.equal(browseResultsHeading(netanya, 12), "12 עסקים למכירה בנתניה");
+assert.equal(browseResultsHeading(netanya, 1), "עסק אחד למכירה ולמסירה בנתניה");
+assert.equal(browseResultsHeading(netanya, 12), "12 עסקים למכירה ולמסירה בנתניה");
 assert.equal(browseResultsHeading({ ...restaurants, ...netanya }, 8), "8 מסעדות ובתי קפה למכירה בנתניה");
 assert.equal(browseResultsHeading({ ...kiosks, ...netanya }, 4), "4 קיוסקים ומינימרקטים למכירה בנתניה");
 assert.equal(browseResultsHeading(kiosks, 1), "עסק אחד למכירה בתחום קיוסק ומינימרקט");

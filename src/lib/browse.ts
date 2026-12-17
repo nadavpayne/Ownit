@@ -72,15 +72,16 @@ export function browseTitle(scope: Scope): string {
 }
 
 /**
- * The H2 above the results: "12 עסקים למכירה בנתניה", "8 מסעדות ובתי קפה למכירה בנתניה",
- * "עסק אחד למכירה בנתניה". Undefined when there are no results (the page says so instead).
+ * The H2 above the results: "12 עסקים למכירה ולמסירה בנתניה" (city pages, keyword research 16.12.2026), "8 מסעדות ובתי קפה למכירה בנתניה",
+ * "עסק אחד למכירה ולמסירה בנתניה". Undefined when there are no results (the page says so instead).
  */
 export function browseResultsHeading(scope: Scope, count: number): string | undefined {
   if (count === 0) return undefined;
-  if (count === 1) return `עסק אחד למכירה ${scopePhrase(scope)}`.trim();
+  const sale = scope.city && !scope.group ? "למכירה ולמסירה" : "למכירה";
+  if (count === 1) return `עסק אחד ${sale} ${scopePhrase(scope)}`.trim();
   // A search name is a plural noun that reads after a number; a group name ("קיוסק ומינימרקט") doesn't
   const plural = scope.group?.slug && SEARCH_NAMES[scope.group.slug];
-  return plural ? `${count} ${browseHeading(scope)}` : `${count} עסקים למכירה ${scopePhrase(scope)}`.trim();
+  return plural ? `${count} ${browseHeading(scope)}` : `${count} עסקים ${sale} ${scopePhrase(scope)}`.trim();
 }
 
 /** "בתחום מסעדנות בתל אביב-יפו" */

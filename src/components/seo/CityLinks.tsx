@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getCityLinks } from "@/lib/seo/browseLinks";
+import { WITHOUT_BROKER_PATH } from "@/lib/seo/withoutBrokerPage";
 
 /**
  * "עסקים למכירה לפי עיר": a closed section that opens to links to every city page with live listings.
@@ -37,6 +38,12 @@ export async function CityLinks() {
           ))}
         </ul>
       </details>
+      {/* Visible, so the home page and /businesses link to the no-broker page with its search phrase (keyword research 16.12.2026) */}
+      <p className="mt-3 px-1 text-sm">
+        <Link href={WITHOUT_BROKER_PATH} className="font-semibold text-brand-700 hover:underline">
+          כל העסקים למכירה ללא תיווך
+        </Link>
+      </p>
     </section>
   );
 }

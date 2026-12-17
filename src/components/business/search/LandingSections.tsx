@@ -7,17 +7,22 @@ import { faqJsonLd } from "@/lib/seo/jsonLd";
 // The extra sections and FAQ under the listings on a category / city landing page
 // (content in src/content/landing.ts). The FAQ also goes out as FAQPage JSON-LD.
 
-/** **bold** only: the landing copy uses no other markup. */
+/** **bold** and [internal links](/path): the only markup the landing copy uses. */
 function Inline({ text }: { text: string }) {
-  const parts: ReactNode[] = text.split(/\*\*(.+?)\*\*/g).map((part, i) =>
-    i % 2 === 1 ? (
-      <strong key={i} className="font-semibold text-slate-900">
-        {part}
-      </strong>
-    ) : (
-      part
-    ),
-  );
+  const parts: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(/\*\*(.+?)\*\*|\[([^\]]+)\]\((\/[^)\s]*)\)/g)) {
+    parts.push(text.slice(last, m.index));
+    parts.push(
+      m[1] !== undefined ? (
+        <strong key={m.index} className="font-semibold text-slate-900">{m[1]}</strong>
+      ) : (
+        <Link key={m.index} href={m[3]} className="font-semibold text-brand-700 underline-offset-2 hover:underline">{m[2]}</Link>
+      ),
+    );
+    last = m.index + m[0].length;
+  }
+  parts.push(text.slice(last));
   return <>{parts}</>;
 }
 
