@@ -4,7 +4,8 @@
 // Keep it factual: nothing here may state a price or a statistic we can't back up.
 
 export type LandingContent = {
-  sections: { title: string; paragraphs: string[] }[];
+  /** `link`: one internal link under the section's paragraphs */
+  sections: { title: string; paragraphs: string[]; link?: { before: string; label: string; href: string } }[];
   faq: { question: string; answer: string }[];
 };
 
@@ -144,6 +145,8 @@ const LANDING: Record<string, LandingContent> = {
           "ירושלים היא העיר הגדולה בישראל, עם מרכז עיר ושווקים, שכונות מגורים ותיקות וחדשות, אזורי תעסוקה, מוסדות לימוד ותיירות לאורך כל השנה. לכן מוצעים בה עסקים מסוגים שונים מאוד: עסקי מזון, חנויות שכונתיות, עסקי שירותים ועסקי טיפוח ויופי.",
           "ב-Ownit כל העסקים למכירה בירושלים מתפרסמים על ידי הבעלים שלהם, ללא תיווך. פניות של קונים מגיעות לצוות Ownit, שמעביר אותן לבעל העסק, והקונים לא משלמים עמלת תיווך.",
         ],
+        // The city filter shows Jerusalem itself only; Mevaseret Zion and Beit Shemesh are in the area guide (brief 17.12.2026)
+        link: { before: "מחפשים גם במבשרת ציון, בבית שמש וביישובים שמסביב? ראו", label: "עסקים למכירה בירושלים והסביבה", href: "/guides/businesses-for-sale-jerusalem-area" },
       },
       {
         title: "איך לבחור עסק בירושלים",

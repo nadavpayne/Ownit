@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { JsonLd } from "@/components/seo/JsonLd";
 import type { LandingContent } from "@/content/landing";
 import { faqJsonLd } from "@/lib/seo/jsonLd";
@@ -33,6 +34,12 @@ export function LandingSections({ content }: { content: LandingContent }) {
               <Inline text={p} />
             </p>
           ))}
+          {section.link && (
+            <p className="mt-3">
+              {section.link.before}{" "}
+              <Link href={section.link.href} className="font-semibold text-brand-700 underline-offset-2 hover:underline">{section.link.label}</Link>
+            </p>
+          )}
         </div>
       ))}
 

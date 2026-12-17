@@ -34,3 +34,5 @@ faq_schema: false
 ## איפה מחפשים
 
 ב-Ownit עסקים מפורסמים ישירות על ידי הבעלים, בלי תיווך. אפשר לסנן לפי עיר, למשל [חיפה](/businesses/city/haifa) או [יקנעם עילית](/businesses/city/yokneam-illit). מחפשים משהו שעוד לא עלה? [ספרו לנו מה אתם מחפשים](/dream-business) ונעדכן כשמשהו מתאים עולה. לפני שמתקדמים, עברו על [12 הבדיקות לפני קניית עסק](/guides/buying-an-existing-business).
+
+מחפשים באזורים נוספים? ראו [עסקים למכירה במרכז](/guides/businesses-for-sale-center) ו[עסקים למכירה באזור ירושלים](/guides/businesses-for-sale-jerusalem-area).
