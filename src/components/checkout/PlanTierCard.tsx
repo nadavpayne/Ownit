@@ -1,6 +1,6 @@
 "use client";
 
-import { BADGE_LABELS, periodLabel, priceLabel, type PricingPlan } from "@/lib/pricing";
+import { BADGE_LABELS, formatInstallment, installmentsLabel, monthlyPrice, periodLabel, priceLabel, type PricingPlan } from "@/lib/pricing";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { PlanIllustration } from "./PlanIllustration";
@@ -53,11 +53,16 @@ export function PlanTierCard({
       <h3 className="text-lg font-extrabold text-slate-900">{plan.name}</h3>
 
       <div className="flex flex-col">
+        {/* A paid plan is shown per month of its period (user, 17.12.2026), with the full price under it */}
         <span className="flex items-baseline gap-1">
-          <span className="text-3xl font-extrabold text-brand-700">{priceLabel(plan.price)}</span>
-          <span className="text-sm text-slate-500">/ {periodLabel(plan)}</span>
+          <span className="text-3xl font-extrabold text-brand-700">{plan.price === 0 ? priceLabel(0) : formatInstallment(monthlyPrice(plan))}</span>
+          <span className="text-sm text-slate-500">/ {plan.price === 0 ? periodLabel(plan) : "לחודש"}</span>
         </span>
-        {plan.price > 0 && <span className="mt-1 text-xs text-slate-500">כולל מע״מ</span>}
+        {plan.price > 0 && (
+          <span className="mt-1 text-xs text-slate-500">
+            {priceLabel(plan.price)} ל-{periodLabel(plan)}, ב-{installmentsLabel(plan.maxInstallments)}, כולל מע״מ
+          </span>
+        )}
       </div>
 
       <div className="flex-1 border-t border-slate-100 pt-4">

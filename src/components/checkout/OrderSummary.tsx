@@ -47,7 +47,7 @@ export function OrderSummary({
       <p className="mt-4 border-t border-slate-200 pt-3 text-xs leading-relaxed text-slate-500">
         {plan.price === 0
           ? "בלי תשלום. בסוף התקופה אפשר לחדש בחינם."
-          : `תשלום אחד מראש לכל התקופה. בסוף התקופה אפשר לחדש ב-${priceLabel(plan.renewalPrice)} (כולל מע״מ).`}
+          : `${installments > 1 ? installmentsLabel(installments) : "תשלום אחד"} מראש לכל התקופה. בסוף התקופה אפשר לחדש ב-${priceLabel(plan.renewalPrice)} (כולל מע״מ).`}
       </p>
     </section>
   );

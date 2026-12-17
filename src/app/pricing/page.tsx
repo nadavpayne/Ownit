@@ -16,8 +16,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },
 };
 
-// Phones stack בסיסי (free) first, then מודגש, then מכירה מהירה (user, 07.12.2026); from md up the same order runs right to left (as in PlanPicker).
-const DESKTOP_ORDER = { basic: "md:order-1", featured: "md:order-2", fast: "md:order-3" } as const;
 const LINK = "font-semibold text-brand-700 underline underline-offset-2";
 
 // Re-checked every minute: whether מכירה מהירה still has a free slot
@@ -27,11 +25,12 @@ export const revalidate = 60;
 export default async function PricingPage() {
   const fastFull = await isFastFull();
   const plan = PRICING_PLANS[0];
+  const maxInstallments = Math.max(...PRICING_PLANS.map((p) => p.maxInstallments));
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <h1 className="text-3xl font-extrabold text-slate-900 md:text-4xl">מחירים</h1>
       <p className="mt-3 max-w-2xl text-slate-600">
-        פרסום עסק למכירה ב-Ownit הוא חבילה ל-{periodLabel(plan)} ({plan.durationDays} יום). החבילה הבסיסית בחינם, ובחבילות בתשלום משלמים פעם אחת מראש. כל המחירים כוללים מע״מ. אין עמלת תיווך על המכירה. לקונים, החיפוש והפנייה על
+        פרסום עסק למכירה ב-Ownit הוא חבילה ל-{periodLabel(plan)} ({plan.durationDays} יום). החבילה הבסיסית בחינם, ובחבילות בתשלום משלמים מראש, בעד {maxInstallments} תשלומים חודשיים. כל המחירים כוללים מע״מ. אין עמלת תיווך על המכירה. לקונים, החיפוש והפנייה על
         עסק הם בלי תשלום.
       </p>
 
@@ -42,7 +41,6 @@ export default async function PricingPage() {
             plan={p}
             footnote={goLiveText(p)}
             soldOut={fastFull && p.id === "fast"}
-            className={DESKTOP_ORDER[p.id]}
             action={
               <Link
                 href={`/checkout?plan=${p.id}`}

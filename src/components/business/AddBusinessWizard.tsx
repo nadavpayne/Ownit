@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { startCheckout, type StartCheckoutResult } from "@/actions/checkout";
 import { createBusiness } from "@/actions/business";
 import { PAYMENTS_ENABLED } from "@/lib/payments/enabled";
-import type { PlanId } from "@/lib/pricing";
+import { getPricingPlan, type PlanId } from "@/lib/pricing";
 import { trackEvent } from "@/lib/trackEvent";
 import { trackMetaEvent, trackMetaEventBeforeLeaving } from "@/lib/metaPixel";
 import {
@@ -266,7 +266,10 @@ export function AddBusinessWizard({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   // A package picked on /pricing or /checkout arrives preselected
-  const [checkoutChoice, setCheckoutChoice] = useState<CheckoutChoice>({ ...INITIAL_CHECKOUT_CHOICE, planId: initialPlan ?? INITIAL_CHECKOUT_CHOICE.planId });
+  const [checkoutChoice, setCheckoutChoice] = useState<CheckoutChoice>(() => {
+    const planId = initialPlan ?? INITIAL_CHECKOUT_CHOICE.planId;
+    return { ...INITIAL_CHECKOUT_CHOICE, planId, installments: getPricingPlan(planId)?.maxInstallments ?? 1 };
+  });
   const [calculatorOpen, setCalculatorOpen] = useState(false);
   const [draftLoaded, setDraftLoaded] = useState(false);
   const [filesNotRestored, setFilesNotRestored] = useState(false);
