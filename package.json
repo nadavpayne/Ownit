@@ -11,6 +11,7 @@
     "test:calculator-embed": "node scripts/test-calculator-embed.mjs",
     "test:search-path": "tsx scripts/test-search-path.ts",
     "test:listing-address": "tsx scripts/test-listing-address.ts",
+    "test:zip": "tsx scripts/test-zip.ts",
     "test:price-stats": "tsx scripts/test-price-stats.ts",
     "test:market-index": "tsx scripts/test-market-index.ts",
     "test:sold-story": "tsx scripts/test-sold-story.ts",

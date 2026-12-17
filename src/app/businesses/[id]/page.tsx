@@ -249,6 +249,15 @@ export default async function BusinessDetailPage({
             <OpenListingEditorButton className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50">
               עריכה
             </OpenListingEditorButton>
+            {business.images.length > 0 && (
+              <a
+                href={`/api/listings/${business.id}/photos`}
+                download
+                className="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                הורדת התמונות
+              </a>
+            )}
             {/* "עסקים נבחרים" on the home page shows live listings only */}
             {business.status === "PUBLISHED" && (
               <FeaturedToggleButton businessId={business.id} isFeatured={business.isFeatured} />

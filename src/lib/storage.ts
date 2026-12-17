@@ -21,6 +21,11 @@ export async function saveImage(file: File): Promise<string> {
   return `${PHOTOS_URL}/${key}`;
 }
 
+/** The R2 key of a photo this site stored ("listings/<uuid>.jpg"), or undefined for any other URL. */
+export function photoKey(url: string): string | undefined {
+  return MEDIA_URL.exec(url)?.[1];
+}
+
 /** Saves several listing photos, returning their URLs in the same order. */
 export async function saveImages(files: File[]): Promise<string[]> {
   return Promise.all(files.map(saveImage));
@@ -32,7 +37,7 @@ export async function saveImages(files: File[]): Promise<string[]> {
  * is logged and doesn't stop the deletion of the database rows.
  */
 export async function deleteImages(urls: string[]): Promise<void> {
-  const keys = urls.map((url) => MEDIA_URL.exec(url)?.[1]).filter((key): key is string => !!key);
+  const keys = urls.map(photoKey).filter((key): key is string => !!key);
   if (keys.length === 0) return;
   const photos = await bucket("PHOTOS");
   await photos.delete(keys).catch((error) => console.error("[storage] deleting listing photos failed", error));
