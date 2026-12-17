@@ -1,14 +1,15 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { DEFAULT_PLAN, type PlanId } from "@/lib/pricing";
+import { DEFAULT_PLAN, getPricingPlan, type PlanId } from "@/lib/pricing";
 import type { StartCheckoutResult } from "@/actions/checkout";
 import { PlanStep } from "./PlanStep";
 import { CheckoutSuccess } from "./CheckoutSuccess";
 
 /** What the seller chose on the plan screen; the wizard keeps it, so going back loses nothing. */
 export type CheckoutChoice = { planId: PlanId; installments: number; termsAccepted: boolean };
-export const INITIAL_CHECKOUT_CHOICE: CheckoutChoice = { planId: DEFAULT_PLAN, installments: 1, termsAccepted: false };
+// Starts at the most payments the plan allows, to match the monthly price on its card
+export const INITIAL_CHECKOUT_CHOICE: CheckoutChoice = { planId: DEFAULT_PLAN, installments: getPricingPlan(DEFAULT_PLAN)!.maxInstallments, termsAccepted: false };
 
 /**
  * The end of the add-business wizard: plan and order summary, then "לתשלום". `startCheckout`
@@ -52,12 +53,12 @@ export function WizardCheckout({
     <div>
       <p className="text-sm font-semibold text-brand-700">שלב אחרון</p>
       <h1 className="mt-1 text-2xl font-extrabold text-slate-900 md:text-3xl">בחר את מסלול הפרסום שלך</h1>
-      <p className="mt-2 text-slate-600">חבילה ל-4 חודשים בתשלום אחד מראש. המודעה תעלה לאוויר אחרי התשלום ובדיקה קצרה של צוות Ownit.</p>
+      <p className="mt-2 text-slate-600">חבילה ל-4 חודשים, בתשלום מראש עד 4 תשלומים חודשיים. המודעה תעלה לאוויר אחרי התשלום ובדיקה קצרה של צוות Ownit.</p>
       <div className="mt-10">
         <PlanStep
           planId={choice.planId}
           installments={choice.installments}
-          onPlanChange={(planId) => onChoiceChange({ ...choice, planId })}
+          onPlanChange={(planId) => onChoiceChange({ ...choice, planId, installments: getPricingPlan(planId)!.maxInstallments })}
           onInstallmentsChange={(installments) => onChoiceChange({ ...choice, installments })}
           accepted={choice.termsAccepted}
           onAcceptedChange={(termsAccepted) => onChoiceChange({ ...choice, termsAccepted })}

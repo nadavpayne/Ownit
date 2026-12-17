@@ -1,5 +1,5 @@
-// Seller pricing: three packages, each for 120 days (4 months), paid once up front (in up to 3
-// installments). Prices include VAT. Every price, benefit and tag lives here; no component
+// Seller pricing: three packages, each for 120 days (4 months), paid up front in up to 4 monthly
+// installments, listed most expensive first (user, 17.12.2026). Prices include VAT. Every price, benefit and tag lives here; no component
 // holds a number of its own. A price of 0 is a free plan (shown as "חינם", no payment page).
 
 import { formatPrice } from "@/lib/format";
@@ -23,29 +23,11 @@ export type PricingPlan = {
 };
 
 const DURATION_DAYS = 120;
-const MAX_INSTALLMENTS = 1; // one payment only (26.11.2026); raise to offer installments again
+// Paid plans: up to one payment per month of the period, shown per month on the plan cards
+// (user, 17.12.2026). Was one payment only from 26.11.2026.
+const MAX_INSTALLMENTS = 4;
 
 export const PRICING_PLANS: readonly PricingPlan[] = [
-  {
-    id: "basic",
-    name: "בסיסי",
-    price: 0, // free since 06.12.2026 (was 199)
-    renewalPrice: 0, // was 159
-    durationDays: DURATION_DAYS,
-    maxInstallments: MAX_INSTALLMENTS,
-    benefits: ["מודעה באתר Ownit למשך 120 יום", "הפניות של קונים עוברות דרך Ownit", "דוח פניות חודשי"],
-  },
-  {
-    id: "featured",
-    name: "מודגש",
-    price: 399,
-    renewalPrice: 319,
-    durationDays: DURATION_DAYS,
-    maxInstallments: MAX_INSTALLMENTS,
-    includesLine: "כל מה שבבסיסי, ובנוסף:",
-    benefits: ["700% יותר חשיפה מהמסלול הבסיסי", "כרטיס מודגש בצבע ברשימת העסקים", "הופעה לפני המודעות הבסיסיות", "הקפצה שבועית לראש הרשימה"],
-    badge: "recommended",
-  },
   {
     id: "fast",
     name: "מכירה מהירה",
@@ -63,6 +45,26 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
       "שליחה ישירה לקונים רשומים שמחפשים עסק מהסוג הזה",
     ],
     badge: "premium",
+  },
+  {
+    id: "featured",
+    name: "מודגש",
+    price: 399,
+    renewalPrice: 319,
+    durationDays: DURATION_DAYS,
+    maxInstallments: MAX_INSTALLMENTS,
+    includesLine: "כל מה שבבסיסי, ובנוסף:",
+    benefits: ["700% יותר חשיפה מהמסלול הבסיסי", "כרטיס מודגש בצבע ברשימת העסקים", "הופעה לפני המודעות הבסיסיות", "הקפצה שבועית לראש הרשימה"],
+    badge: "recommended",
+  },
+  {
+    id: "basic",
+    name: "בסיסי",
+    price: 0, // free since 06.12.2026 (was 199)
+    renewalPrice: 0, // was 159
+    durationDays: DURATION_DAYS,
+    maxInstallments: 1, // nothing to pay
+    benefits: ["מודעה באתר Ownit למשך 120 יום", "הפניות של קונים עוברות דרך Ownit", "דוח פניות חודשי"],
   },
 ];
 
@@ -83,6 +85,9 @@ export function parseInstallments(plan: PricingPlan, value: unknown): number | u
   const n = Number(value);
   return Number.isInteger(n) && n >= 1 && n <= plan.maxInstallments ? n : undefined;
 }
+
+/** The price for one month of the period, e.g. 999 over 4 months = 249.75. */
+export const monthlyPrice = (plan: PricingPlan) => Math.round((plan.price / Math.round(plan.durationDays / 30)) * 100) / 100;
 
 /** "4 חודשים", for a plan's period. */
 export const periodLabel = (plan: PricingPlan) => `${Math.round(plan.durationDays / 30)} חודשים`;

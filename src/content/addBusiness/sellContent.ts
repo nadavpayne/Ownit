@@ -10,9 +10,9 @@ export const ADD_BUSINESS_DESCRIPTION =
 
 /** "כמה זה עולה": the direct answer and the lines under it (the packages in full on /pricing). */
 export const PRICING = {
-  answer: "הפרסום הוא בחבילה ל-4 חודשים בתשלום אחד מראש, ואין עמלת תיווך על המכירה.",
+  answer: "הפרסום הוא בחבילה ל-4 חודשים בתשלום מראש, עד 4 תשלומים, ואין עמלת תיווך על המכירה.",
   lines: [
-    `${PRICING_PLANS.map((p) => `${p.name}: ${priceLabel(p.price)}`).join(" · ")}, לתקופה של ${periodLabel(PRICING_PLANS[0])}, בתשלום אחד. המחירים כוללים מע״מ.`,
+    `${PRICING_PLANS.map((p) => `${p.name}: ${priceLabel(p.price)}`).join(" · ")}, לתקופה של ${periodLabel(PRICING_PLANS[0])}, עד 4 תשלומים. המחירים כוללים מע״מ.`,
     GO_LIVE_TEXT,
     "התשלום על חבילה סופי ואינו מוחזר בשום מקרה.",
   ],
