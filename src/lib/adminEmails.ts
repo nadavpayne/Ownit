@@ -3,6 +3,7 @@ import { formatPhone, formatPrice, type ListingPrice } from "@/lib/format";
 import { button, layout, row, siteUrl, table } from "@/lib/leadEmails";
 import { trafficSourceLabel } from "@/lib/leadSource";
 import { getListingPath, type ListingPathData } from "@/lib/seo/slugs";
+import { getPricingPlan, installmentsLabel, priceLabel } from "@/lib/pricing";
 
 const TYPE_LABELS: Record<string, string> = {
   SALE: "עסק למכירה",
@@ -61,10 +62,19 @@ export function adminNewListingEmail(listing: {
   trafficReferrer: string | null;
   utmSource: string | null;
   utmCampaign: string | null;
+  tier: string;
+  planAmount: number | null;
+  planInstallments: number | null;
 }): { subject: string; html: string } {
   const base = siteUrl();
   const { seller } = listing;
+  const planName = getPricingPlan(listing.tier)?.name ?? listing.tier;
+  const planPrice =
+    listing.planAmount == null
+      ? ""
+      : ` · ${priceLabel(listing.planAmount)}${listing.planAmount > 0 && listing.planInstallments ? ` (${installmentsLabel(listing.planInstallments)})` : ""}`;
   const rows = [
+    row("מסלול", `<strong>${escapeHtml(planName)}</strong>&rlm;${planPrice}`),
     row("עסק", escapeHtml(listing.title)),
     row("סוג", TYPE_LABELS[listing.type] ?? listing.type),
     row("קטגוריה", escapeHtml(listing.category.name)),
@@ -78,7 +88,7 @@ export function adminNewListingEmail(listing: {
   ];
 
   return {
-    subject: `עסק חדש ממתין לאישור: ${listing.title}`,
+    subject: `עסק חדש ממתין לאישור (${planName}): ${listing.title}`,
     html: layout(
       "עסק חדש ממתין לאישור",
       `<p style="margin:0 0 16px">העסק עדיין לא מוצג באתר. אחרי שתאשרו אותו הוא יתפרסם.</p>
