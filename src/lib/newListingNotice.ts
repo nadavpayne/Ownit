@@ -23,6 +23,9 @@ export async function notifyAdminNewListing(listingId: string): Promise<void> {
       trafficReferrer: true,
       utmSource: true,
       utmCampaign: true,
+      tier: true,
+      planAmount: true,
+      planInstallments: true,
       _count: { select: { verificationDocuments: true } },
     },
   });
