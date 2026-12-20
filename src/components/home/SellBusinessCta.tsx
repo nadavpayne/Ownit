@@ -5,7 +5,7 @@ import { getVisitorStats, pickVisitorHighlight } from "@/lib/cloudflareVisitors"
 
 /**
  * The invitation to list a business, right under the hero, with live traffic as proof: unique visitors from
- * Cloudflare, only when 1,000 or more (the last 24 hours, else a recent day that reached it, with its date;
+ * Cloudflare, only when 1,000 or more (the last 24 hours, else a recent day that reached it, as "ביום" with no date (owner's choice);
  * lib/cloudflareVisitors), or last week's page views when there is no such count.
  * A card on phones, a strip from md up.
  */
@@ -25,7 +25,7 @@ export async function SellBusinessCta() {
               {highlight ? (
                 <>
                   <strong className="font-bold text-navy-900">{highlight.visitors.toLocaleString("en-US")}</strong> מבקרים באתר{" "}
-                  {highlight.date ? `ב-${formatDayMonth(highlight.date)}` : "ב-24 השעות האחרונות"}
+                  {highlight.date ? "ביום" : "ב-24 השעות האחרונות"}
                 </>
               ) : (
                 <>
@@ -43,12 +43,6 @@ export async function SellBusinessCta() {
       </div>
     </section>
   );
-}
-
-/** "2026-12-18" → "18.12" */
-function formatDayMonth(isoDate: string) {
-  const [, month, day] = isoDate.split("-");
-  return `${Number(day)}.${Number(month)}`;
 }
 
 /** A small green dot that gently pulses, like a "live" indicator; still for visitors who prefer reduced motion. */

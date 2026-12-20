@@ -88,7 +88,7 @@ export const getVisitorStats = unstable_cache(fetchVisitorStats, ["cf-visitor-st
 
 /**
  * What the home page shows: the last 24 hours when that is 1,000 or more. Otherwise one of the recent full days
- * that reached 1,000, labelled with its own date, taking turns every 5 minutes. Null when no count reaches 1,000.
+ * that reached 1,000 (shown as "per day", no date, at the owner's request), taking turns every 5 minutes. Null when no count reaches 1,000.
  */
 export type VisitorHighlight = { visitors: number; date: string | null };
 
