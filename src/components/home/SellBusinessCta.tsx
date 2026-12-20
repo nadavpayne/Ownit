@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { WEEKLY_VIEWS } from "@/lib/siteTraffic";
-import { getVisitorsLast24h } from "@/lib/cloudflareVisitors";
+import { getVisitorStats, pickVisitorHighlight } from "@/lib/cloudflareVisitors";
 
 /**
- * The invitation to list a business, right under the hero, with live traffic as proof: unique visitors in the
- * last 24 hours from Cloudflare (refreshed every 5 minutes), or last week's page views if Cloudflare isn't reachable.
+ * The invitation to list a business, right under the hero, with live traffic as proof: unique visitors from
+ * Cloudflare, only when 1,000 or more (the last 24 hours, else a recent day that reached it, with its date;
+ * lib/cloudflareVisitors), or last week's page views when there is no such count.
  * A card on phones, a strip from md up.
  */
 export async function SellBusinessCta() {
-  const visitors = await getVisitorsLast24h();
+  const highlight = pickVisitorHighlight(await getVisitorStats());
   return (
     // Negative margin: pulls in the next section's own top padding, for an even gap either side
     <section className="-mb-3 px-4 pt-5 md:mx-auto md:mb-0 md:max-w-6xl md:pt-8">
@@ -21,9 +22,10 @@ export async function SellBusinessCta() {
           <p className="flex items-center gap-2">
             <LiveDot />
             <span>
-              {visitors ? (
+              {highlight ? (
                 <>
-                  <strong className="font-bold text-navy-900">{visitors.toLocaleString("en-US")}</strong> מבקרים באתר ב-24 השעות האחרונות
+                  <strong className="font-bold text-navy-900">{highlight.visitors.toLocaleString("en-US")}</strong> מבקרים באתר{" "}
+                  {highlight.date ? `ב-${formatDayMonth(highlight.date)}` : "ב-24 השעות האחרונות"}
                 </>
               ) : (
                 <>
@@ -41,6 +43,12 @@ export async function SellBusinessCta() {
       </div>
     </section>
   );
+}
+
+/** "2026-12-18" → "18.12" */
+function formatDayMonth(isoDate: string) {
+  const [, month, day] = isoDate.split("-");
+  return `${Number(day)}.${Number(month)}`;
 }
 
 /** A small green dot that gently pulses, like a "live" indicator; still for visitors who prefer reduced motion. */
