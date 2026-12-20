@@ -17,8 +17,9 @@ export async function SellBusinessCta() {
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:flex md:items-center md:justify-between md:gap-8 md:px-8">
         <div>
         <h2 className="text-lg font-bold text-slate-800 md:text-xl">מוכרים עסק?</h2>
-        {/* Exactly two lines, never wrapping: the font shrinks a little on narrow phones (about 12px at 360px wide) */}
+        {/* Two lines (plus the small source note), never wrapping: the font shrinks a little on narrow phones (about 12px at 360px wide) */}
         <div className="mt-2 space-y-1 whitespace-nowrap text-[clamp(10px,3.3vw,15px)] text-slate-600 md:text-base">
+          <div>
           <p className="flex items-center gap-2">
             <LiveDot />
             <span>
@@ -34,6 +35,13 @@ export async function SellBusinessCta() {
               )}
             </span>
           </p>
+          {/* Small source note under the count (owner's request, 20.12): lined up with the text, past the dot */}
+          {highlight && (
+            <p className="ps-[18px] text-[10px] leading-tight text-slate-400 md:text-xs">
+              מקור הנתונים: <span dir="ltr">Cloudflare Analytics</span>
+            </p>
+          )}
+          </div>
           <p>הציגו את העסק לקונים רציניים&nbsp;– בלי עמלת תיווך</p>
         </div>
         </div>
