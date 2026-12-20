@@ -245,3 +245,9 @@ export async function suggestListings(leadId: string, listingIds: string[]): Pro
   refresh(leadId);
   return result.sent ? { success: true } : { success: true, warning: EMAIL_NOT_CONFIGURED };
 }
+
+/** New buyer inquiries, for the badge beside "ניהול" in the site header. 0 for anyone but an admin. */
+export async function newLeadCount(): Promise<number> {
+  if (!(await adminId())) return 0;
+  return prisma.lead.count({ where: { status: "NEW" } });
+}

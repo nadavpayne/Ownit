@@ -1,11 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
 import { Logo } from "@/components/layout/Logo";
 import { SKIP_SESSION_PING_ATTR } from "@/components/providers/SessionActivity";
+import { newLeadCount } from "@/actions/leadAdmin";
+
+/** The count of new buyer inquiries beside "ניהול"; hidden at 0. */
+function LeadBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span className="ms-1.5 rounded-full bg-brand-600 px-2 py-0.5 text-xs font-semibold text-white" aria-label={`${count} פניות חדשות`}>
+      {count}
+    </span>
+  );
+}
 
 const NAV_LINKS = [
   { href: "/businesses", label: "עסקים למכירה" },
@@ -19,6 +30,22 @@ export function Navbar({ listingCount }: { listingCount: number }) {
   const { data: session, status } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
+  const isAdmin = status === "authenticated" && session?.user?.role === "ADMIN";
+  const [leads, setLeads] = useState(0);
+
+  // Admins only: fetched in the browser so the shared header stays cached for everyone else.
+  // Re-read on each page change, so handling a lead updates the badge.
+  useEffect(() => {
+    if (!isAdmin) return;
+    let cancelled = false;
+    newLeadCount()
+      .then((n) => !cancelled && setLeads(n))
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, pathname]);
 
   // Always land on the home page: reloading the current one can 404, e.g. on your own listing
   // that is still awaiting approval and only visible to you. Navigate client-side, as a
@@ -85,9 +112,10 @@ export function Navbar({ listingCount }: { listingCount: number }) {
               {session.user?.role === "ADMIN" && (
                 <Link
                   href="/admin"
-                  className="text-sm font-medium text-slate-700 hover:text-brand-600"
+                  className="flex items-center text-sm font-medium text-slate-700 hover:text-brand-600"
                 >
                   ניהול
+                  <LeadBadge count={isAdmin ? leads : 0} />
                 </Link>
               )}
               <Link href="/my-businesses" className="text-sm font-medium text-slate-700 hover:text-brand-600">
@@ -152,6 +180,7 @@ export function Navbar({ listingCount }: { listingCount: number }) {
                     onClick={() => setMenuOpen(false)}
                   >
                     ניהול
+                    <LeadBadge count={isAdmin ? leads : 0} />
                   </Link>
                 )}
                 <Link href="/my-businesses" className="text-sm font-medium text-slate-700" onClick={() => setMenuOpen(false)}>
