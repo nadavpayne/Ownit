@@ -19,6 +19,8 @@ export async function SellBusinessCta() {
         <h2 className="text-lg font-bold text-slate-800 md:text-xl">מוכרים עסק?</h2>
         {/* Two lines (plus the small source note), never wrapping: the font shrinks a little on narrow phones (about 12px at 360px wide) */}
         <div className="mt-2 space-y-1 whitespace-nowrap text-[clamp(10px,3.3vw,15px)] text-slate-600 md:text-base">
+          {/* Pitch first, then the live count with its source (owner's order, 20.12) */}
+          <p>הציגו את העסק לקונים רציניים&nbsp;– בלי עמלת תיווך</p>
           <div>
           <p className="flex items-center gap-2">
             <LiveDot />
@@ -42,7 +44,6 @@ export async function SellBusinessCta() {
             </p>
           )}
           </div>
-          <p>הציגו את העסק לקונים רציניים&nbsp;– בלי עמלת תיווך</p>
         </div>
         </div>
         <Link href="/add-business" className="mt-4 block md:mt-0 md:shrink-0">
