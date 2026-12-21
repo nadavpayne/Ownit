@@ -64,9 +64,10 @@ export default async function HomePage() {
         <div className="relative">
           <h1 className={`mx-auto max-w-3xl text-lg font-extrabold leading-tight ${HERO_TITLE_SHADOW} md:text-4xl`}>
             המקום למכור ולקנות עסקים בישראל<br />
-            {/* "100% ללא תיווך" with an orange 100% and a centered orange underline, 80% of the line wide */}
-            <span className="relative mt-1 inline-block pb-1.5 text-2xl after:absolute after:inset-x-[10%] after:bottom-0 after:h-1 after:bg-brand-400 md:mt-2 md:pb-2.5 md:text-5xl md:after:h-1.5">
+            {/* "100% ללא תיווך" with an orange 100% and a centered, hand-drawn orange underline, 80% of the line wide */}
+            <span className="relative mt-1 inline-block pb-2 text-2xl md:mt-2 md:pb-3 md:text-5xl">
               <span dir="ltr" className="text-brand-400">100%</span>{" "}ללא תיווך
+              <HeroUnderline />
             </span>
           </h1>
           <p className="mx-auto mt-1.5 max-w-xl text-[11px] text-white/90 text-shadow-[0_1px_6px_rgb(0_0_0_/_45%)] md:mt-4 md:text-base">
@@ -169,3 +170,55 @@ export default async function HomePage() {
     </>
   );
 }
+
+// Two loose marker strokes, drawn right to left (RTL) so they also animate in that direction
+const UNDERLINE_STROKES = [
+  { d: "M195 5 C140 2.5 60 3.5 5 6.5", width: 3.5, delay: "200ms" },
+  { d: "M185 12.5 C140 10.5 80 11 20 14", width: 2.8, delay: "650ms" },
+];
+
+/**
+ * Hero underline: two hand-drawn strokes that draw themselves in on load, then a light
+ * glint sweeps along them from right to left every few seconds.
+ * The glint is a userSpace gradient band whose x1/x2 slide past the line (SMIL, so Safari moves it too);
+ * it is hidden for users who prefer reduced motion, since SMIL ignores that setting.
+ */
+function HeroUnderline() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 200 16"
+      className="absolute inset-x-[10%] bottom-0 w-[80%] translate-y-[40%] overflow-visible"
+    >
+      <defs>
+        <linearGradient id="hero-underline-glint" gradientUnits="userSpaceOnUse" x1="200" y1="0" x2="260" y2="0">
+          <stop offset="0" stopColor="#fff7ed" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#fff7ed" stopOpacity="0.95" />
+          <stop offset="1" stopColor="#fff7ed" stopOpacity="0" />
+          <animate attributeName="x1" values="200;-60;-60" keyTimes="0;0.6;1" dur="4s" begin="1.4s" repeatCount="indefinite" />
+          <animate attributeName="x2" values="260;0;0" keyTimes="0;0.6;1" dur="4s" begin="1.4s" repeatCount="indefinite" />
+        </linearGradient>
+      </defs>
+      {UNDERLINE_STROKES.map((s) => (
+        <path
+          key={s.d}
+          d={s.d}
+          pathLength={1}
+          fill="none"
+          stroke="var(--color-brand-400)"
+          strokeWidth={s.width}
+          strokeLinecap="round"
+          strokeDasharray="1"
+          className="motion-safe:animate-[underline-draw_700ms_ease-out_both]"
+          style={{ animationDelay: s.delay }}
+        />
+      ))}
+      <g className="motion-reduce:hidden">
+        {UNDERLINE_STROKES.map((s) => (
+          <path key={s.d} d={s.d} fill="none" stroke="url(#hero-underline-glint)" strokeWidth={s.width} strokeLinecap="round" />
+        ))}
+      </g>
+    </svg>
+  );
+}
+

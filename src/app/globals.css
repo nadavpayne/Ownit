@@ -82,3 +82,10 @@ body {
     opacity: 0;
   }
 }
+
+/* Hero "100% ללא תיווך" underline strokes draw themselves in (paths use pathLength=1, dasharray 1) */
+@keyframes underline-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
