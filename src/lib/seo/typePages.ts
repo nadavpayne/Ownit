@@ -1,5 +1,5 @@
 // Landing pages for one kind of business ("פיצריות למכירה"), at /businesses/type/{slug}. A page covers
-// one or more categories (מאפיות: מאפייה and בורקס). The fixed "type" segment can't collide with
+// one or more categories (מאפיות: מאפייה, בורקס and קונדיטוריה). The fixed "type" segment can't collide with
 // /businesses/category/{group}/{city} or with a listing URL (those always end in a number).
 // Text only, no UI: the page is components/business/search/TypeLanding.
 
@@ -66,11 +66,13 @@ const BAKERY_ANSWERS = {
   price: "אין מחיר אחד: המחיר תלוי במחזור, ברווח, בציוד, במיקום ובחוזה, ובכל מודעה ב-Ownit מופיע המחיר המבוקש של המוכר.",
   handover:
     "\"מסירה\" היא מילה שמוכרים משתמשים בה כשהם מעבירים את העסק הקיים לבעלים חדשים, ובפועל מה שכלול בעסקה משתנה ממודעה למודעה, אז תמיד שואלים מה בדיוק עובר.",
+  patisserie:
+    "כן, כשבעלים של קונדיטוריה מפרסמים אותה ב-Ownit היא מופיעה בעמוד הזה, לצד המאפיות ובתי המאפה. קונדיטוריה שהיא גם בית קפה יכולה להופיע בעמוד בתי הקפה למכירה.",
   fee: "לא, ב-Ownit אין עמלת תיווך – הקונה והמוכר מדברים ישירות.",
 };
 
 const bakery: TypePage = {
-  categories: ["bakery", "bourekas"],
+  categories: ["bakery", "bourekas", "patisserie"],
   linkName: "מאפיות למכירה",
   // Both spellings up front (analyst 30.11.2026: "מאפייה למכירה" at 9, "מאפיה למכירה" fell to 25)
   title: "מאפייה / מאפיה למכירה – מאפיות ישירות מהבעלים",
@@ -79,7 +81,8 @@ const bakery: TypePage = {
   heading: "מאפיות למכירה – ישירות מהבעלים",
   intro:
     "מחפשים מאפייה (או מאפיה) למכירה? כאן מרוכזות מאפיות ובתי מאפה שבעלי העסק עצמם מפרסמים ב-Ownit. אתם רואים את המחיר המבוקש, העיר והפרטים, ופונים למוכר בלי מתווך באמצע ובלי עמלת תיווך.",
-  resultsHeading: () => "מאפיות ובתי מאפה שמוצעים עכשיו למכירה",
+  // "קונדיטוריה למכירה" and "מאפייה למסירה" are searched too (researcher 23.12.2026)
+  resultsHeading: () => "מאפיות, קונדיטוריות ובתי מאפה למכירה ולמסירה",
   afterResults: {
     text: "לא מצאתם מה שחיפשתם? אפשר לראות גם את כל עסקי המזון והמסעדות למכירה.",
     link: { label: "עסקי המזון והמסעדות למכירה", href: RESTAURANTS },
@@ -148,6 +151,10 @@ const bakery: TypePage = {
           text: "המחיר המבוקש הוא נקודת פתיחה. מה שקובע בסוף הוא מה שהמסמכים מראים ומה ששני הצדדים מסכימים עליו. אם אתם רוצים כיוון ראשוני לגבי שווי של עסק, אפשר להיעזר במחשבון שווי עסק של Ownit – הוא נותן הערכה כללית בלבד ולא מחליף בדיקה של רואה חשבון.",
           link: { label: "מחשבון שווי עסק", href: "/calculator" },
         },
+        {
+          text: "מתלבטים אם לקנות או להקים? קראו כמה עולה לפתוח מאפייה ומתי עדיף לקנות מאפייה קיימת.",
+          link: { label: "כמה עולה לפתוח מאפייה", href: "/guides/open-or-buy-bakery" },
+        },
       ],
     },
     {
@@ -174,6 +181,11 @@ const bakery: TypePage = {
     { question: "מה לבדוק לפני שקונים מאפייה?", answer: BAKERY_ANSWERS.check },
     { question: "כמה עולה מאפייה למכירה?", answer: BAKERY_ANSWERS.price },
     { question: "מה ההבדל בין מאפייה למכירה למאפייה למסירה?", answer: BAKERY_ANSWERS.handover },
+    {
+      question: "יש גם קונדיטוריות למכירה?",
+      answer: BAKERY_ANSWERS.patisserie,
+      link: { label: "בתי הקפה למכירה", href: "/businesses/type/cafe" },
+    },
     { question: "יש עמלת תיווך ב-Ownit?", answer: BAKERY_ANSWERS.fee },
   ],
   faqHeading: "שאלות נפוצות על מאפיות למכירה",
