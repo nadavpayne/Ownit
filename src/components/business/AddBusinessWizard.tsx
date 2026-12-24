@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { startCheckout, type StartCheckoutResult } from "@/actions/checkout";
+import type { StartCheckoutResult } from "@/actions/checkout";
 import { createBusiness } from "@/actions/business";
+import { submitListing } from "@/lib/submitListing";
+import { shrinkPhoto, shrinkPhotos } from "@/lib/shrinkPhoto";
 import { PAYMENTS_ENABLED } from "@/lib/payments/enabled";
 import { getPricingPlan, type PlanId } from "@/lib/pricing";
 import { trackEvent } from "@/lib/trackEvent";
@@ -449,14 +451,13 @@ export function AddBusinessWizard({
     formData.set("installments", String(choice.installments));
     formData.set("termsAccepted", String(choice.termsAccepted));
 
-    const result = await startCheckout(formData);
+    const result = await submitListing(formData);
     if (result.success) {
       // The listing is saved now; the payment page (a full page load) comes next
       await trackMetaEventBeforeLeaving("SubmitApplication");
       clearDraft();
-      // Not when leaving for the payment page: leaving cancels the refresh, and Next then reloads
-      // /add-business in its place, which wins over the payment page (seen on phones, 28.11.2026)
-      if (!result.checkoutUrl) router.refresh();
+      // No router.refresh() here: in a tab from before a deploy Next answers it with a full reload of
+      // /add-business, in place of the success screen or (seen on phones, 28.11.2026) the payment page
     }
     return result;
   }
@@ -489,7 +490,7 @@ export function AddBusinessWizard({
     else void publishFree();
   }
 
-  /** The listing's fields and files as FormData, with photos uploaded first when needed; an error message if that failed. */
+  /** The listing's fields and files as FormData, with large photos made smaller; an error message if that failed. */
   async function listingFormData(): Promise<FormData | string> {
     const formData = new FormData();
     appendTrafficSource(formData);
@@ -521,8 +522,8 @@ export function AddBusinessWizard({
     formData.set("financialsVisibility", state.financialsVisibility);
 
     state.verificationDocuments.forEach((file) => formData.append("verificationDocuments", file));
-    if (state.mainImage) formData.set("mainImage", state.mainImage);
-    state.galleryImages.forEach((file) => formData.append("galleryImages", file));
+    if (state.mainImage) formData.set("mainImage", await shrinkPhoto(state.mainImage));
+    (await shrinkPhotos(state.galleryImages)).forEach((file) => formData.append("galleryImages", file));
 
     return formData;
   }

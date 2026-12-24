@@ -52,8 +52,16 @@ export function PlanStep({
       return;
     }
     setPaying(true);
-    setError(await onPay());
-    setPaying(false);
+    setError(null);
+    try {
+      setError(await onPay());
+    } catch (error) {
+      console.error(error);
+      setError("משהו השתבש והמודעה לא נשלחה. הפרטים והתמונות עדיין כאן, אפשר לנסות שוב.");
+    } finally {
+      // Whatever happens, the button never stays on "שומר..."
+      setPaying(false);
+    }
   }
 
   return (
