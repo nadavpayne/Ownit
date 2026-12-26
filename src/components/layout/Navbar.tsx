@@ -108,7 +108,7 @@ export function Navbar({ listingCount }: { listingCount: number }) {
         </Link>
       </nav>
 
-      <nav className={`mx-auto hidden h-16 max-w-6xl items-center justify-between px-4 lg:flex ${overPhoto ? "[&_a.text-slate-600:not(:hover)]:text-navy-900 [&_a.text-slate-700:not(:hover)]:text-navy-900" : ""}`}>
+      <nav className={`mx-auto hidden h-16 max-w-6xl items-center justify-between px-4 lg:flex ${overPhoto ? "[&_a.text-slate-600:not(:hover)]:text-[#0a2d4a] [&_a.text-slate-700:not(:hover)]:text-[#0a2d4a]" : ""}`}>
         <Link href="/">
           <Logo height={30} />
         </Link>
