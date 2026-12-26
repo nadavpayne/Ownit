@@ -7,7 +7,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { getRegionCities, type RegionValue } from "@/lib/regions";
 import { getListingPath } from "@/lib/seo/slugs";
 import { typesForGroupSlug } from "@/lib/listingTypeGroups";
-import { activePlanWhere, activeTier, lastBump, SHOWCASE_FAST_ORDER, sortByTier } from "@/lib/listingTiers";
+import { activePlanWhere, activeTier, lastBump, SHOWCASE_FAST_ORDER, sortByTier, withShownTier } from "@/lib/listingTiers";
 
 // Public queries use explicit `select`s so the private contact fields
 // (contactName / contactEmail / contactPhone) can never leak into public pages.
@@ -249,7 +249,9 @@ async function searchWhere(filters: BusinessSearchFilters): Promise<Prisma.Busin
 }
 
 export async function searchBusinesses(filters: BusinessSearchFilters) {
-  const where = await searchWhere(filters);
+  // Listings in the home page's "עסקים נבחרים" show as מכירה מהירה here too
+  const [where, home] = await Promise.all([searchWhere(filters), getFeaturedBusinesses()]);
+  const homeIds = home.map((b) => b.id);
 
   if (filters.sort === "profit_desc") {
     // Sorted here, not in SQL: only public profits may decide the order (sorting on
@@ -265,7 +267,7 @@ export async function searchBusinesses(filters: BusinessSearchFilters) {
     });
     const publicProfit = (row: (typeof rows)[number]) =>
       row.financials?.financialsVisibility === "EXACT" ? (row.financials.ownerMonthlyProfit ?? -Infinity) : -Infinity;
-    return rows
+    return withShownTier(rows, homeIds)
       .map((row) => ({ row, profit: publicProfit(row) }))
       // Equal (incl. both -Infinity) → 0, keeping newest first; the sort is stable
       .sort((a, b) => (a.profit === b.profit ? 0 : b.profit - a.profit))
@@ -288,8 +290,10 @@ export async function searchBusinesses(filters: BusinessSearchFilters) {
     select: CARD_SELECT,
     orderBy,
   });
-  // On the default order, listings on a paid package come first and listings added by the Ownit team last
-  return filters.sort === "price_asc" || filters.sort === "price_desc" ? rows : listedByOwnitLast(sortByTier(rows));
+  // On the default order, promoted listings come first and ordinary listings added by the Ownit team last
+  return filters.sort === "price_asc" || filters.sort === "price_desc"
+    ? withShownTier(rows, homeIds)
+    : sortByTier(listedByOwnitLast(rows), homeIds);
 }
 
 export async function countBusinesses(filters: BusinessSearchFilters) {

@@ -3,7 +3,6 @@ import { Fragment, type ReactNode } from "react";
 import { BusinessCard } from "@/components/business/BusinessCard";
 import { TierCard } from "@/components/business/TierCard";
 import { AlertPromptCard } from "@/components/business/search/AlertPromptCard";
-import { activeTier } from "@/lib/listingTiers";
 import { getDescriptionSnippets } from "@/lib/tierCardQueries";
 import { BusinessSearch } from "@/components/business/search/BusinessSearch";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -63,9 +62,8 @@ export async function BrowseView({
     getBrowseData(),
     searchBusinesses(toBusinessFilters(state)),
   ]);
-  // Listings on the מכירה מהירה and מודגש packages get the bigger TierCard with a description
-  const tierOf = (b: (typeof businesses)[number]) => activeTier(b);
-  const snippets = await getDescriptionSnippets(businesses.filter((b) => tierOf(b) !== "basic").map((b) => b.id));
+  // Listings shown as מכירה מהירה or מודגש (lib/listingTiers) get the bigger TierCard with a description
+  const snippets = await getDescriptionSnippets(businesses.filter((b) => b.shownTier !== "basic").map((b) => b.id));
 
   return (
     <>
@@ -110,7 +108,7 @@ export async function BrowseView({
         ) : (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {businesses.map((business, i) => {
-              const tier = tierOf(business);
+              const tier = business.shownTier;
               const card =
                 tier === "basic" ? (
                   <BusinessCard

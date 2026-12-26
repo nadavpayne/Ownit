@@ -127,6 +127,7 @@ export async function setFeatured(businessId: string, featured: boolean): Promis
   await prisma.business.update({ where: { id: businessId }, data: { isFeatured: featured, featuredAt: featured ? new Date() : null } });
 
   revalidatePath("/businesses/[id]", "page");
+  revalidatePath("/businesses");
   revalidatePath("/");
   return { success: true };
 }
