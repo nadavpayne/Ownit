@@ -1,10 +1,10 @@
 // Google Maps JavaScript API (Places API (New) + Maps), loaded on demand in the browser.
-// Used by the address field in the add-business wizard and the edit form.
+// Used by the address field in the add-business wizard and the edit form, and the home page's map.
 //
 //   NEXT_PUBLIC_GOOGLE_MAPS_API_KEY  — browser key; restrict it to the site's domains and to
 //                                      "Maps JavaScript API" + "Places API (New)" in Google Cloud.
 //
-// Without the key the address field is a plain text input (see AddressAutocomplete).
+// Without the key the address field is a plain text input (see AddressAutocomplete) and the home page has no map.
 
 export const GOOGLE_MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
 
@@ -34,8 +34,27 @@ type PlacesLibrary = {
   };
 };
 export type MapsLibrary = {
-  Map: new (el: HTMLElement, options: Record<string, unknown>) => { setCenter(c: LatLng): void; setZoom(z: number): void };
+  Map: new (el: HTMLElement, options: Record<string, unknown>) => GoogleMap;
+  OverlayView: (new () => GoogleOverlay) & { preventMapHitsFrom(el: Element): void };
 };
+export type GoogleMap = {
+  setCenter(c: LatLng): void;
+  panTo(c: LatLng): void;
+  setZoom(z: number): void;
+  getZoom(): number | undefined;
+  fitBounds(bounds: { north: number; south: number; east: number; west: number }, padding?: number): void;
+  addListener(event: string, handler: () => void): { remove(): void };
+};
+/** Base class for drawing our own HTML on the map: subclasses fill in onAdd, draw and onRemove. */
+export type GoogleOverlay = {
+  onAdd(): void;
+  draw(): void;
+  onRemove(): void;
+  setMap(map: GoogleMap | null): void;
+  getPanes(): { overlayMouseTarget: HTMLElement } | null;
+  getProjection(): { fromLatLngToDivPixel(p: unknown): { x: number; y: number } | null } | undefined;
+};
+export type CoreLibrary = { LatLng: new (p: LatLng) => object; ControlPosition: { LEFT_BOTTOM: number } };
 export type MarkerLibrary = {
   Marker: new (options: Record<string, unknown>) => { setPosition(p: LatLng): void; setMap(m: unknown): void };
 };
@@ -44,6 +63,8 @@ declare global {
   interface Window {
     google?: { maps?: { importLibrary(name: string): Promise<unknown> } };
     __ownitMapsReady?: () => void;
+    /** Google calls this when it rejects the key (wrong key, domain or billing) */
+    gm_authFailure?: () => void;
   }
 }
 

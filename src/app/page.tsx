@@ -9,6 +9,7 @@ import { BusinessPeekCarousel } from "@/components/business/BusinessPeekCarousel
 import { SoldStoryCard } from "@/components/business/SoldStoryCard";
 import { CalculatorPromo } from "@/components/home/CalculatorPromo";
 import { FaqSection } from "@/components/home/FaqSection";
+import { BusinessMapSection } from "@/components/home/BusinessMapSection";
 import { DreamAlertStrip } from "@/components/home/DreamAlertStrip";
 import { Button } from "@/components/ui/Button";
 import {
@@ -117,6 +118,8 @@ export default async function HomePage() {
         <h2 className="mb-3 text-center text-lg font-bold text-slate-800">חיפוש לפי תחום</h2>
         <CategoryCarousel groups={categoryGroups} />
       </section>
+
+      <BusinessMapSection />
 
       <DreamAlertStrip />
 

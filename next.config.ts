@@ -13,7 +13,7 @@ const isDev = process.env.NODE_ENV === "development";
 // - media.ownit-il.com: listing photos (the ownit-photos R2 bucket)
 // - challenges.cloudflare.com: the Turnstile bot check on public forms
 // - Google Maps (maps.googleapis.com, places.googleapis.com, gstatic, fonts): the address
-//   suggestions and map on the add-business / edit forms (lib/googleMaps)
+//   suggestions and map on the add-business / edit forms, and the home page's map (lib/googleMaps)
 // - googletagmanager, google-analytics: Google Analytics (components/layout/GoogleAnalytics)
 // - connect.facebook.net, www.facebook.com: the Meta Pixel, after cookie consent (components/layout/MetaPixel)
 const contentSecurityPolicy = [
