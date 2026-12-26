@@ -50,6 +50,7 @@ export async function Footer() {
             )}
             <Column title="כלים ומידע">
               <li><Link href="/add-business" className={LINK}>פרסום עסק</Link></li>
+              <li><Link href="/sell-business" className={LINK}>איך מוכרים ב-Ownit</Link></li>
               <li><Link href="/pricing" className={LINK}>מחירים</Link></li>
               <li><Link href="/calculator" className={LINK}>מחשבון שווי עסק</Link></li>
               <li><Link href="/business-index" className={LINK}>מדד העסקים</Link></li>

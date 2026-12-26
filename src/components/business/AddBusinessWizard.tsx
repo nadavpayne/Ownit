@@ -799,12 +799,6 @@ export function AddBusinessWizard({
                 </span>
               </button>
             )}
-            {/* New tab, so the half-filled wizard isn't lost */}
-            {state.type !== "RENT" && (
-              <Link href="/guides/business-valuation-for-sale" target="_blank" className="mt-2 inline-block text-sm text-brand-700 underline underline-offset-2 hover:text-brand-800">
-                איך קובעים מחיר מבוקש?
-              </Link>
-            )}
             {calculatorOpen && (
               <CalculatorDialog
                 groups={categoryGroups.map((g) => ({ id: g.id, slug: g.slug, name: g.name }))}
@@ -838,10 +832,6 @@ export function AddBusinessWizard({
               aria-describedby="description-help"
             />
             <p id="description-help" className="mt-1 text-xs text-slate-500">{ADDRESS_PRIVACY_HINT}</p>
-            {/* New tab, so the wizard stays as it is */}
-            <Link href="/guides/advertise-business-for-sale" target="_blank" className="mt-2 inline-block text-sm font-semibold text-brand-700 underline-offset-2 hover:underline">
-              איך לכתוב מודעה שעובדת
-            </Link>
           </StepShell>
         )}
 

@@ -14,7 +14,8 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: Entry["ch
   { path: "/", priority: 1.0, changeFrequency: "daily" },
   { path: "/businesses", priority: 0.9, changeFrequency: "daily" },
   { path: "/businesses/without-broker", priority: 0.7, changeFrequency: "daily" },
-  { path: "/add-business", priority: 0.7, changeFrequency: "monthly" },
+  // Not /add-business: signed-out visitors, crawlers included, are redirected from it to /register (noindex)
+  { path: "/sell-business", priority: 0.7, changeFrequency: "monthly" },
   { path: "/calculator", priority: 0.7, changeFrequency: "monthly" },
   { path: "/business-index", priority: 0.7, changeFrequency: "daily" },
   { path: "/dream-business", priority: 0.6, changeFrequency: "monthly" },

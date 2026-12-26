@@ -1,10 +1,10 @@
 import { FAQ_ITEMS } from "@/components/faq/faqItems";
 import { GO_LIVE_TEXT, INQUIRY_PROMISE, PRICING_PLANS, planPriceText } from "@/lib/pricing";
 
-// Text under the wizard on /add-business, and its FAQPage structured data.
+// Text of /sell-business and its FAQPage structured data, and the meta description of /add-business.
 // Pricing comes from lib/pricing, like the main FAQ. Every claim here has to match what the product does.
 
-/** Meta description */
+/** Meta description of /add-business */
 export const ADD_BUSINESS_DESCRIPTION =
   "פרסמו את העסק שלכם למכירה ב-Ownit מול קונים רציניים. מדברים ישירות עם הקונה, בחבילת פרסום לארבעה חודשים ובלי עמלת תיווך על המכירה.";
 
