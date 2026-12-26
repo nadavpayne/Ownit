@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { socialMetadata } from "@/lib/seo/social";
 import { auth } from "@/lib/auth";
@@ -8,10 +7,7 @@ import { getCategoryGroups, getCities } from "@/lib/queries";
 import { getComparablesByGroup } from "@/lib/valuationQueries";
 import { AddBusinessWizard } from "@/components/business/AddBusinessWizard";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
-import { SellExplainer } from "@/components/business/SellExplainer";
-import { JsonLd } from "@/components/seo/JsonLd";
-import { faqJsonLd } from "@/lib/seo/jsonLd";
-import { ADD_BUSINESS_DESCRIPTION, SELL_FAQ } from "@/content/addBusiness/sellContent";
+import { ADD_BUSINESS_DESCRIPTION } from "@/content/addBusiness/sellContent";
 import { getPricingPlan } from "@/lib/pricing";
 import { isFastFull } from "@/lib/payments/fastCap";
 
@@ -53,7 +49,6 @@ export default async function AddBusinessPage({ searchParams }: { searchParams: 
 
   return (
     <div>
-      <JsonLd data={faqJsonLd(SELL_FAQ)} />
       {/* Same photo header as the home page and /businesses, above every wizard step */}
       <div className="relative overflow-hidden py-8 text-center text-white md:py-10">
         <HeroBackground imageClassName="object-cover object-[center_62%]" />
@@ -80,11 +75,7 @@ export default async function AddBusinessPage({ searchParams }: { searchParams: 
         initialPlan={initialPlan}
         fastFull={fastFull}
       />
-      <p className="mx-auto max-w-3xl px-4 pt-6 text-center text-sm text-slate-600">
-        לפני שמפרסמים, כדאי לקרוא את{" "}
-        <Link href="/guides/selling-a-business-in-israel" className="font-semibold text-brand-700 underline-offset-2 hover:underline">המדריך המלא למכירת עסק</Link>
-      </p>
-      <SellExplainer />
+      {/* Nothing under the form on purpose (owner's request 26.12): how selling works is on /sell-business */}
     </div>
   );
 }
