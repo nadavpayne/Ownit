@@ -1,6 +1,7 @@
 "use client";
 
 import { BADGE_LABELS, formatInstallment, installmentsLabel, monthlyPrice, periodLabel, priceLabel, type PricingPlan } from "@/lib/pricing";
+import { formatNumber } from "@/lib/format";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { PlanIllustration } from "./PlanIllustration";
@@ -16,6 +17,7 @@ export function PlanTierCard({
   action,
   footnote,
   soldOut = false,
+  instagramFollowers = null,
   className = "",
 }: {
   plan: PricingPlan;
@@ -26,6 +28,8 @@ export function PlanTierCard({
   footnote?: string;
   /** No slot free (מכירה מהירה is capped): shown greyed out, can't be picked */
   soldOut?: boolean;
+  /** Live follower count, shown next to the Instagram benefits; null shows nothing */
+  instagramFollowers?: number | null;
   className?: string;
 }) {
   const recommended = plan.badge === "recommended";
@@ -71,7 +75,15 @@ export function PlanTierCard({
           {plan.benefits.map((benefit) => (
             <li key={benefit} className="flex items-start gap-2 text-sm text-slate-700">
               <span aria-hidden="true" className="text-emerald-600">✓</span>
-              {benefit}
+              <span>
+                {benefit}
+                {instagramFollowers !== null && benefit.includes("אינסטגרם") && (
+                  <span className="ms-1.5 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-800">
+                    <span aria-hidden="true" className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none" />
+                    {formatNumber(instagramFollowers)} עוקבים
+                  </span>
+                )}
+              </span>
             </li>
           ))}
         </ul>
