@@ -42,6 +42,7 @@ assert.equal(mall.listings.length, 2);
 assert.equal(splitZoom(mall, 15), null, "listings at the same address open as a list");
 
 assert.deepEqual(searchListings(all, "פיצריה חיפה").map((l) => l.id), ["4"], "every word must match");
+assert.deepEqual(searchListings(all, "פיצה").map((l) => l.id), ["4"], "the map understands words like the results page (lib/textSearch)");
 assert.deepEqual(searchListings(all, "ירושלים 57").map((l) => l.id), ["1"], "a public address can be searched");
 assert.equal(searchListings(all, "  ").length, all.length);
 

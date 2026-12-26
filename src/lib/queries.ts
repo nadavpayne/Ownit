@@ -1,4 +1,4 @@
-import { DIGITAL_GROUP_SLUG, PRE_REVENUE_CATEGORY_SLUG } from "@/lib/validations/business";
+import { BUSINESS_TYPE_LABELS, DIGITAL_GROUP_SLUG, PRE_REVENUE_CATEGORY_SLUG } from "@/lib/validations/business";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import type { ListingPrice } from "@/lib/format";
@@ -8,6 +8,7 @@ import { getRegionCities, type RegionValue } from "@/lib/regions";
 import { getListingPath } from "@/lib/seo/slugs";
 import { homeCategoryOrder } from "@/lib/homeCategories";
 import { typesForGroupSlug } from "@/lib/listingTypeGroups";
+import { searchText } from "@/lib/textSearch";
 import { activePlanWhere, activeTier, lastBump, SHOWCASE_FAST_ORDER, sortByTier, withShownTier } from "@/lib/listingTiers";
 
 // Public queries use explicit `select`s so the private contact fields
@@ -184,7 +185,7 @@ export async function getCities() {
 }
 
 export type BusinessSearchFilters = {
-  /** Free text, matched word by word against title, description, category, field and city */
+  /** Free text: a kind of business, a place, a listing number or any word (lib/textSearch) */
   q?: string;
   region?: RegionValue;
   cityId?: string;
@@ -201,8 +202,6 @@ export type BusinessSearchFilters = {
   sort?: "newest" | "price_asc" | "price_desc" | "profit_desc";
 };
 
-const MAX_QUERY_TERMS = 8;
-
 /** A category group matches by the listing's category, or by its type when that type is also a group (lib/listingTypeGroups). */
 async function groupWhere(groupId: string): Promise<Prisma.BusinessWhereInput> {
   const group = await prisma.categoryGroup.findUnique({ where: { id: groupId }, select: { slug: true } });
@@ -211,27 +210,11 @@ async function groupWhere(groupId: string): Promise<Prisma.BusinessWhereInput> {
   return types.length ? { OR: [byCategory, { type: { in: types } }] } : byCategory;
 }
 
+/** Everything but the free text, which findByText adds */
 async function searchWhere(filters: BusinessSearchFilters): Promise<Prisma.BusinessWhereInput> {
   const and: Prisma.BusinessWhereInput[] = [];
 
   if (filters.groupId) and.push(await groupWhere(filters.groupId));
-
-  // Every word has to appear somewhere, so "פיצה חיפה" finds a pizzeria in Haifa
-  const terms = (filters.q ?? "").split(/\s+/).filter(Boolean).slice(0, MAX_QUERY_TERMS);
-  for (const term of terms) {
-    const contains = { contains: term, mode: "insensitive" as const };
-    and.push({
-      OR: [
-        { title: contains },
-        { description: contains },
-        { category: { name: contains } },
-        { category: { group: { name: contains } } },
-        { city: { name: contains } },
-        // A listing number ("1082" or "#1082") finds that listing; 9 digits keeps it inside Int
-        ...(/^#?\d{1,9}$/.test(term) ? [{ listingNumber: Number(term.replace("#", "")) }] : []),
-      ],
-    });
-  }
 
   if (filters.minProfit !== undefined || filters.maxProfit !== undefined) {
     // Public profits only: filtering on an amount the seller hid would reveal it.
@@ -261,9 +244,42 @@ async function searchWhere(filters: BusinessSearchFilters): Promise<Prisma.Busin
   };
 }
 
+/**
+ * The listings among `where` that fit the free text, by id, with how well they fit; null without a text.
+ * shortcut: reads the text of every listing and matches in memory (one rule with the home page's map);
+ * move to a search index at thousands of listings.
+ */
+async function findByText(q: string | undefined, where: Prisma.BusinessWhereInput): Promise<Map<string, number> | null> {
+  if (!q?.trim()) return null;
+  const rows = await prisma.business.findMany({
+    where,
+    select: {
+      id: true,
+      listingNumber: true,
+      title: true,
+      description: true,
+      type: true,
+      category: { select: { name: true, group: { select: { name: true } } } },
+      city: { select: { name: true } },
+    },
+  });
+  const found = searchText(rows, q, (row) => ({
+    listingNumber: row.listingNumber,
+    title: row.title,
+    description: row.description,
+    // A franchise café is a café by category and a franchise by type
+    category: row.type === "FRANCHISE" ? `${row.category.name} | ${BUSINESS_TYPE_LABELS.FRANCHISE}` : row.category.name,
+    group: row.category.group.name,
+    city: row.city.name,
+  }));
+  return new Map([...found].map(([row, score]) => [row.id, score]));
+}
+
 export async function searchBusinesses(filters: BusinessSearchFilters) {
   // Listings in the home page's "עסקים נבחרים" show as מכירה מהירה here too
-  const [where, home] = await Promise.all([searchWhere(filters), getFeaturedBusinesses()]);
+  const [filtersWhere, home] = await Promise.all([searchWhere(filters), getFeaturedBusinesses()]);
+  const found = await findByText(filters.q, filtersWhere);
+  const where = found ? { id: { in: [...found.keys()] } } : filtersWhere;
   const homeIds = home.map((b) => b.id);
 
   if (filters.sort === "profit_desc") {
@@ -303,14 +319,18 @@ export async function searchBusinesses(filters: BusinessSearchFilters) {
     select: CARD_SELECT,
     orderBy,
   });
-  // On the default order, promoted listings come first and ordinary listings added by the Ownit team last
-  return filters.sort === "price_asc" || filters.sort === "price_desc"
-    ? withShownTier(rows, homeIds)
-    : sortByTier(listedByOwnitLast(rows), homeIds);
+  if (filters.sort === "price_asc" || filters.sort === "price_desc") return withShownTier(rows, homeIds);
+  // On the default order, promoted listings come first and ordinary listings added by the Ownit team last.
+  // With a text, the ordinary ones that fit it best come before those that only mention it.
+  const ordered = listedByOwnitLast(rows);
+  if (found) ordered.sort((a, b) => (found.get(b.id) ?? 0) - (found.get(a.id) ?? 0));
+  return sortByTier(ordered, homeIds);
 }
 
 export async function countBusinesses(filters: BusinessSearchFilters) {
-  return prisma.business.count({ where: await searchWhere(filters) });
+  const where = await searchWhere(filters);
+  const found = await findByText(filters.q, where);
+  return found ? found.size : prisma.business.count({ where });
 }
 
 const CONTACT_SELECT = {

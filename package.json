@@ -19,6 +19,7 @@
     "test:sold-story": "tsx scripts/test-sold-story.ts",
     "test:browse-copy": "tsx scripts/test-browse-copy.ts",
     "test:dream-match": "tsx scripts/test-dream-match.ts",
+    "test:text-search": "tsx scripts/test-text-search.ts",
     "test:business-map": "tsx scripts/test-business-map.ts",
     "test:home-categories": "tsx scripts/test-home-categories.ts",
     "test:indexnow-urls": "tsx scripts/test-indexnow-urls.ts",
