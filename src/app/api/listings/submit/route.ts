@@ -1,5 +1,6 @@
 import { startCheckout, type StartCheckoutResult } from "@/actions/checkout";
 import { auth } from "@/lib/auth";
+import { isSameOrigin } from "@/lib/sameOrigin";
 
 /**
  * Where the add-business wizard sends a new listing (lib/submitListing). A plain address and not the
@@ -23,10 +24,4 @@ export async function POST(request: Request): Promise<Response> {
 
 function reply(result: StartCheckoutResult, status = 200): Response {
   return Response.json(result, { status, headers: { "Cache-Control": "private, no-store" } });
-}
-
-/** Server actions check this by themselves; a route has to do it: only our own pages may submit. */
-function isSameOrigin(request: Request): boolean {
-  const origin = request.headers.get("origin");
-  return !!origin && URL.canParse(origin) && new URL(origin).host === request.headers.get("host");
 }

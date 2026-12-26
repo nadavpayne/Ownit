@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { leaveForPayment } from "@/lib/payments/leaveForPayment";
 import { DEFAULT_PLAN, getPricingPlan, type PlanId } from "@/lib/pricing";
 import type { StartCheckoutResult } from "@/actions/checkout";
 import { InquiryPromise } from "./InquiryPromise";
@@ -38,7 +39,7 @@ export function WizardCheckout({
     const result = await startCheckout(choice);
     if (!result.success) return result.error;
     if (result.checkoutUrl) {
-      window.location.assign(result.checkoutUrl);
+      leaveForPayment(result.checkoutUrl, result.businessId);
       return null;
     }
     setBusinessId(result.businessId);

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getPricingPlan, parseInstallments, planEndDate } from "@/lib/pricing";
+import { PRICING_PLANS, getPricingPlan, parseInstallments, planEndDate } from "@/lib/pricing";
 import { FAST_FULL_MESSAGE, isFastFull } from "@/lib/payments/fastCap";
 import { cardcomConfigured, cardcomTerminal, createPaymentPage, getPaymentResult } from "@/lib/payments/cardcom";
 import { absoluteUrl } from "@/lib/seo/site";
@@ -68,7 +68,7 @@ export async function createCheckout(listingId: string, planId: string, installm
 
 /**
  * Cardcom's webhook: looks the payment page up with Cardcom itself and marks the order paid only if
- * it was charged, on our terminal, for this listing, at the amount the order was saved with.
+ * it was charged, on our terminal, for this listing, at the order's amount or another plan's full price.
  * Safe to call twice (Cardcom may retry): a paid order stays as it is.
  */
 export async function settleCardcomPayment(lowProfileId: string): Promise<"paid" | "already-paid" | "ignored"> {
@@ -80,7 +80,11 @@ export async function settleCardcomPayment(lowProfileId: string): Promise<"paid"
   });
   if (!listing || listing.planAmount == null) return "ignored";
   if (listing.billingStatus === "paid") return "already-paid";
-  if (result.amount !== listing.planAmount) {
+  // Paid on an older payment page, opened before the seller went back and switched plans: they get the plan they paid for
+  const paidPlan = result.amount === listing.planAmount ? null : PRICING_PLANS.find((p) => p.price > 0 && p.price === result.amount);
+  if (paidPlan) {
+    await prisma.business.update({ where: { id: result.orderId }, data: { tier: paidPlan.id, planAmount: paidPlan.price } });
+  } else if (result.amount !== listing.planAmount) {
     console.error("Cardcom amount mismatch", { listingId: result.orderId, charged: result.amount, expected: listing.planAmount });
     return "ignored";
   }

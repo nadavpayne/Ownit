@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { retryCheckout } from "@/actions/checkout";
+import { leaveForPayment } from "@/lib/payments/leaveForPayment";
 
 /** "לנסות שוב": opens a new payment page for the same order. */
 export function RetryPaymentButton({ businessId, className }: { businessId: string; className: string }) {
@@ -12,7 +13,7 @@ export function RetryPaymentButton({ businessId, className }: { businessId: stri
     setBusy(true);
     setError(null);
     const result = await retryCheckout(businessId);
-    if (result.success && result.checkoutUrl) return window.location.assign(result.checkoutUrl);
+    if (result.success && result.checkoutUrl) return leaveForPayment(result.checkoutUrl, businessId);
     setError(result.success ? "התשלום המקוון לא זמין כרגע. נחזור אליך עם קישור לתשלום." : result.error);
     setBusy(false);
   }

@@ -8,6 +8,7 @@ import { BUSINESS_STATUS_LABELS, BUSINESS_TYPE_LABELS } from "@/lib/validations/
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
 import { MyBusinessActions } from "@/components/business/MyBusinessActions";
 import { getListingPath } from "@/lib/seo/slugs";
+import { payPath } from "@/lib/payments/leaveForPayment";
 
 export const metadata: Metadata = { title: "העסקים שלי", robots: { index: false } };
 
@@ -39,6 +40,7 @@ export default async function MyBusinessesPage({ searchParams }: PageProps<"/my-
       title: true,
       type: true,
       status: true,
+      billingStatus: true,
       price: true,
       mainImageUrl: true,
       viewCount: true,
@@ -142,7 +144,16 @@ export default async function MyBusinessesPage({ searchParams }: PageProps<"/my-
                   </div>
 
                   <div className="border-t border-slate-100 bg-slate-50/60 px-4 py-4 sm:px-5">
-                    <p className="mb-3 text-sm text-slate-600">{STATUS_NOTES[b.status]}</p>
+                    {b.status === "PENDING" && (b.billingStatus === "pending" || b.billingStatus === "failed") ? (
+                      <div className="mb-3 flex flex-wrap items-center gap-3">
+                        <p className="text-sm text-slate-600">המודעה שמורה ומחכה לתשלום. היא תיבדק ותתפרסם אחריו.</p>
+                        <Link href={payPath(b.id)} className="rounded-xl bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">
+                          להמשך לתשלום
+                        </Link>
+                      </div>
+                    ) : (
+                      <p className="mb-3 text-sm text-slate-600">{STATUS_NOTES[b.status]}</p>
+                    )}
                     <MyBusinessActions businessId={b.id} listingPath={getListingPath(b)} title={b.title} status={b.status} />
                   </div>
                 </li>
