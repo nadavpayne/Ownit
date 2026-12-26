@@ -33,6 +33,18 @@ export function Navbar({ listingCount }: { listingCount: number }) {
   const pathname = usePathname();
   const isAdmin = status === "authenticated" && session?.user?.role === "ADMIN";
   const [leads, setLeads] = useState(0);
+  // Home page: no bar at the top, the logo and links sit on the hero photo. The white bar
+  // returns once the visitor scrolls (or opens the phone menu), so the links stay readable.
+  const isHome = pathname === "/";
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!isHome) return;
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isHome]);
+  const overPhoto = isHome && !scrolled && !menuOpen;
 
   // Admins only: fetched in the browser so the shared header stays cached for everyone else.
   // Re-read on each page change, so handling a lead updates the badge.
@@ -58,9 +70,16 @@ export function Navbar({ listingCount }: { listingCount: number }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    // Home: the negative margin lets the hero photo start at the very top, behind the links
+    <header
+      className={`sticky top-0 z-40 border-b transition-colors duration-200 ${isHome ? "-mb-[65px]" : ""} ${
+        overPhoto ? "border-transparent bg-transparent" : "border-slate-200 bg-white/95 backdrop-blur"
+      }`}
+    >
       {/* A faint shade along the bottom edge, fading upward */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-7 bg-gradient-to-t from-slate-200/40 to-transparent" />
+      {!overPhoto && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-7 bg-gradient-to-t from-slate-200/40 to-transparent" />
+      )}
       {/* Phones and tablets: menu on the right, logo centred, account icon on the left */}
       <nav className="mx-auto grid h-16 max-w-6xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-4 lg:hidden">
         <button
@@ -89,7 +108,7 @@ export function Navbar({ listingCount }: { listingCount: number }) {
         </Link>
       </nav>
 
-      <nav className="mx-auto hidden h-16 max-w-6xl items-center justify-between px-4 lg:flex">
+      <nav className={`mx-auto hidden h-16 max-w-6xl items-center justify-between px-4 lg:flex ${overPhoto ? "[&_a.text-slate-600:not(:hover)]:text-navy-900 [&_a.text-slate-700:not(:hover)]:text-navy-900" : ""}`}>
         <Link href="/">
           <Logo height={30} />
         </Link>
@@ -139,7 +158,7 @@ export function Navbar({ listingCount }: { listingCount: number }) {
             <>
               <Link
                 href="/login"
-                className="rounded-lg border border-brand-600 px-4 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50"
+                className="rounded-lg border border-brand-600 bg-white px-4 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50"
               >
                 התחברות
               </Link>

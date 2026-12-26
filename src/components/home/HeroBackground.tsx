@@ -15,3 +15,16 @@ export function HeroBackground({ imageClassName = "object-cover" }: { imageClass
     </>
   );
 }
+
+/**
+ * The home page's bright version: the same photo under a white veil instead of a navy one,
+ * so dark text reads on it. It runs up behind the site header (see Navbar).
+ */
+export function BrightHeroBackground() {
+  return (
+    <>
+      <Image src="/images/hero-mall.png" alt="" fill priority className="object-cover object-[center_30%] brightness-[0.98] saturate-125" sizes="100vw" />
+      <div className="a11y-image-overlay absolute inset-0 bg-gradient-to-b from-white/40 via-white/26 to-white/5" />
+    </>
+  );
+}
