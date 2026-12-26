@@ -47,9 +47,14 @@ const lookUp = unstable_cache(
   { revalidate: THIRTY_DAYS }
 );
 
+/** In an "יישובי …" area, an address with no number is only the area again: "ישוביי נתבג" came back as the airport. */
+export function isOnlyArea(address: string, city: string): boolean {
+  return city.startsWith("יישובי ") && !/\d/.test(address);
+}
+
 /** The address's coordinates, or null (no key, not found, too vague, Google unavailable): show it at its city then. */
 export async function geocodeAddress(address: string, city: string): Promise<LatLng | null> {
-  if (!GOOGLE_MAPS_API_KEY) return null;
+  if (!GOOGLE_MAPS_API_KEY || isOnlyArea(address, city)) return null;
   try {
     return await lookUp(address, city);
   } catch (error) {

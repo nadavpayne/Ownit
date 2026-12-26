@@ -3,6 +3,7 @@
 
 import assert from "node:assert/strict";
 import { cityCenter, distanceKm } from "@/lib/cityCoordinates";
+import { isOnlyArea } from "@/lib/geocodeAddress";
 import { EXACT_ZOOM, markersAt, searchListings, shortPrice, splitZoom, type MapListing } from "@/lib/mapMarkers";
 import { REGIONS } from "@/lib/regions";
 import { CITY_SLUGS } from "@/lib/seo/slugs";
@@ -49,4 +50,6 @@ assert.equal(shortPrice(620000), "620 אלף ₪");
 assert.equal(shortPrice(999900), "1 מיליון ₪");
 assert.equal(shortPrice(1250000), "1.25 מיליון ₪");
 assert.equal(shortPrice(null), "לפי פנייה");
+assert.ok(isOnlyArea("ישוביי נתבג", "יישובי נתב״ג"), "an area written as the address gets no pin");
+assert.ok(!isOnlyArea("הרימון 4", "יישובי שומרון") && !isOnlyArea("קניון עזריאלי", "חולון"), "real addresses are looked up");
 console.log("business-map: ok");
