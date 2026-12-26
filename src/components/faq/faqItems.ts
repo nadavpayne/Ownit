@@ -1,5 +1,5 @@
 import { SHOW_DRAFTS } from "@/lib/drafts";
-import { PRICING_PLANS, periodLabel, priceLabel } from "@/lib/pricing";
+import { INQUIRY_PROMISE, PRICING_PLANS, planPriceText } from "@/lib/pricing";
 
 // Shared by the FAQ page, the FAQ section at the bottom of the home page and the FAQPage
 // structured data on /faq, so the visible answers and the structured ones never drift apart.
@@ -9,13 +9,13 @@ type FaqItem = { question: string; answer: string; todo?: true };
 
 /** The cost answer: the packages from lib/pricing (all the details on /pricing). */
 const COST_ANSWER =
-  `${PRICING_PLANS.map((p) => `${p.name} ${priceLabel(p.price)}`).join(", ")}, כל חבילה ל-${periodLabel(PRICING_PLANS[0])} בתשלום מראש (עד 4 תשלומים) ` +
-  `(המחירים כוללים מע״מ). כל ההטבות בעמוד המחירים באתר. ` +
+  `${PRICING_PLANS.map((p) => `${p.name} ${planPriceText(p)}`).join(", ")}, בתשלום מראש (עד 4 תשלומים) ` +
+  `(המחירים כוללים מע״מ). כל ההטבות בעמוד המחירים באתר. ${INQUIRY_PROMISE} ` +
   "אין עמלה על המכירה, ולקונים החיפוש והפנייה הם בלי תשלום.";
 
 const REFUND_ANSWER =
   "לא. התשלום על חבילת פרסום סופי ואינו מוחזר בשום מקרה: גם אם העסק נמכר במהלך התקופה, גם אם מסירים את המודעה, גם אם המודעה נדחתה וגם בביטול מכל סיבה אחרת. " +
-  "המודעה נשארת באתר עד סוף התקופה ששולמה. כל הפרטים במדיניות הביטולים וההחזרים, ושאלות על חיובים: help@ownit-il.com.";
+  "המודעה נשארת באתר עד סוף התקופה ששולמה, ואם היו פחות מ-5 פניות, עד הפנייה החמישית. כל הפרטים במדיניות הביטולים וההחזרים, ושאלות על חיובים: help@ownit-il.com.";
 
 const ALL_ITEMS: FaqItem[] = [
   {

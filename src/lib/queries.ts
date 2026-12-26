@@ -7,7 +7,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { getRegionCities, type RegionValue } from "@/lib/regions";
 import { getListingPath } from "@/lib/seo/slugs";
 import { typesForGroupSlug } from "@/lib/listingTypeGroups";
-import { activePlanWhere, activeTier, SHOWCASE_FAST_ORDER, sortByTier } from "@/lib/listingTiers";
+import { activePlanWhere, activeTier, lastBump, SHOWCASE_FAST_ORDER, sortByTier } from "@/lib/listingTiers";
 
 // Public queries use explicit `select`s so the private contact fields
 // (contactName / contactEmail / contactPhone) can never leak into public pages.
@@ -23,6 +23,7 @@ export const CARD_SELECT = {
   // The paid package, for the bigger cards and the order of results (lib/listingTiers)
   tier: true,
   billingStatus: true,
+  planStartsAt: true,
   planEndsAt: true,
   city: { select: { name: true } },
   // The exact turnover only shows where the seller chose exact numbers (BusinessCard checks).
@@ -36,15 +37,15 @@ function priceDistance(price: ListingPrice, target: number) {
 }
 
 /**
- * "עסקים נבחרים": מכירה מהירה listings first (running paid packages, then the showcase list in its
- * order), then the ones featured in the admin.
+ * "עסקים נבחרים": every running מכירה מהירה package first (last bumped first), then the showcase list in
+ * its order, then the ones featured in the admin.
  */
 // 6 matches the "6 מקומות בלבד" promise in lib/pricing (מכירה מהירה)
 export async function getFeaturedBusinesses(limit = 6) {
   const [fast, featured] = await Promise.all([
     prisma.business.findMany({
       where: { status: "PUBLISHED", OR: [activePlanWhere("fast"), { listingNumber: { in: SHOWCASE_FAST_ORDER } }] },
-      select: { ...CARD_SELECT, planStartsAt: true },
+      select: CARD_SELECT,
     }),
     prisma.business.findMany({
       where: { status: "PUBLISHED", isFeatured: true },
@@ -53,10 +54,11 @@ export async function getFeaturedBusinesses(limit = 6) {
       take: limit,
     }),
   ]);
-  // Paid ones by when they started, then the showcase order
-  const rank = (b: (typeof fast)[number]) =>
-    activeTier({ ...b, listingNumber: -1 }) === "fast" ? (b.planStartsAt?.getTime() ?? 0) : 1e15 + SHOWCASE_FAST_ORDER.indexOf(b.listingNumber);
-  const fastRows = fast.sort((a, b) => rank(a) - rank(b)).map(({ planStartsAt: _, ...card }) => card);
+  const paid = fast.filter((b) => activeTier(b) === "fast").sort((a, b) => lastBump(b) - lastBump(a));
+  const showcase = fast
+    .filter((b) => activeTier(b) !== "fast")
+    .sort((a, b) => SHOWCASE_FAST_ORDER.indexOf(a.listingNumber) - SHOWCASE_FAST_ORDER.indexOf(b.listingNumber));
+  const fastRows = [...paid, ...showcase];
   const seen = new Set(fastRows.map((b) => b.id));
   return [...fastRows, ...featured.filter((b) => !seen.has(b.id))].slice(0, limit);
 }
