@@ -23,8 +23,8 @@ export function HeroBackground({ imageClassName = "object-cover" }: { imageClass
 export function BrightHeroBackground() {
   return (
     <>
-      <Image src="/images/hero-mall.png" alt="" fill priority className="object-cover object-[center_30%] brightness-110 saturate-125" sizes="100vw" />
-      <div className="a11y-image-overlay absolute inset-0 bg-gradient-to-b from-white/50 via-white/35 to-white/10" />
+      <Image src="/images/hero-mall.png" alt="" fill priority className="object-cover object-[center_30%] brightness-[0.98] saturate-125" sizes="100vw" />
+      <div className="a11y-image-overlay absolute inset-0 bg-gradient-to-b from-white/40 via-white/26 to-white/5" />
     </>
   );
 }
