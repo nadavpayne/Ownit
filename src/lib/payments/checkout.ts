@@ -9,10 +9,6 @@ import { notifyAdminNewListing } from "@/lib/newListingNotice";
 // the order and, when Cardcom is set up, opens its hosted payment page; Cardcom's webhook ends in
 // settleCardcomPayment. Without Cardcom it returns no page and the order is paid offline (billingAdmin).
 
-// An admin's own מכירה מהירה order is charged 1 ₪ in one payment, to try the card payment end to end
-// on the live site. Everyone else pays the plan's price.
-const ADMIN_TEST_PRICE = 1;
-
 export type CheckoutResult =
   | { ok: true; amount: number; installments: number; checkoutUrl: string | null }
   | { ok: false; error: string };
@@ -25,18 +21,13 @@ export type CheckoutResult =
 export async function createCheckout(listingId: string, planId: string, installments: number): Promise<CheckoutResult> {
   const plan = getPricingPlan(planId);
   if (!plan) return { ok: false, error: "יש לבחור מסלול פרסום" };
-  const chosenCount = parseInstallments(plan, installments);
-  if (!chosenCount) return { ok: false, error: "מספר התשלומים לא תקין" };
+  const count = parseInstallments(plan, installments);
+  if (!count) return { ok: false, error: "מספר התשלומים לא תקין" };
   if (plan.id === "fast" && (await isFastFull(listingId))) return { ok: false, error: FAST_FULL_MESSAGE };
-
-  const { seller } = await prisma.business.findUniqueOrThrow({ where: { id: listingId }, select: { seller: { select: { role: true } } } });
-  const isTest = plan.id === "fast" && seller.role === "ADMIN";
-  const amount = isTest ? ADMIN_TEST_PRICE : plan.price;
-  const count = isTest ? 1 : chosenCount;
 
   const listing = await prisma.business.update({
     where: { id: listingId },
-    data: { tier: plan.id, billingStatus: "pending", planAmount: amount, planInstallments: count, planAutoRenew: false },
+    data: { tier: plan.id, billingStatus: "pending", planAmount: plan.price, planInstallments: count, planAutoRenew: false },
     select: { listingNumber: true, contactName: true, contactEmail: true, contactPhone: true, useCustomContact: true, seller: { select: { fullName: true, email: true, phone: true } } },
   });
   // A free plan has nothing to pay: the order is settled now and goes to the admin's approval queue
@@ -45,13 +36,13 @@ export async function createCheckout(listingId: string, planId: string, installm
     await notifyAdminNewListing(listingId).catch((error) => console.error("New-listing email failed", listingId, error));
     return { ok: true, amount: 0, installments: count, checkoutUrl: null };
   }
-  if (!cardcomConfigured()) return { ok: true, amount, installments: count, checkoutUrl: null };
+  if (!cardcomConfigured()) return { ok: true, amount: plan.price, installments: count, checkoutUrl: null };
 
   // The receipt goes to the account holder, or to the listing's own contact if the seller set one
   const custom = listing.useCustomContact;
   const page = await createPaymentPage({
     orderId: listingId,
-    amount,
+    amount: plan.price,
     installments: count,
     productName: `חבילת ${plan.name} ל-4 חודשים – מודעה ${listing.listingNumber} ב-Ownit`,
     customer: {
@@ -63,7 +54,7 @@ export async function createCheckout(listingId: string, planId: string, installm
     failedUrl: absoluteUrl(`/checkout/done?status=failed&listing=${listingId}`),
     webhookUrl: absoluteUrl("/api/payments/cardcom"),
   });
-  return { ok: true, amount, installments: count, checkoutUrl: page.url };
+  return { ok: true, amount: plan.price, installments: count, checkoutUrl: page.url };
 }
 
 /**
