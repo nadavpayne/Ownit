@@ -1,35 +1,44 @@
 import type { PlanId as TierId } from "@/lib/pricing";
 
-// Which package a listing shows as. A paid package counts while its 120 days run; on top of that,
-// a fixed showcase list (chosen by the owner, 2026-11-15) shows as מכירה מהירה / מודגש without paying.
-// Drives the bigger cards (TierCard), the order of results and "עסקים נבחרים".
+// Which package a listing shows as, while its paid 120 days run. Drives the bigger cards (TierCard),
+// the order of results and "עסקים נבחרים".
 
-export type TierFields = { listingNumber: number; tier: TierId; billingStatus: string; planEndsAt: Date | null };
+export type TierFields = { tier: TierId; billingStatus: string; planStartsAt: Date | null; planEndsAt: Date | null };
 
-/** Showcase מכירה מהירה listings, in the order they fill "עסקים נבחרים" on the home page. */
+/**
+ * Fill the places in "עסקים נבחרים" that paying מכירה מהירה listings leave free, in this order (owner's
+ * choice, 2026-11-15). Only there: in the results they are ordinary listings (since 26.12.2026).
+ */
 export const SHOWCASE_FAST_ORDER = [1047, 1007, 1022, 1020];
 
-/** Showcase מודגש listings. */
-export const SHOWCASE_FEATURED = [1054, 1023, 1053, 1032, 1044, 1046];
-
-const SHOWCASE_TIERS: Record<number, TierId> = {
-  ...Object.fromEntries(SHOWCASE_FEATURED.map((n) => [n, "featured" as const])),
-  ...Object.fromEntries(SHOWCASE_FAST_ORDER.map((n) => [n, "fast" as const])),
-};
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** How often each package is bumped to the top of its own group. */
+const BUMP_EVERY_MS: Record<TierId, number | null> = { fast: DAY_MS, featured: 7 * DAY_MS, basic: null };
 
 /** Prisma filter: paid listings of this tier whose period is still running. */
 export const activePlanWhere = (tier: TierId, now = new Date()) => ({ tier, billingStatus: "paid" as const, planEndsAt: { gt: now } });
 
 const TIER_RANK: Record<TierId, number> = { fast: 0, featured: 1, basic: 2 };
 
-/** The tier a listing shows as right now: the higher of its running paid package and the showcase list. */
+/** The tier a listing shows as right now: its package while the period runs, else basic. */
 export function activeTier(b: TierFields, now = new Date()): TierId {
-  const paid = b.billingStatus === "paid" && b.planEndsAt && b.planEndsAt > now ? b.tier : "basic";
-  const showcase = SHOWCASE_TIERS[b.listingNumber] ?? "basic";
-  return TIER_RANK[paid] <= TIER_RANK[showcase] ? paid : showcase;
+  return b.billingStatus === "paid" && b.planEndsAt && b.planEndsAt > now ? b.tier : "basic";
 }
 
-/** Fast first, then featured, then basic; the order within a tier is kept (the sort is stable). */
+/**
+ * When the listing was last bumped (ms): the latest whole step of its package since it started, so no
+ * job has to run. Listings that started at different hours take turns at the top. 0 for basic.
+ */
+export function lastBump(b: TierFields, now = new Date()): number {
+  const every = BUMP_EVERY_MS[activeTier(b, now)];
+  if (!every || !b.planStartsAt) return 0;
+  const start = b.planStartsAt.getTime();
+  return start + Math.floor((now.getTime() - start) / every) * every;
+}
+
+/** Fast first, then featured, then basic. Inside fast and featured the last bumped is first; basic keeps its order (the sort is stable). */
 export function sortByTier<T extends TierFields>(rows: T[], now = new Date()): T[] {
-  return [...rows].sort((a, b) => TIER_RANK[activeTier(a, now)] - TIER_RANK[activeTier(b, now)]);
+  return [...rows].sort(
+    (a, b) => TIER_RANK[activeTier(a, now)] - TIER_RANK[activeTier(b, now)] || lastBump(b, now) - lastBump(a, now)
+  );
 }

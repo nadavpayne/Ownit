@@ -3,7 +3,7 @@ import { formatPhone, formatPrice, type ListingPrice } from "@/lib/format";
 import { button, layout, row, siteUrl, table } from "@/lib/leadEmails";
 import { trafficSourceLabel } from "@/lib/leadSource";
 import { getListingPath, type ListingPathData } from "@/lib/seo/slugs";
-import { getPricingPlan, installmentsLabel, priceLabel } from "@/lib/pricing";
+import { getPricingPlan, installmentsLabel, MANUAL_BENEFITS, priceLabel } from "@/lib/pricing";
 
 const TYPE_LABELS: Record<string, string> = {
   SALE: "עסק למכירה",
@@ -68,13 +68,16 @@ export function adminNewListingEmail(listing: {
 }): { subject: string; html: string } {
   const base = siteUrl();
   const { seller } = listing;
-  const planName = getPricingPlan(listing.tier)?.name ?? listing.tier;
+  const plan = getPricingPlan(listing.tier);
+  const planName = plan?.name ?? listing.tier;
+  const manual = plan ? MANUAL_BENEFITS[plan.id] : [];
   const planPrice =
     listing.planAmount == null
       ? ""
       : ` · ${priceLabel(listing.planAmount)}${listing.planAmount > 0 && listing.planInstallments ? ` (${installmentsLabel(listing.planInstallments)})` : ""}`;
   const rows = [
     row("מסלול", `<strong>${escapeHtml(planName)}</strong>&rlm;${planPrice}`),
+    ...(manual.length > 0 ? [row("לביצוע ידני", manual.map(escapeHtml).join("<br>"))] : []),
     row("עסק", escapeHtml(listing.title)),
     row("סוג", TYPE_LABELS[listing.type] ?? listing.type),
     row("קטגוריה", escapeHtml(listing.category.name)),

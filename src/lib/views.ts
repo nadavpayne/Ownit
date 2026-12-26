@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { israelDate } from "@/lib/israelDate";
 
 export type ViewCounts = { today: number; month: number };
 
@@ -9,14 +10,7 @@ export async function incrementViewCount(businessId: string) {
 
 // Days and months follow Israel time, so "today" resets at midnight here and
 // "this month" on the 1st — not at UTC midnight.
-export function israelDate(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jerusalem",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(now); // yyyy-mm-dd
-}
+export { israelDate };
 
 /** A value for a @db.Date column holding the given yyyy-mm-dd */
 const asDay = (ymd: string) => new Date(`${ymd}T00:00:00Z`);

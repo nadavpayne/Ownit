@@ -3,14 +3,14 @@
 // version they agreed to (User.termsVersion / privacyVersion, Lead.privacyVersion).
 
 export const PRIVACY_VERSION = "2026-12-11"; // owners only again: inquiries go to the business owner (after the 08.12 broker wording)
-export const TERMS_VERSION = "2026-12-11"; // owners only again: listings are posted by the business owner
+export const TERMS_VERSION = "2026-12-26"; // paid packages only, and the 5-inquiries extension
 // The "פרסום בתשלום" chapter of the terms, recorded on each paid listing (Business.paidTermsVersion)
-export const PAID_TERMS_VERSION = "2026-12-06";
+export const PAID_TERMS_VERSION = "2026-12-26";
 
 /** Shown as "עודכן לאחרונה" on each page */
 export const PRIVACY_UPDATED = "11.12.2026";
-export const TERMS_UPDATED = "11.12.2026";
-export const REFUND_POLICY_UPDATED = "16.11.2026";
+export const TERMS_UPDATED = "26.12.2026";
+export const REFUND_POLICY_UPDATED = "26.12.2026";
 
 export const LEGAL_DETAILS = {
   /** The company or licensed business that runs Ownit */

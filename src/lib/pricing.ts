@@ -27,6 +27,8 @@ const DURATION_DAYS = 120;
 // (user, 17.12.2026). Was one payment only from 26.11.2026.
 const MAX_INSTALLMENTS = 4;
 
+// Paid only since 26.12.2026 (owner). Every benefit here has to match what the site or the team does:
+// order and bumps in lib/listingTiers, the emails in lib/planEmails, the manual ones in MANUAL_BENEFITS.
 export const PRICING_PLANS: readonly PricingPlan[] = [
   {
     id: "fast",
@@ -37,36 +39,60 @@ export const PRICING_PLANS: readonly PricingPlan[] = [
     maxInstallments: MAX_INSTALLMENTS,
     includesLine: "כל מה שבמודגש, ובנוסף:",
     benefits: [
-      "2200% יותר חשיפה מהמסלול הבסיסי",
-      "מקום קבוע בראש הרשימה ובדף הבית",
-      "הופעה בעסקים נבחרים בדף הבית – 6 מקומות בלבד",
+      "הופעה ב\"עסקים נבחרים\" בדף הבית – הכי הרבה חשיפה, 6 מקומות בלבד",
+      "תמיד בראש רשימת העסקים",
       "הקפצה יומית",
       "פוסט \"עסק השבוע\" באינסטגרם",
-      "שליחה ישירה לקונים רשומים שמחפשים עסק מהסוג הזה",
+      "שליחה חוזרת כל חודש לקונים רשומים שמחפשים עסק מהסוג הזה",
     ],
     badge: "premium",
   },
   {
     id: "featured",
     name: "מודגש",
-    price: 399,
-    renewalPrice: 319,
+    price: 349,
+    renewalPrice: 279,
     durationDays: DURATION_DAYS,
     maxInstallments: MAX_INSTALLMENTS,
     includesLine: "כל מה שבבסיסי, ובנוסף:",
-    benefits: ["700% יותר חשיפה מהמסלול הבסיסי", "כרטיס מודגש בצבע ברשימת העסקים", "הופעה לפני המודעות הבסיסיות", "הקפצה שבועית לראש הרשימה"],
+    benefits: [
+      "הופעה מעל כל המודעות הבסיסיות",
+      "כרטיס מודגש בצבע ברשימת העסקים",
+      "הקפצה כל 7 ימים לראש המודעות המודגשות",
+      "שליחה נוספת בחודש השני לקונים רשומים שמחפשים עסק מהסוג הזה",
+      "שיפור הכותרת והתיאור על ידי צוות Ownit",
+      "סטורי באינסטגרם של Ownit",
+    ],
     badge: "recommended",
   },
   {
     id: "basic",
     name: "בסיסי",
-    price: 0, // free since 06.12.2026 (was 199)
-    renewalPrice: 0, // was 159
+    price: 149,
+    renewalPrice: 119,
     durationDays: DURATION_DAYS,
-    maxInstallments: 1, // nothing to pay
-    benefits: ["מודעה באתר Ownit למשך 120 יום", "הפניות של קונים עוברות דרך Ownit", "דוח פניות חודשי"],
+    maxInstallments: MAX_INSTALLMENTS,
+    benefits: [
+      "מודעה באתר Ownit ל-4 חודשים",
+      "פחות מ-5 פניות? המודעה נשארת עד הפנייה החמישית",
+      "שליחה במייל לקונים רשומים שמחפשים עסק מהסוג הזה",
+      "הפניות של קונים עוברות דרך Ownit",
+      "דוח חודשי במייל: צפיות ופניות",
+    ],
   },
 ];
+
+/** What the team does by hand for each plan, listed in the admin's new-listing email. */
+export const MANUAL_BENEFITS: Record<PlanId, readonly string[]> = {
+  basic: [],
+  featured: ["שיפור הכותרת והתיאור", "סטורי באינסטגרם"],
+  fast: ["שיפור הכותרת והתיאור", "סטורי באינסטגרם", "פוסט \"עסק השבוע\" באינסטגרם"],
+};
+
+/** A listing with fewer forwarded inquiries than this when its period ends stays up until it gets them (owner, 26.12.2026). */
+export const MIN_INQUIRIES = 5;
+
+export const INQUIRY_PROMISE = "קיבלתם פחות מ-5 פניות ב-4 חודשים? המודעה נשארת באתר, בלי תשלום נוסף, עד הפנייה החמישית.";
 
 export const DEFAULT_PLAN: PlanId = "featured";
 
@@ -88,6 +114,10 @@ export function parseInstallments(plan: PricingPlan, value: unknown): number | u
 
 /** The price for one month of the period, e.g. 999 over 4 months = 249.75. */
 export const monthlyPrice = (plan: PricingPlan) => Math.round((plan.price / Math.round(plan.durationDays / 30)) * 100) / 100;
+
+/** "‏37.25 ‏₪ לחודש (‏149 ‏₪ ל-4 חודשים)": a paid plan's price in running text. */
+export const planPriceText = (plan: PricingPlan) =>
+  plan.price === 0 ? "חינם" : `${formatInstallment(monthlyPrice(plan))} לחודש (${priceLabel(plan.price)} ל-${periodLabel(plan)})`;
 
 /** "4 חודשים", for a plan's period. */
 export const periodLabel = (plan: PricingPlan) => `${Math.round(plan.durationDays / 30)} חודשים`;
