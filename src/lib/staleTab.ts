@@ -20,3 +20,11 @@ export function reloadIfStaleTab(error: Error): boolean {
   window.location.reload();
   return true;
 }
+
+/**
+ * Inline <head> script: a page the browser kept from before a deploy can point at a stylesheet that is gone,
+ * and then shows with no design. Reloads once, under the same once-a-minute limit. Next.js puts the
+ * stylesheets above this script, so besides listening it looks for one that already failed: its sheet is
+ * empty in Safari and null in Chrome (where null can also mean "still loading" until the load event).
+ */
+export const MISSING_STYLES_SCRIPT = `(function(){var done=false;function isCss(l){return l&&l.tagName==="LINK"&&l.rel==="stylesheet"&&(l.getAttribute("href")||"").indexOf("/_next/static/")===0}function reload(){if(done||navigator.onLine===false)return;try{var k=${JSON.stringify(RELOADED_KEY)};if(Date.now()-Number(sessionStorage.getItem(k)||0)<${RETRY_AFTER_MS})return;sessionStorage.setItem(k,String(Date.now()))}catch(e){return}done=true;location.reload()}addEventListener("error",function(e){if(isCss(e.target))reload()},true);function missing(l,loaded){try{return l.sheet?l.sheet.cssRules.length===0:loaded}catch(e){return false}}function check(e){var l=document.querySelectorAll("link"),i;for(i=0;i<l.length;i++)if(isCss(l[i])&&missing(l[i],e.type==="load"))return reload()}document.addEventListener("DOMContentLoaded",check);addEventListener("load",check)})()`;

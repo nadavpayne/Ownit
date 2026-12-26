@@ -15,6 +15,7 @@ import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { AccessibilityWidget } from "@/components/accessibility/AccessibilityWidget";
 import { BackToTop } from "@/components/layout/BackToTop";
 import { A11Y_BOOT_SCRIPT } from "@/components/accessibility/a11ySettings";
+import { MISSING_STYLES_SCRIPT } from "@/lib/staleTab";
 import { CONSENT_BOOT_SCRIPT, GA_ID } from "@/lib/analyticsConfig";
 import { DEFAULT_TITLE, SITE_URL } from "@/lib/seo/site";
 import { socialMetadata } from "@/lib/seo/social";
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="he" dir="rtl" className={`${heebo.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: A11Y_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: MISSING_STYLES_SCRIPT }} />
         {/* New-listings feed (app/feed.xml) on every page; a plain tag, since pages' own `alternates` would replace a metadata one */}
         <link rel="alternate" type="application/rss+xml" title="Ownit – עסקים חדשים למכירה" href="/feed.xml" />
       </head>
