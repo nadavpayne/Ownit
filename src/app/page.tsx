@@ -16,6 +16,7 @@ import {
   getCategoryGroups,
   getCities,
   getFeaturedBusinesses,
+  getHomeCategoryGroups,
   getRecentBusinesses,
   getRecentlySoldBusinesses,
   getSiteStats,
@@ -44,8 +45,9 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const [categoryGroups, cities, featured, recent, sold, lastUpdate, stats] = await Promise.all([
+  const [categoryGroups, homeCategories, cities, featured, recent, sold, lastUpdate, stats] = await Promise.all([
     getCategoryGroups(),
+    getHomeCategoryGroups(),
     getCities(),
     getFeaturedBusinesses(),
     getRecentBusinesses(20),
@@ -96,11 +98,11 @@ export default async function HomePage() {
         phonePeek="quarter"
       />
 
-      {/* Desktop: under "עסקים נבחרים" (owner's choice, 16.11). Phones get the row lower down instead */}
-      <section className="hidden px-4 pb-8 pt-8 md:block">
+      {/* Above the newest listings on every screen size (owner's choice, 26.12) */}
+      <section className="px-4 md:pb-8 md:pt-8">
         <div className="mx-auto max-w-6xl">
-          <h2 className="mb-4 text-lg font-bold text-slate-800">חיפוש לפי תחום</h2>
-          <CategoryCarousel groups={categoryGroups} />
+          <h2 className="mb-3 text-center text-lg font-bold text-slate-800 md:mb-4 md:text-start">חיפוש לפי תחום</h2>
+          <CategoryCarousel groups={homeCategories} />
         </div>
       </section>
 
@@ -112,12 +114,6 @@ export default async function HomePage() {
         viewAllHref="/businesses"
         phonePeek="half"
       />
-
-      {/* Phones: the category row sits here, under the newest listings (from md up it's under the hero) */}
-      <section className="px-4 pb-6 md:hidden">
-        <h2 className="mb-3 text-center text-lg font-bold text-slate-800">חיפוש לפי תחום</h2>
-        <CategoryCarousel groups={categoryGroups} />
-      </section>
 
       <BusinessMapSection />
 
