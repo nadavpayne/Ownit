@@ -3,15 +3,15 @@
 
 import assert from "node:assert/strict";
 import { PRICING_PLANS, planPriceText } from "@/lib/pricing";
-import { activeTier, lastBump, sortByTier } from "@/lib/listingTiers";
+import { activeTier, lastBump, shownTier, sortByTier } from "@/lib/listingTiers";
 import { completedAt, isBuyerAlertDay, isReportDay } from "@/lib/planSchedule";
 
 const now = new Date("2027-01-20T10:00:00Z");
 const ago = (days: number, hours = 0) => new Date(now.getTime() - (days * 24 + hours) * 3_600_000);
-const listing = (id: string, tier: "basic" | "featured" | "fast", start: Date, billingStatus = "paid") => ({
-  id, tier, billingStatus, planStartsAt: start, planEndsAt: new Date(start.getTime() + 120 * 86_400_000),
+const listing = (id: string, tier: "basic" | "featured" | "fast", start: Date, billingStatus = "paid", listingNumber = 1) => ({
+  id, listingNumber, tier, billingStatus, planStartsAt: start, planEndsAt: new Date(start.getTime() + 120 * 86_400_000),
 });
-const order = (rows: ReturnType<typeof listing>[], at = now) => sortByTier(rows, at).map((r) => r.id).join();
+const order = (rows: ReturnType<typeof listing>[], at = now, homeIds: string[] = []) => sortByTier(rows, homeIds, at).map((r) => r.id).join();
 
 // paid only, most expensive first
 assert.deepEqual(PRICING_PLANS.map((p) => p.price), [999, 349, 149]);
@@ -29,6 +29,16 @@ const pair = [listing("x", "fast", ago(10, 2)), listing("y", "fast", ago(20, 5))
 assert.equal(order(pair), "x,y");
 assert.equal(order(pair, new Date(now.getTime() + 20 * 3_600_000)), "y,x");
 assert.equal(lastBump(listing("b", "basic", ago(5)), now), 0);
+
+// showcase: home page listings show as fast and the fixed list as featured, always after paying ones
+const free = (id: string, listingNumber = 1) => listing(id, "basic", ago(5), "legacy_free", listingNumber);
+assert.equal(shownTier(free("h"), ["h"], now), "fast");
+assert.equal(shownTier(free("s", 1054), [], now), "featured");
+assert.equal(shownTier(free("s"), [], now), "basic");
+assert.equal(
+  order([free("plain"), free("s", 1054), free("h2"), free("h1"), listing("m", "featured", ago(3)), listing("f", "fast", ago(9))], now, ["f", "h1", "h2"]),
+  "f,h1,h2,m,s,plain"
+);
 
 // email days
 assert.equal(isBuyerAlertDay("featured", ago(30), now), true);
