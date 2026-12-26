@@ -6,6 +6,7 @@ import { PaymentBadges } from "@/components/checkout/PaymentBadges";
 import { CHARGES_ONLY_FOR_ADS, PRICING_PLANS, goLiveText, periodLabel, planPriceText, priceLabel } from "@/lib/pricing";
 import { socialMetadata } from "@/lib/seo/social";
 import { isFastFull } from "@/lib/payments/fastCap";
+import { getInstagramFollowers } from "@/lib/instagramFollowers";
 
 const TITLE = `פרסום עסק למכירה ל-${periodLabel(PRICING_PLANS[0])}: המחירים`;
 const DESCRIPTION = `חבילות פרסום לעסק למכירה ב-Ownit: ${PRICING_PLANS.map((p) => `${p.name} ${planPriceText(p)}`).join(", ")}, כולל מע״מ. בלי עמלת תיווך על המכירה.`;
@@ -19,12 +20,12 @@ export const metadata: Metadata = {
 
 const LINK = "font-semibold text-brand-700 underline underline-offset-2";
 
-// Re-checked every minute: whether מכירה מהירה still has a free slot
+// Re-checked every minute: whether מכירה מהירה still has a free slot, and the Instagram follower count
 export const revalidate = 60;
 
 /** /pricing: the three packages with price, period and benefits, each with a buy button to /checkout. */
 export default async function PricingPage() {
-  const fastFull = await isFastFull();
+  const [fastFull, instagramFollowers] = await Promise.all([isFastFull(), getInstagramFollowers()]);
   const plan = PRICING_PLANS[0];
   const maxInstallments = Math.max(...PRICING_PLANS.map((p) => p.maxInstallments));
   return (
@@ -43,6 +44,7 @@ export default async function PricingPage() {
             key={p.id}
             plan={p}
             footnote={goLiveText(p)}
+            instagramFollowers={instagramFollowers}
             soldOut={fastFull && p.id === "fast"}
             action={
               <Link
