@@ -2,6 +2,7 @@
 // - From far: one bubble per city with everything in it; bubbles that would overlap join into one.
 // - From EXACT_ZOOM: listings with a public address get their own pin, and the city's bubble keeps the rest.
 import type { LatLng } from "@/lib/cityCoordinates";
+import { searchText } from "@/lib/textSearch";
 
 /** One listing as the browser gets it. `exact` is set only when the seller shows the address publicly. */
 export type MapListing = {
@@ -87,14 +88,17 @@ export function splitZoom(marker: MapMarker, zoom: number): number | null {
   return null;
 }
 
-/** Listings with every word of the search in their title, field, city or public address. */
+/** The listings that fit the search, by the same rules as the /businesses search box (without descriptions). */
 export function searchListings(listings: MapListing[], query: string): MapListing[] {
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return listings;
-  return listings.filter((l) => {
-    const text = [l.title, l.category, l.group, l.city, l.exact?.address ?? ""].join(" ").toLowerCase();
-    return words.every((word) => text.includes(word));
-  });
+  return [
+    ...searchText(listings, query, (l) => ({
+      title: l.title,
+      category: l.category,
+      group: l.group,
+      city: l.city,
+      address: l.exact?.address,
+    })).keys(),
+  ];
 }
 
 /** A price short enough for a pin: 14900 → "14.9 אלף ₪", 1250000 → "1.25 מיליון ₪". */
