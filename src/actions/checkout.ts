@@ -69,3 +69,29 @@ export async function retryCheckout(businessId: string): Promise<{ success: true
   );
   return checkout.ok ? { success: true, checkoutUrl: checkout.checkoutUrl } : { success: false, error: checkout.error };
 }
+
+/**
+ * Payment for a saved, unpaid listing from /checkout/pay, where the seller may pick another plan.
+ * Only the listing's owner. The amount comes from the server's price config, as in startCheckout.
+ */
+export async function resumeCheckout(businessId: string, formData: FormData): Promise<StartCheckoutResult> {
+  const session = await auth();
+  if (!session?.user) return { success: false, error: "יש להתחבר כדי לשלם" };
+  if (formData.get("termsAccepted") !== "true") return { success: false, error: "יש לאשר את התקנון ואת תנאי הפרסום בתשלום" };
+
+  const listing = await prisma.business.findUnique({ where: { id: businessId }, select: { sellerId: true, billingStatus: true } });
+  if (!listing || listing.sellerId !== session.user.id) return { success: false, error: "המודעה לא נמצאה" };
+  if (listing.billingStatus === "paid") return { success: false, error: "המודעה הזו כבר שולמה. אין צורך לשלם שוב." };
+  if (listing.billingStatus !== "pending" && listing.billingStatus !== "failed") {
+    return { success: false, error: "אין למודעה הזו תשלום פתוח" };
+  }
+
+  const checkout = await createCheckout(businessId, String(formData.get("planId")), Number(formData.get("installments"))).catch(
+    () => ({ ok: false, error: "לא הצלחנו לפתוח את התשלום. נסו שוב בעוד רגע." }) as const
+  );
+  if (!checkout.ok) return { success: false, error: checkout.error };
+  await prisma.business
+    .update({ where: { id: businessId }, data: { paidTermsVersion: PAID_TERMS_VERSION, paidTermsAcceptedAt: new Date() } })
+    .catch((error) => console.error("Could not record the terms consent on listing", businessId, error));
+  return { success: true, businessId, checkoutUrl: checkout.checkoutUrl };
+}
