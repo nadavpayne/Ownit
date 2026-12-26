@@ -1,0 +1,4 @@
+# Cloudflare static assets (https://developers.cloudflare.com/workers/static-assets/headers).
+# The build's file names change with their content, so browsers can keep each file and never ask again.
+/_next/static/*
+  Cache-Control: public,max-age=31536000,immutable
