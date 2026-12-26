@@ -60,20 +60,21 @@ export default async function HomePage() {
     <>
       <JsonLd data={[...siteJsonLd(), webPageJsonLd({ url: SITE_URL, name: DEFAULT_TITLE, dateModified: lastUpdate }), faqJsonLd(FAQ_ITEMS)]} />
       {/* No overflow-hidden: the location picker's list must be able to drop below the hero */}
+      {/* Text in the dark blue of the logo (#0a2d4a, owner's choice) */}
       {/* Phones: everything ~30% smaller so the first listings peek above the fold */}
-      <section className="relative px-4 pb-10 pt-[6.5rem] text-center text-navy-900 md:pb-28 md:pt-32">
+      <section className="relative px-4 pb-5 pt-[4.75rem] text-center text-[#0a2d4a] md:pb-12 md:pt-[5.5rem]">
         <BrightHeroBackground />
 
         <div className="relative">
           <h1 className="mx-auto max-w-3xl text-lg font-extrabold leading-tight md:text-4xl">
             המקום למכור ולקנות עסקים בישראל<br />
-            {/* "100% ללא תיווך" with an orange 100% and a centered, hand-drawn orange underline, 80% of the line wide */}
+            {/* "100% ללא תיווך" with a 100% in the orange of the logo's dot (#fe7313, owner's choice) and a centered, hand-drawn orange underline, 80% of the line wide */}
             <span className="relative mt-1 inline-block pb-2 text-2xl md:mt-2 md:pb-3 md:text-5xl">
-              <span dir="ltr" className="text-brand-700">100%</span>{" "}ללא תיווך
+              <span dir="ltr" className="text-[#fe7313]">100%</span>{" "}ללא תיווך
               <HeroUnderline />
             </span>
           </h1>
-          <p className="mx-auto mt-1.5 max-w-xl text-[11px] font-medium text-navy-900 md:mt-4 md:text-base">
+          <p className="mx-auto mt-1.5 max-w-xl text-[11px] font-medium text-[#0a2d4a] md:mt-4 md:text-base">
             קונים עסק ישירות מהבעלים – בלי לשלם שקל למתווך
           </p>
 
@@ -81,7 +82,7 @@ export default async function HomePage() {
             <SearchBar cities={cities} categoryGroups={categoryGroups} />
           </div>
 
-          <p className="mx-auto mt-2.5 w-fit max-w-[17rem] rounded-xl bg-white/85 px-3 py-1.5 text-[10px] font-medium text-navy-900 md:mt-5 md:max-w-none md:rounded-full md:px-4 md:text-sm">
+          <p className="mx-auto mt-2.5 w-fit max-w-[17rem] rounded-xl bg-white/85 px-3 py-1.5 text-[10px] font-medium text-[#0a2d4a] md:mt-5 md:max-w-none md:rounded-full md:px-4 md:text-sm">
             ✓ כל העסקים המוצעים למכירה עוברים בדיקת עומק לביצוע אימות, ורק אז נכנסים למערכת
           </p>
         </div>
@@ -204,7 +205,7 @@ function HeroUnderline() {
           d={s.d}
           pathLength={1}
           fill="none"
-          stroke="var(--color-brand-600)"
+          stroke="#fe7313"
           strokeWidth={s.width}
           strokeLinecap="round"
           strokeDasharray="1"
