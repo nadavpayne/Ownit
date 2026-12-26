@@ -108,48 +108,51 @@ export function Navbar({ listingCount }: { listingCount: number }) {
         </Link>
       </nav>
 
-      <nav className={`mx-auto hidden h-16 max-w-6xl items-center justify-between px-4 lg:flex ${overPhoto ? "[&_a.text-slate-600:not(:hover)]:text-[#0a2d4a] [&_a.text-slate-700:not(:hover)]:text-[#0a2d4a]" : ""}`}>
-        <Link href="/">
-          <Logo height={30} />
-        </Link>
-
-        <div className="hidden items-center gap-6 lg:flex">
+      {/* Desktop: the full width of the screen, the links beside the logo and the account buttons at the far left (owner's choice) */}
+      <nav className={`hidden h-16 items-center justify-between gap-6 px-6 lg:flex min-[1400px]:px-10 ${overPhoto ? "[&_a.text-slate-600:not(:hover)]:text-[#0a2d4a] [&_a.text-slate-700:not(:hover)]:text-[#0a2d4a]" : ""}`}>
+        <div className="flex shrink-0 items-center gap-5 whitespace-nowrap min-[1400px]:gap-9">
+          <Link href="/" className="shrink-0 min-[1400px]:me-3">
+            <Logo height={34} />
+          </Link>
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-slate-700 hover:text-brand-600"
+              className="text-sm font-medium text-slate-700 min-[1400px]:text-base hover:text-brand-600"
             >
               {link.label}
             </Link>
           ))}
         </div>
 
-        <div className="hidden items-center gap-3 lg:flex">
+        <div className="flex min-w-0 items-center gap-3 whitespace-nowrap min-[1400px]:gap-5">
           {status === "authenticated" ? (
             <>
-              {session.user?.role === "ADMIN" && (
-                <Link
-                  href="/admin"
-                  className="flex items-center text-sm font-medium text-slate-700 hover:text-brand-600"
-                >
-                  ניהול
-                  <LeadBadge count={isAdmin ? leads : 0} />
+              {/* On the home photo these sit over the tower's striped windows, so they get a light pill */}
+              <div className={`flex min-w-0 items-center gap-3 min-[1400px]:gap-5 ${overPhoto ? "rounded-full bg-white/85 px-4 py-2 min-[1400px]:px-5" : ""}`}>
+                {session.user?.role === "ADMIN" && (
+                  <Link
+                    href="/admin"
+                    className="flex items-center text-sm font-medium text-slate-700 min-[1400px]:text-base hover:text-brand-600"
+                  >
+                    ניהול
+                    <LeadBadge count={isAdmin ? leads : 0} />
+                  </Link>
+                )}
+                <Link href="/my-businesses" className="text-sm font-medium text-slate-700 min-[1400px]:text-base hover:text-brand-600">
+                  העסקים שלי
                 </Link>
-              )}
-              <Link href="/my-businesses" className="text-sm font-medium text-slate-700 hover:text-brand-600">
-                העסקים שלי
-              </Link>
-              <Link href="/favorites" className="text-sm font-medium text-slate-700 hover:text-brand-600">
-                ♡ מועדפים
-              </Link>
-              <Link href="/account" className="text-sm text-slate-600 hover:text-brand-600" title="החשבון שלי">
-                שלום, {session.user?.name}
-              </Link>
+                <Link href="/favorites" className="text-sm font-medium text-slate-700 min-[1400px]:text-base hover:text-brand-600">
+                  ♡ מועדפים
+                </Link>
+                <Link href="/account" className="min-w-0 max-w-40 truncate text-sm text-slate-600 min-[1400px]:max-w-60 min-[1400px]:text-base hover:text-brand-600" title="החשבון שלי">
+                  שלום, {session.user?.name}
+                </Link>
+              </div>
               <button
                 onClick={handleSignOut}
                 {...{ [SKIP_SESSION_PING_ATTR]: true }}
-                className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+                className="shrink-0 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium min-[1400px]:px-6 min-[1400px]:text-base text-white hover:bg-brand-700"
               >
                 התנתקות
               </button>
@@ -158,13 +161,13 @@ export function Navbar({ listingCount }: { listingCount: number }) {
             <>
               <Link
                 href="/login"
-                className="rounded-lg border border-brand-600 bg-white px-4 py-2 text-sm font-medium text-brand-600 hover:bg-brand-50"
+                className="rounded-lg border border-brand-600 bg-white px-4 py-2 text-sm font-medium min-[1400px]:px-6 min-[1400px]:text-base text-brand-600 hover:bg-brand-50"
               >
                 התחברות
               </Link>
               <Link
                 href="/register"
-                className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+                className="shrink-0 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium min-[1400px]:px-6 min-[1400px]:text-base text-white hover:bg-brand-700"
               >
                 הרשמה
               </Link>
