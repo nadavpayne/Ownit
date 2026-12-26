@@ -62,7 +62,7 @@ export default async function HomePage() {
       {/* No overflow-hidden: the location picker's list must be able to drop below the hero */}
       {/* Text in the dark blue of the logo (#0a2d4a, owner's choice) */}
       {/* Phones: everything ~30% smaller so the first listings peek above the fold */}
-      <section className="relative px-4 pb-5 pt-[4.75rem] text-center text-[#0a2d4a] md:pb-12 md:pt-[5.5rem]">
+      <section className="relative px-4 pb-6 pt-[4.75rem] text-center text-[#0a2d4a] md:pb-12 md:pt-[5.5rem]">
         <BrightHeroBackground />
 
         <div className="relative">
@@ -81,10 +81,6 @@ export default async function HomePage() {
           <div className="mx-auto mt-3.5 max-w-[17rem] md:mt-8 md:max-w-4xl">
             <SearchBar cities={cities} categoryGroups={categoryGroups} />
           </div>
-
-          <p className="mx-auto mt-2.5 w-fit max-w-[17rem] rounded-xl bg-white/85 px-3 py-1.5 text-[10px] font-medium text-[#0a2d4a] md:mt-5 md:max-w-none md:rounded-full md:px-4 md:text-sm">
-            ✓ כל העסקים המוצעים למכירה עוברים בדיקת עומק לביצוע אימות, ורק אז נכנסים למערכת
-          </p>
         </div>
       </section>
 
