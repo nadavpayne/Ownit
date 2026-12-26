@@ -53,8 +53,8 @@ export function WizardCheckout({
   return (
     <div>
       <p className="text-sm font-semibold text-brand-700">שלב אחרון</p>
-      <h1 className="mt-1 text-2xl font-extrabold text-slate-900 md:text-3xl">בחר את מסלול הפרסום שלך</h1>
-      <p className="mt-2 text-slate-600">חבילה ל-4 חודשים, בתשלום מראש עד 4 תשלומים חודשיים. המודעה תעלה לאוויר אחרי התשלום ובדיקה קצרה של צוות Ownit.</p>
+      <h1 className="mt-1 text-2xl font-extrabold text-slate-900 md:text-3xl">בחר את מסלול הפרסום שלך ל-4&nbsp;חודשים</h1>
+      <p className="mt-2 text-slate-600">משלמים מראש, בעד 4 תשלומים חודשיים. המודעה תעלה לאוויר אחרי התשלום ובדיקה קצרה של צוות Ownit.</p>
       <InquiryPromise className="mt-5" />
       <div className="mt-10">
         <PlanStep

@@ -7,7 +7,7 @@ import { CHARGES_ONLY_FOR_ADS, PRICING_PLANS, goLiveText, periodLabel, planPrice
 import { socialMetadata } from "@/lib/seo/social";
 import { isFastFull } from "@/lib/payments/fastCap";
 
-const TITLE = "מחירים";
+const TITLE = `פרסום עסק למכירה ל-${periodLabel(PRICING_PLANS[0])}: המחירים`;
 const DESCRIPTION = `חבילות פרסום לעסק למכירה ב-Ownit: ${PRICING_PLANS.map((p) => `${p.name} ${planPriceText(p)}`).join(", ")}, כולל מע״מ. בלי עמלת תיווך על המכירה.`;
 
 export const metadata: Metadata = {
@@ -29,9 +29,9 @@ export default async function PricingPage() {
   const maxInstallments = Math.max(...PRICING_PLANS.map((p) => p.maxInstallments));
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="text-3xl font-extrabold text-slate-900 md:text-4xl">מחירים</h1>
+      <h1 className="text-3xl font-extrabold text-slate-900 md:text-4xl">פרסום העסק ל-{periodLabel(plan)}</h1>
       <p className="mt-3 max-w-2xl text-slate-600">
-        פרסום עסק למכירה ב-Ownit הוא חבילה ל-{periodLabel(plan)} ({plan.durationDays} יום). משלמים מראש, בעד {maxInstallments} תשלומים חודשיים. כל המחירים כוללים מע״מ. אין עמלת תיווך על המכירה. לקונים, החיפוש והפנייה על
+        כל המסלולים הם ל-{plan.durationDays} יום. משלמים מראש, בעד {maxInstallments} תשלומים חודשיים. כל המחירים כוללים מע״מ. אין עמלת תיווך על המכירה. לקונים, החיפוש והפנייה על
         עסק הם בלי תשלום.
       </p>
 
