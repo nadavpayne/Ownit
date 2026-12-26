@@ -92,7 +92,8 @@ export function BusinessMap({ listings }: { listings: MapListing[] }) {
         styles: MAP_STYLES,
         disableDefaultUI: true,
         zoomControl: true,
-        // On the left, clear of the search and list on the right
+        // Smaller than Google's 40px buttons, and on the left, clear of the search and list on the right
+        controlSize: 28,
         zoomControlOptions: { position: ControlPosition.LEFT_BOTTOM },
         // One finger scrolls the page, two move the map
         gestureHandling: "cooperative",
