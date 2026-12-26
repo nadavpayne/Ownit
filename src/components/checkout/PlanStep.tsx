@@ -27,6 +27,7 @@ export function PlanStep({
   onBack,
   onPay,
   fastFull,
+  instagramFollowers,
 }: {
   planId: PlanId;
   installments: number;
@@ -40,6 +41,8 @@ export function PlanStep({
   onPay: () => Promise<string | null>;
   /** No מכירה מהירה slot is free */
   fastFull?: boolean;
+  /** Shown beside the Instagram benefits; null hides it */
+  instagramFollowers?: number | null;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
@@ -66,7 +69,7 @@ export function PlanStep({
 
   return (
     <div className="space-y-8">
-      <PlanPicker selected={planId} onSelect={onPlanChange} fastFull={fastFull} />
+      <PlanPicker selected={planId} onSelect={onPlanChange} fastFull={fastFull} instagramFollowers={instagramFollowers} />
 
       <div className="grid gap-6 md:grid-cols-2">
         <section>

@@ -215,6 +215,7 @@ export function AddBusinessWizard({
   isSignedIn,
   initialPlan,
   fastFull,
+  instagramFollowers,
 }: {
   categoryGroups: CategoryGroup[];
   cities: City[];
@@ -232,6 +233,7 @@ export function AddBusinessWizard({
   initialPlan?: PlanId;
   /** No מכירה מהירה slot is free: the plan step shows it as full */
   fastFull?: boolean;
+  instagramFollowers?: number | null;
 }) {
   const router = useRouter();
 
@@ -538,6 +540,7 @@ export function AddBusinessWizard({
           onBackToDetails={() => setShowCheckout(false)}
           startCheckout={checkout}
           fastFull={fastFull}
+          instagramFollowers={instagramFollowers}
           preview={
             <WizardListingPreview
               title={state.title}

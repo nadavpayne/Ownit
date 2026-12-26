@@ -9,6 +9,7 @@ import { AddBusinessWizard } from "@/components/business/AddBusinessWizard";
 import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackground";
 import { ADD_BUSINESS_DESCRIPTION } from "@/content/addBusiness/sellContent";
 import { getPricingPlan } from "@/lib/pricing";
+import { getInstagramFollowers } from "@/lib/instagramFollowers";
 import { isFastFull } from "@/lib/payments/fastCap";
 
 const TITLE = "פרסום עסק למכירה";
@@ -29,7 +30,7 @@ export default async function AddBusinessPage({ searchParams }: { searchParams: 
     const back = plan ? `/add-business?plan=${encodeURIComponent(plan)}` : "/add-business";
     redirect(`/register?reason=sell&callbackUrl=${encodeURIComponent(back)}`);
   }
-  const fastFull = await isFastFull();
+  const [fastFull, instagramFollowers] = await Promise.all([isFastFull(), getInstagramFollowers()]);
   const chosen = getPricingPlan(plan)?.id;
   // A full מכירה מהירה can't start preselected; the wizard falls back to its default
   const initialPlan = chosen === "fast" && fastFull ? undefined : chosen;
@@ -74,6 +75,7 @@ export default async function AddBusinessPage({ searchParams }: { searchParams: 
         isSignedIn={!!session?.user}
         initialPlan={initialPlan}
         fastFull={fastFull}
+        instagramFollowers={instagramFollowers}
       />
       {/* Nothing under the form on purpose (owner's request 26.12): how selling works is on /sell-business */}
     </div>

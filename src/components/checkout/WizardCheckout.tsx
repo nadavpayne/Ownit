@@ -24,6 +24,7 @@ export function WizardCheckout({
   onBackToDetails,
   startCheckout,
   fastFull,
+  instagramFollowers,
 }: {
   preview: ReactNode;
   choice: CheckoutChoice;
@@ -31,6 +32,7 @@ export function WizardCheckout({
   onBackToDetails: () => void;
   startCheckout: (choice: CheckoutChoice) => Promise<StartCheckoutResult>;
   fastFull?: boolean;
+  instagramFollowers?: number | null;
 }) {
   const [businessId, setBusinessId] = useState<string | null>(null);
 
@@ -69,6 +71,7 @@ export function WizardCheckout({
           onBack={onBackToDetails}
           onPay={pay}
           fastFull={fastFull}
+          instagramFollowers={instagramFollowers}
         />
       </div>
     </div>
