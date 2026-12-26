@@ -20,6 +20,7 @@
     "test:browse-copy": "tsx scripts/test-browse-copy.ts",
     "test:dream-match": "tsx scripts/test-dream-match.ts",
     "test:business-map": "tsx scripts/test-business-map.ts",
+    "test:home-categories": "tsx scripts/test-home-categories.ts",
     "test:indexnow-urls": "tsx scripts/test-indexnow-urls.ts",
     "postinstall": "prisma generate && node scripts/embed-files.mjs && node scripts/patch-prisma-wasm.mjs",
     "record:calculator": "node --env-file=.env scripts/record-calculator/record.mjs",

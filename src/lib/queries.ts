@@ -6,6 +6,7 @@ import type { IndexListing } from "@/lib/marketIndex";
 import type { Prisma } from "@/generated/prisma/client";
 import { getRegionCities, type RegionValue } from "@/lib/regions";
 import { getListingPath } from "@/lib/seo/slugs";
+import { homeCategoryOrder } from "@/lib/homeCategories";
 import { typesForGroupSlug } from "@/lib/listingTypeGroups";
 import { activePlanWhere, activeTier, lastBump, SHOWCASE_FAST_ORDER, sortByTier } from "@/lib/listingTiers";
 
@@ -164,6 +165,18 @@ export async function getCategoryGroups() {
     orderBy: { order: "asc" },
     include: { categories: { orderBy: { name: "asc" } } },
   });
+}
+
+/** The category groups in the order of the home page's row (lib/homeCategories). */
+export async function getHomeCategoryGroups() {
+  const [groups, listings] = await Promise.all([
+    prisma.categoryGroup.findMany({ orderBy: { order: "asc" }, select: { id: true, name: true, slug: true } }),
+    prisma.business.findMany({
+      where: { status: "PUBLISHED" },
+      select: { type: true, category: { select: { group: { select: { slug: true } } } } },
+    }),
+  ]);
+  return homeCategoryOrder(groups, listings);
 }
 
 export async function getCities() {
