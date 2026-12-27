@@ -25,6 +25,7 @@ import { BusinessGallery } from "@/components/business/BusinessGallery";
 import { BusinessViewCounter } from "@/components/business/BusinessViewCounter";
 import { BusinessHealthLine } from "@/components/admin/BusinessHealthLine";
 import { VerificationBadgeControl } from "@/components/admin/VerificationBadgeControl";
+import { FacebookGroupInvite } from "@/components/business/FacebookGroupInvite";
 import { FavoriteButton } from "@/components/business/FavoriteButton";
 import { ListingInquiry } from "@/components/business/ListingInquiry";
 import { whatsappShareHref } from "@/lib/listingContact";
@@ -395,6 +396,8 @@ export default async function BusinessDetailPage({
               כל העסקים למכירה
             </a>
           </p>
+
+          {isPublicListing(business.status) && <FacebookGroupInvite source="listing" className="mt-6" />}
         </div>
 
         {/* Not sticky: with the inquiry form it's taller than the screen */}

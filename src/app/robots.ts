@@ -11,6 +11,7 @@ const PRIVATE_PATHS = [
   "/favorites",
   "/my-businesses",
   "/join",
+  "/group",
   "/forgot-password",
   "/reset-password",
   "/verify-email",

@@ -50,6 +50,8 @@ export const CONTACT = {
   instagramUrl: "https://www.instagram.com/ownit.il/",
   /** An empty URL leaves the footer icon unlinked and drops it from sameAs */
   facebookUrl: "https://www.facebook.com/profile.php?id=61578790653549",
+  /** Ownit's own Facebook group. The site links to it through /group (lib/facebookGroup), which counts the clicks */
+  facebookGroupUrl: "https://www.facebook.com/groups/1649346480271164",
   linkedinUrl: "https://www.linkedin.com/company/ownit-il/",
   email: LEGAL_DETAILS.privacyEmail,
 };
