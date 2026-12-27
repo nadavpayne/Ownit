@@ -1,8 +1,8 @@
 // Browser only. Every deploy replaces the site's script files, so a tab opened before one can fail to
 // load the next page ("משהו השתבש" with no error code, 26.12.2026). A reload brings the new version.
 
-const RELOADED_KEY = "staleTabReloadedAt";
-const RETRY_AFTER_MS = 60_000;
+export const RELOADED_KEY = "staleTabReloadedAt";
+export const RETRY_AFTER_MS = 60_000;
 
 export const isStaleTabError = (error: Error) =>
   error.name === "ChunkLoadError" || /Loading (CSS )?chunk .+ failed|Failed to load chunk|dynamically imported module/i.test(error.message);
