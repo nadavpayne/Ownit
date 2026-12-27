@@ -23,6 +23,7 @@
     "test:business-map": "tsx scripts/test-business-map.ts",
     "test:home-categories": "tsx scripts/test-home-categories.ts",
     "test:old-build-files": "tsx scripts/test-old-build-files.ts",
+    "test:facebook-group": "tsx scripts/test-facebook-group.ts",
     "test:page-cache": "tsx scripts/test-page-cache.ts",
     "test:indexnow-urls": "tsx scripts/test-indexnow-urls.ts",
     "postinstall": "prisma generate && node scripts/embed-files.mjs && node scripts/patch-prisma-wasm.mjs",

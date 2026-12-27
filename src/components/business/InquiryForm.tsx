@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { createLead } from "@/actions/leads";
+import { FacebookGroupInvite } from "@/components/business/FacebookGroupInvite";
 import { BotCheck } from "@/components/ui/BotCheck";
 import { Button } from "@/components/ui/Button";
 import { ErrorText, Input, Label, Textarea } from "@/components/ui/Field";
@@ -74,6 +75,7 @@ export function InquiryForm({
             </ul>
           </div>
         )}
+        <FacebookGroupInvite source="inquiry" className="mt-6" />
       </div>
     );
   }

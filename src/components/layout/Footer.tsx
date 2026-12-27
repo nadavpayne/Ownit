@@ -7,6 +7,7 @@ import { getTopCategoryGroups } from "@/lib/queries";
 import { CONTACT } from "@/lib/seo/site";
 import { LEGAL_DETAILS as L } from "@/content/legal/config";
 import { PaymentBadges } from "@/components/checkout/PaymentBadges";
+import { facebookGroupHref } from "@/lib/facebookGroup";
 import { browsePath } from "@/lib/seo/slugs";
 
 const LINK = "hover:text-brand-600";
@@ -66,6 +67,7 @@ export async function Footer() {
               {CONTACT.instagramUrl && (
                 <li><a href={CONTACT.instagramUrl} target="_blank" rel="noopener" className={LINK}>אינסטגרם</a></li>
               )}
+              <li><a href={facebookGroupHref("footer")} target="_blank" rel="noopener nofollow" className={LINK}>קבוצת הפייסבוק</a></li>
               {CONTACT.linkedinUrl && (
                 <li><a href={CONTACT.linkedinUrl} target="_blank" rel="noopener" className={LINK}>לינקדאין</a></li>
               )}
