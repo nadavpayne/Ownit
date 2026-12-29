@@ -80,9 +80,15 @@ function phraseAt(text: Word[], at: number, phrase: Word[], prefixes = true): bo
 }
 const hasPhrase = (text: Word[], phrase: Word[]) => text.some((_, at) => phraseAt(text, at, phrase));
 
-type Term = { phrases: Word[][]; group?: string; cities?: readonly string[]; isRegion?: boolean };
+type Term = { phrases: Word[][]; related: Word[][]; group?: string; cities?: readonly string[]; isRegion?: boolean };
 
-const toTerm = ({ words: list, ...rest }: SearchTerm): Term => ({ ...rest, phrases: list.map(words) });
+/** Every word of the kinds these words belong to */
+const relatedWords = (related: string[] = []) => KINDS.filter((kind) => related.some((r) => kind.words.includes(r))).flatMap((kind) => kind.words);
+const toTerm = ({ words: list, related, ...rest }: SearchTerm): Term => ({
+  ...rest,
+  phrases: list.map(words),
+  related: relatedWords(related).map(words),
+});
 
 const TERMS: Term[] = [
   ...KINDS.map(toTerm),
@@ -181,10 +187,11 @@ function termScore(f: Fields, term: Term): number {
   // A region is only its cities: "במרכז העיר" in a title says nothing about the region
   if (term.isRegion) return 0;
   if (term.phrases.some((p) => hasPhrase(f.name, p) || hasPhrase(f.place, p))) return 3;
-  return term.group && term.group === f.listing.group ? 3 : 0;
+  if (term.group && term.group === f.listing.group) return 3;
+  return term.related.some((p) => hasPhrase(f.name, p)) ? 2 : 0;
 }
 
-/** How well a listing fits one part of the search: 3 what it is or where, 2 only its field's name, 1 only its description, 0 not at all. */
+/** How well a listing fits one part of the search: 3 what it is or where, 2 a close kind or only its field's name, 1 only its description, 0 not at all. */
 function partScore(f: Fields, part: Part, descriptions: boolean): number {
   if (!part.terms.length) return Math.min(...part.typed.map((w) => wordScore(f, w)));
   const score = Math.max(...part.terms.map((t) => termScore(f, t)));
