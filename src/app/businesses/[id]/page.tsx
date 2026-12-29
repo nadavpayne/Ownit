@@ -27,7 +27,6 @@ import { BusinessHealthLine } from "@/components/admin/BusinessHealthLine";
 import { VerificationBadgeControl } from "@/components/admin/VerificationBadgeControl";
 import { FavoriteButton } from "@/components/business/FavoriteButton";
 import { ListingInquiry } from "@/components/business/ListingInquiry";
-import { whatsappShareHref } from "@/lib/listingContact";
 import { ModerationActions } from "@/components/business/ModerationActions";
 import { BillingAdminLine } from "@/components/admin/BillingAdminLine";
 import { RemoveListingButton } from "@/components/admin/RemoveListingButton";
@@ -174,14 +173,14 @@ export default async function BusinessDetailPage({
 
   const isOwner = session?.user?.id === business.sellerId;
 
-  // For the phone contact bar and its WhatsApp share button
+  // For the phone contact bar and the share buttons
   const priceLabel = business.type === "RENT" ? "שכירות חודשית" : "מחיר";
-  const whatsappHref = whatsappShareHref({
+  const share = {
     url: listingUrl(business),
     title: business.title,
     city: business.city.name,
     priceText: business.price == null ? null : formatNumber(business.price.toString()),
-  });
+  };
 
   // The visible breadcrumb and its JSON-LD share these steps; the city page link goes under the details
   const crumbs = listingCrumbs(business, path);
@@ -322,12 +321,7 @@ export default async function BusinessDetailPage({
             {business.verificationStatus === "VERIFIED" && <VerifiedBadge className="shadow-none ring-0" />}
             {business.status === "SOLD" && <Badge color="slate">נמכר</Badge>}
             {business.status === "PUBLISHED" && (
-              <ShareChip
-                url={listingUrl(business)}
-                title={business.title}
-                city={business.city.name}
-                priceText={business.price == null ? null : formatNumber(business.price.toString())}
-              />
+              <ShareChip {...share} />
             )}
           </div>
 
@@ -431,12 +425,7 @@ export default async function BusinessDetailPage({
 
           {business.status === "PUBLISHED" && (
             <div className="mt-4">
-              <ShareButtons
-                url={listingUrl(business)}
-                title={business.title}
-                city={business.city.name}
-                priceText={business.price == null ? null : formatNumber(business.price.toString())}
-              />
+              <ShareButtons {...share} />
             </div>
           )}
 
@@ -446,7 +435,7 @@ export default async function BusinessDetailPage({
                 priceLabel={priceLabel}
                 price={formatPrice(business.price)}
                 listingNumber={business.listingNumber}
-                whatsappHref={whatsappHref}
+                share={share}
                 form={{
                   listingId: business.id,
                   defaultName: session?.user?.name ?? "",
