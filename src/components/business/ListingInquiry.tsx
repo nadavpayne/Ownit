@@ -4,6 +4,7 @@ import { useCallback, useState, type ComponentProps } from "react";
 import { InquiryForm } from "@/components/business/InquiryForm";
 import { ContactBar } from "@/components/business/ContactBar";
 import { ContactSheet } from "@/components/business/ContactSheet";
+import type { SharedListing } from "@/components/business/ShareButtons";
 import { INQUIRY_ANCHOR } from "@/lib/listingContact";
 
 /**
@@ -15,13 +16,13 @@ export function ListingInquiry({
   priceLabel,
   price,
   listingNumber,
-  whatsappHref,
+  share,
 }: {
   form: ComponentProps<typeof InquiryForm>;
   priceLabel: string;
   price: string;
   listingNumber: number;
-  whatsappHref: string;
+  share: SharedListing;
 }) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const closeSheet = useCallback(() => setSheetOpen(false), []);
@@ -33,7 +34,7 @@ export function ListingInquiry({
       <ContactBar
         priceLabel={priceLabel}
         price={price}
-        whatsappHref={whatsappHref}
+        share={share}
         onContact={() => setSheetOpen(true)}
         hidden={sheetOpen}
       />

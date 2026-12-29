@@ -95,32 +95,41 @@ export function ShareButtons({
   );
 }
 
-/**
- * Small "שיתוף" chip for the listing's badge row: the phone's share sheet where
- * it exists, otherwise copies the link. Same props as ShareButtons.
- */
-export function ShareChip({ url, title, city, priceText }: { url: string; title: string; city: string; priceText: string | null }) {
-  const toast = useToast();
-  const summary = shareSummary({ title, city, priceText });
+export type SharedListing = { url: string; title: string; city: string; priceText: string | null };
 
-  async function onClick() {
+/**
+ * One-tap share: the phone's share sheet where it exists, otherwise (or if the
+ * sheet fails to open) copies the link. Render `toastNode` outside any transformed element.
+ */
+export function useShareListing({ url, title, city, priceText }: SharedListing) {
+  const toast = useToast();
+
+  async function share() {
     if (typeof navigator.share === "function") {
       try {
-        await navigator.share({ title, text: `${summary} – ראיתי את העסק הזה ב-Ownit`, url: url });
-      } catch {
-        // Cancelled by the user: nothing to do
+        await navigator.share({ title, text: `${shareSummary({ title, city, priceText })} – ראיתי את העסק הזה ב-Ownit`, url });
+        return;
+      } catch (error) {
+        // Closed by the user, or a second tap while the sheet is still open: nothing to do
+        if (error instanceof Error && (error.name === "AbortError" || error.name === "InvalidStateError")) return;
       }
-      return;
     }
     const ok = await copyText(url);
     toast.show(ok ? { text: "הקישור הועתק", tone: "ok" } : { text: "לא הצלחנו להעתיק את הקישור", tone: "error" });
   }
 
+  return { share, toastNode: toast.node };
+}
+
+/** Small "שיתוף" chip for the listing's badge row. Same props as ShareButtons. */
+export function ShareChip(listing: SharedListing) {
+  const { share, toastNode } = useShareListing(listing);
+
   return (
     <>
       <button
         type="button"
-        onClick={onClick}
+        onClick={share}
         aria-label="שיתוף העסק"
         // Phones: an icon-only circle so it stays on the badge row; the label shows from sm
         className="ms-auto inline-flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-full border border-slate-300 bg-white text-xs font-bold text-slate-700 transition-colors hover:border-brand-500 hover:text-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:px-3"
@@ -128,7 +137,7 @@ export function ShareChip({ url, title, city, priceText }: { url: string; title:
         <ShareIcon />
         <span className="hidden sm:inline">שיתוף</span>
       </button>
-      {toast.node}
+      {toastNode}
     </>
   );
 }
