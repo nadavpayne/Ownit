@@ -1,6 +1,7 @@
 import { minListingsToIndex } from "@/lib/browse";
 import { listingGroupSlugs } from "@/lib/listingTypeGroups";
 import { CITY_SLUGS, browsePath } from "@/lib/seo/slugs";
+import { SHARON_CITIES, SHARON_MIN_LISTINGS, SHARON_PATH } from "@/lib/seo/sharonPage";
 import { typePageMinListings, typePath, typeSlugFor } from "@/lib/seo/typePages";
 
 // Which category / city browse pages a listing shows on, and which of them are indexable.
@@ -10,7 +11,7 @@ import { typePageMinListings, typePath, typeSlugFor } from "@/lib/seo/typePages"
 export type BrowseListing = { type: string; category: { slug: string; group: { slug: string } }; city: { name: string } };
 
 /**
- * The city, category, category+city and type (פיצריות…) pages a live listing appears on, each with the live
+ * The city, area (השרון), category, category+city and type (פיצריות…) pages a live listing appears on, each with the live
  * listings it needs before it's indexed. A listing can be in more than one category
  * (a franchise café: restaurants and franchise).
  */
@@ -23,6 +24,7 @@ export function listingBrowsePages(listing: BrowseListing): { path: string; min:
   const type = typeSlugFor(listing.category.slug);
   return [
     ...scopes.map((scope) => ({ path: browsePath(scope), min: minListingsToIndex(scope) })),
+    ...(SHARON_CITIES.includes(listing.city.name) ? [{ path: SHARON_PATH, min: SHARON_MIN_LISTINGS }] : []),
     ...(type ? [{ path: typePath(type), min: typePageMinListings(type) }] : []),
   ];
 }
