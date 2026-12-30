@@ -30,6 +30,12 @@ assert.equal(indexableBrowsePaths(cafeTlv, [cafeTlv, cafeTlv, cafeTlv]).length, 
 // Listings elsewhere don't count toward this listing's pages
 assert.deepEqual(indexableBrowsePaths(cafeTlv, [cafeTlv, listing("kiosks", "חיפה")]), []);
 
+// The Sharon page counts the listings of all its cities; Tel Aviv isn't one of them
+const netanya = listing("kiosks", "נתניה");
+assert.ok(indexableBrowsePaths(netanya, [netanya, listing("restaurants", "רעננה")]).includes("/businesses/area/sharon"));
+assert.ok(!indexableBrowsePaths(netanya, [netanya, cafeTlv]).includes("/businesses/area/sharon"));
+assert.ok(!listingBrowsePages(cafeTlv).some((p) => p.path === "/businesses/area/sharon"));
+
 // A category with a type page adds it (min 2); the bakery page counts both its categories (מאפייה, בורקס)
 const bakery = listing("restaurants", "רעננה", "SALE", "bakery");
 const bourekas = listing("restaurants", "הרצליה", "SALE", "bourekas");

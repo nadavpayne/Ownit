@@ -10,7 +10,7 @@ export type BrowseSeo = { heading: string; html: string; description: string; gu
 type Page = { slug: string; meta_description: string; h2: string; body_md: string };
 
 // The guide at the end of each page's text block (seo/internal-links.md of the package)
-const NORTH_CITIES = new Set(["haifa", "yokneam-illit"]);
+const NORTH_CITIES = new Set(["haifa", "yokneam-illit", "hadera"]);
 const NORTH_GUIDE = { path: "/guides/businesses-for-sale-north", label: "עסקים למכירה בצפון" };
 const CENTER_GUIDE = { path: "/guides/businesses-for-sale-center", label: "עסקים למכירה במרכז" };
 const CATEGORY_GUIDES: Record<string, BrowseSeo["guide"]> = {

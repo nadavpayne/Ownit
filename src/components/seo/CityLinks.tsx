@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getCityLinks } from "@/lib/seo/browseLinks";
+import { SHARON_CITIES, SHARON_MIN_LISTINGS, SHARON_PATH } from "@/lib/seo/sharonPage";
 import { WITHOUT_BROKER_PATH } from "@/lib/seo/withoutBrokerPage";
 
 /**
@@ -10,6 +11,14 @@ import { WITHOUT_BROKER_PATH } from "@/lib/seo/withoutBrokerPage";
 export async function CityLinks() {
   const cities = await getCityLinks();
   if (cities.length === 0) return null;
+  const netanya = cities.find((c) => c.name === "נתניה");
+  // Counts the cities that have a page of their own, so it never links to an area page that's too thin
+  const inSharon = cities.filter((c) => SHARON_CITIES.includes(c.name)).reduce((sum, c) => sum + c.count, 0);
+  const visible = [
+    ...(netanya ? [{ path: netanya.path, label: "עסקים למכירה בנתניה" }] : []),
+    ...(inSharon >= SHARON_MIN_LISTINGS ? [{ path: SHARON_PATH, label: "עסקים למכירה בשרון" }] : []),
+    { path: WITHOUT_BROKER_PATH, label: "כל העסקים למכירה ללא תיווך" },
+  ];
   return (
     <section className="mx-auto max-w-6xl px-4 pb-12">
       <details className="group rounded-2xl border border-slate-200 bg-white">
@@ -38,11 +47,13 @@ export async function CityLinks() {
           ))}
         </ul>
       </details>
-      {/* Visible, so the home page and /businesses link to the no-broker page with its search phrase (keyword research 16.12.2026) */}
-      <p className="mt-3 px-1 text-sm">
-        <Link href={WITHOUT_BROKER_PATH} className="font-semibold text-brand-700 hover:underline">
-          כל העסקים למכירה ללא תיווך
-        </Link>
+      {/* Visible, so the home page and /businesses link to these pages with their search phrases (keyword research 16.12 and 30.12.2026) */}
+      <p className="mt-3 flex flex-wrap gap-x-5 gap-y-2 px-1 text-sm">
+        {visible.map((link) => (
+          <Link key={link.path} href={link.path} className="font-semibold text-brand-700 hover:underline">
+            {link.label}
+          </Link>
+        ))}
       </p>
     </section>
   );
