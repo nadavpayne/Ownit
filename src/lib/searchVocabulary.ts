@@ -8,6 +8,8 @@ export type SearchTerm = {
   words: string[];
   /** A wide word ("אוכל") also finds everything in this category group */
   group?: string;
+  /** Close kinds, by any of their words: found too, after the listings of this kind */
+  related?: string[];
   /** A place: finds the listings in these cities */
   cities?: readonly string[];
 };
@@ -113,8 +115,8 @@ export const KINDS: SearchTerm[] = [
   { words: ["מרכז למידה", "שיעורים פרטיים", "מכון לימודים", "בית ספר", "אקדמיה"] },
   { words: ["צעצועים", "חנות צעצועים", "משחקים", "toys"] },
   { words: ["תינוקות", "מוצרי תינוקות"] },
-  { words: ["פרחים", "חנות פרחים", "פרחייה", "פרחי"] },
-  { words: ["צמחים", "חנות צמחים", "משתלה", "עציצים"] },
+  { words: ["פרחים", "חנות פרחים", "פרחייה", "פרחי"], related: ["צמחים"] },
+  { words: ["צמחים", "חנות צמחים", "משתלה", "עציצים"], related: ["פרחים"] },
   { words: ["רהיטים", "ריהוט", "חנות רהיטים", "נגרייה", "עיצוב הבית"] },
   { words: ["כלי עבודה", "חומרי בניין", "טמבור", "טמבורייה"] },
   { words: ["דגים", "חנות דגים", "דגייה"] },

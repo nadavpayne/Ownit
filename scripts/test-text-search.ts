@@ -40,6 +40,12 @@ assert.deepEqual(find("מספרה"), [barber], "מספר isn't מספרה");
 assert.equal(find("אוכל").length, 4, "a wide word finds the whole field");
 assert.deepEqual(find("חנות דגים"), [fish]);
 
+// Close kinds find each other, the kind that was typed with the higher score
+const shops = [make("חנות צמחים", "הזדמנות עסקית", "הזדמנויות עסקיות", "חיפה"), make("חנות פרחים", "הזדמנות עסקית", "הזדמנויות עסקיות", "חיפה"), ...all];
+const ranked = (query: string) => [...searchText(shops, query, (l) => l)].sort((a, b) => b[1] - a[1]).map(([l]) => l.title);
+for (const q of ["חנות פרחים", "פרחים", "חנויות פרחים", "פרח"]) assert.deepEqual(ranked(q), ["חנות פרחים", "חנות צמחים"], q);
+for (const q of ["חנות צמחים", "צמחים", "חנויות צמחים", "משתלה"]) assert.deepEqual(ranked(q), ["חנות צמחים", "חנות פרחים"], q);
+
 // Places
 assert.deepEqual(find("פיצה חיפה"), [haifa]);
 assert.deepEqual(find("פיצריה בחיפה"), [haifa]);
