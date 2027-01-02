@@ -9,8 +9,8 @@ import { prisma } from "@/lib/prisma";
 
 export const FAST_PLAN_LIMIT = 6;
 
-// shortcut: an unpaid order holds its slot for 14 days, then frees it; mark it failed in the admin to free it sooner
-const PENDING_HOLD_DAYS = 14;
+// shortcut: an unpaid order holds its slot for a day (owner, 2.1.2027), then frees it; mark it failed in the admin to free it sooner
+const PENDING_HOLD_DAYS = 1;
 
 /** How many מכירה מהירה slots are taken now, not counting `exceptListingId` (the listing being paid for). */
 export async function fastSlotsTaken(exceptListingId?: string): Promise<number> {
