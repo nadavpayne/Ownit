@@ -8,8 +8,8 @@ import type { PlanId as TierId } from "@/lib/pricing";
 export type TierFields = { id: string; listingNumber: number; tier: TierId; billingStatus: string; planStartsAt: Date | null; planEndsAt: Date | null };
 
 /**
- * Fill the places in "עסקים נבחרים" that paying מכירה מהירה listings leave free, in this order (owner's
- * choice, 2026-11-15). While they are there, the results show them as מכירה מהירה too.
+ * Shown in "עסקים נבחרים" after the paying מכירה מהירה listings, in this order (owner's choice,
+ * 2026-11-15). Each one takes a place that can't be sold (lib/payments/fastCap). While they are there, the results show them as מכירה מהירה too.
  */
 export const SHOWCASE_FAST_ORDER = [1047, 1007, 1022, 1020];
 

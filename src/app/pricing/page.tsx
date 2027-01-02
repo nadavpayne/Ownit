@@ -5,7 +5,7 @@ import { InquiryPromise } from "@/components/checkout/InquiryPromise";
 import { PaymentBadges } from "@/components/checkout/PaymentBadges";
 import { CHARGES_ONLY_FOR_ADS, PRICING_PLANS, goLiveText, periodLabel, planPriceText, priceLabel } from "@/lib/pricing";
 import { socialMetadata } from "@/lib/seo/social";
-import { isFastFull } from "@/lib/payments/fastCap";
+import { fastSlotsLeft } from "@/lib/payments/fastCap";
 import { getInstagramFollowers } from "@/lib/instagramFollowers";
 
 const TITLE = `פרסום עסק למכירה ל-${periodLabel(PRICING_PLANS[0])}: המחירים`;
@@ -25,7 +25,7 @@ export const revalidate = 60;
 
 /** /pricing: the three packages with price, period and benefits, each with a buy button to /checkout. */
 export default async function PricingPage() {
-  const [fastFull, instagramFollowers] = await Promise.all([isFastFull(), getInstagramFollowers()]);
+  const [slotsLeft, instagramFollowers] = await Promise.all([fastSlotsLeft(), getInstagramFollowers()]);
   const plan = PRICING_PLANS[0];
   const maxInstallments = Math.max(...PRICING_PLANS.map((p) => p.maxInstallments));
   return (
@@ -45,7 +45,7 @@ export default async function PricingPage() {
             plan={p}
             footnote={goLiveText(p)}
             instagramFollowers={instagramFollowers}
-            soldOut={fastFull && p.id === "fast"}
+            slotsLeft={p.id === "fast" ? slotsLeft : undefined}
             action={
               <Link
                 href={`/checkout?plan=${p.id}`}

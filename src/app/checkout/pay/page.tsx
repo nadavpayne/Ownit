@@ -5,7 +5,7 @@ import { ResumeCheckout } from "@/components/checkout/ResumeCheckout";
 import { PAID_TERMS_VERSION } from "@/content/legal/config";
 import { auth } from "@/lib/auth";
 import { getInstagramFollowers } from "@/lib/instagramFollowers";
-import { isFastFull } from "@/lib/payments/fastCap";
+import { fastSlotsLeft } from "@/lib/payments/fastCap";
 import { payPath } from "@/lib/payments/leaveForPayment";
 import { DEFAULT_PLAN, getPricingPlan, parseInstallments } from "@/lib/pricing";
 import { prisma } from "@/lib/prisma";
@@ -27,9 +27,9 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
   const unpaid = listing?.billingStatus === "pending" || listing?.billingStatus === "failed";
   if (!listing || listing.sellerId !== session.user.id || !unpaid) redirect("/my-businesses");
 
-  const [fastFull, instagramFollowers] = await Promise.all([isFastFull(id), getInstagramFollowers()]);
+  const [slotsLeft, instagramFollowers] = await Promise.all([fastSlotsLeft(id), getInstagramFollowers()]);
   const saved = getPricingPlan(listing.tier);
-  const plan = saved && !(saved.id === "fast" && fastFull) ? saved : getPricingPlan(DEFAULT_PLAN)!;
+  const plan = saved && !(saved.id === "fast" && slotsLeft === 0) ? saved : getPricingPlan(DEFAULT_PLAN)!;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
@@ -44,7 +44,7 @@ export default async function PayPage({ searchParams }: { searchParams: Promise<
           // Already accepted for this listing, unless the terms changed since
           termsAccepted: listing.paidTermsVersion === PAID_TERMS_VERSION,
         }}
-        fastFull={fastFull}
+        fastSlotsLeft={slotsLeft}
         instagramFollowers={instagramFollowers}
         preview={<BusinessCard business={listing} />}
       />
