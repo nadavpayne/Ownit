@@ -26,7 +26,7 @@ export function PlanStep({
   preview,
   onBack,
   onPay,
-  fastFull,
+  fastSlotsLeft,
   instagramFollowers,
 }: {
   planId: PlanId;
@@ -40,7 +40,7 @@ export function PlanStep({
   /** Saves the listing and starts the payment; resolves to an error message, or null */
   onPay: () => Promise<string | null>;
   /** No מכירה מהירה slot is free */
-  fastFull?: boolean;
+  fastSlotsLeft?: number;
   /** Shown beside the Instagram benefits; null hides it */
   instagramFollowers?: number | null;
 }) {
@@ -69,7 +69,7 @@ export function PlanStep({
 
   return (
     <div className="space-y-8">
-      <PlanPicker selected={planId} onSelect={onPlanChange} fastFull={fastFull} instagramFollowers={instagramFollowers} />
+      <PlanPicker selected={planId} onSelect={onPlanChange} fastSlotsLeft={fastSlotsLeft} instagramFollowers={instagramFollowers} />
 
       <div className="grid gap-6 md:grid-cols-2">
         <section>

@@ -10,7 +10,7 @@ import { HeroBackground, HERO_TITLE_SHADOW } from "@/components/home/HeroBackgro
 import { ADD_BUSINESS_DESCRIPTION } from "@/content/addBusiness/sellContent";
 import { getPricingPlan } from "@/lib/pricing";
 import { getInstagramFollowers } from "@/lib/instagramFollowers";
-import { isFastFull } from "@/lib/payments/fastCap";
+import { fastSlotsLeft } from "@/lib/payments/fastCap";
 
 const TITLE = "פרסום עסק למכירה";
 const DESCRIPTION = ADD_BUSINESS_DESCRIPTION;
@@ -30,10 +30,10 @@ export default async function AddBusinessPage({ searchParams }: { searchParams: 
     const back = plan ? `/add-business?plan=${encodeURIComponent(plan)}` : "/add-business";
     redirect(`/register?reason=sell&callbackUrl=${encodeURIComponent(back)}`);
   }
-  const [fastFull, instagramFollowers] = await Promise.all([isFastFull(), getInstagramFollowers()]);
+  const [slotsLeft, instagramFollowers] = await Promise.all([fastSlotsLeft(), getInstagramFollowers()]);
   const chosen = getPricingPlan(plan)?.id;
   // A full מכירה מהירה can't start preselected; the wizard falls back to its default
-  const initialPlan = chosen === "fast" && fastFull ? undefined : chosen;
+  const initialPlan = chosen === "fast" && slotsLeft === 0 ? undefined : chosen;
 
   const [categoryGroups, cities, comparables, currentUser] = await Promise.all([
     getCategoryGroups(),
@@ -74,7 +74,7 @@ export default async function AddBusinessPage({ searchParams }: { searchParams: 
         userPhone={currentUser?.phone ?? null}
         isSignedIn={!!session?.user}
         initialPlan={initialPlan}
-        fastFull={fastFull}
+        fastSlotsLeft={slotsLeft}
         instagramFollowers={instagramFollowers}
       />
       {/* Nothing under the form on purpose (owner's request 26.12): how selling works is on /sell-business */}

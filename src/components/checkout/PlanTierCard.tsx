@@ -16,7 +16,7 @@ export function PlanTierCard({
   onSelect,
   action,
   footnote,
-  soldOut = false,
+  slotsLeft,
   instagramFollowers = null,
   className = "",
 }: {
@@ -26,12 +26,13 @@ export function PlanTierCard({
   action?: ReactNode;
   /** A line under the benefits, e.g. when the listing goes live */
   footnote?: string;
-  /** No slot free (מכירה מהירה is capped): shown greyed out, can't be picked */
-  soldOut?: boolean;
+  /** Places left on a capped plan (מכירה מהירה), shown on the card; at 0 it is greyed out and can't be picked */
+  slotsLeft?: number;
   /** Live follower count, shown next to the Instagram benefits; null shows nothing */
   instagramFollowers?: number | null;
   className?: string;
 }) {
+  const soldOut = slotsLeft === 0;
   const recommended = plan.badge === "recommended";
 
   return (
@@ -65,6 +66,11 @@ export function PlanTierCard({
         {plan.price > 0 && (
           <span className="mt-1 text-xs text-slate-500">
             {priceLabel(plan.price)} ל-{periodLabel(plan)}, ב-{installmentsLabel(plan.maxInstallments)}, כולל מע״מ
+          </span>
+        )}
+        {!!slotsLeft && (
+          <span className="mt-2 w-fit rounded-full bg-red-50 px-3 py-1 text-sm font-bold text-red-700">
+            {slotsLeft === 1 ? "נשאר מקום אחד בלבד" : `נשארו ${slotsLeft} מקומות בלבד`}
           </span>
         )}
       </div>

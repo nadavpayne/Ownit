@@ -7,12 +7,12 @@ import { PlanTierCard } from "./PlanTierCard";
 export function PlanPicker({
   selected,
   onSelect,
-  fastFull = false,
+  fastSlotsLeft,
   instagramFollowers,
 }: {
   selected: PlanId;
   onSelect: (plan: PlanId) => void;
-  fastFull?: boolean;
+  fastSlotsLeft?: number;
   instagramFollowers?: number | null;
 }) {
   return (
@@ -22,7 +22,7 @@ export function PlanPicker({
           key={plan.id}
           plan={plan}
           selected={plan.id === selected}
-          soldOut={fastFull && plan.id === "fast"}
+          slotsLeft={plan.id === "fast" ? fastSlotsLeft : undefined}
           onSelect={() => onSelect(plan.id)}
           instagramFollowers={instagramFollowers}
         />

@@ -10,13 +10,13 @@ export function ResumeCheckout({
   businessId,
   initialChoice,
   preview,
-  fastFull,
+  fastSlotsLeft,
   instagramFollowers,
 }: {
   businessId: string;
   initialChoice: CheckoutChoice;
   preview: ReactNode;
-  fastFull: boolean;
+  fastSlotsLeft: number;
   instagramFollowers: number | null;
 }) {
   const router = useRouter();
@@ -42,7 +42,7 @@ export function ResumeCheckout({
       onChoiceChange={setChoice}
       onBackToDetails={() => router.push(`/my-businesses/${businessId}/edit`)}
       startCheckout={startCheckout}
-      fastFull={fastFull}
+      fastSlotsLeft={fastSlotsLeft}
       instagramFollowers={instagramFollowers}
       preview={preview}
     />
